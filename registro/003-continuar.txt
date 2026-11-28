@@ -1,0 +1,5 @@
+Comando: continuar ses_ddfc44f99ffeWugkarpDvgkHB7: Completa la ADR-005 trasladando el record anidado ConsultaResultado de ConsultaService al paquete edu.unam.talleres.dto como record independiente. Actualiza únicamente las referencias e imports necesarios. Conserva sus componentes y comportamiento. No modifiques otras clases innecesariamente ni agregues pruebas.
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-11-28 00:43:31
+Fin: 2026-11-28 00:55:55  código de salida: 1
+
