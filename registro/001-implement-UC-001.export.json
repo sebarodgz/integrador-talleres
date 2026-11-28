@@ -1,0 +1,43 @@
+{
+  "info": {
+    "id": "ses_ddfcd68caffemyn9awDhPaPvot",
+    "slug": "quiet-river",
+    "projectID": "51c020180f78f86e7c7603928f41741914110165",
+    "directory": "C:\\02. Projects\\integrador-talleres",
+    "path": "",
+    "title": "New session - 2026-11-28T03:28:36.149Z",
+    "version": "1.18.2",
+    "cost": 0,
+    "tokens": {
+      "input": 0,
+      "output": 0,
+      "reasoning": 0,
+      "cache": {
+        "read": 0,
+        "write": 0
+      }
+    },
+    "permission": [
+      {
+        "permission": "question",
+        "pattern": "*",
+        "action": "deny"
+      },
+      {
+        "permission": "plan_enter",
+        "pattern": "*",
+        "action": "deny"
+      },
+      {
+        "permission": "plan_exit",
+        "pattern": "*",
+        "action": "deny"
+      }
+    ],
+    "time": {
+      "created": 1795836516149,
+      "updated": 1795836516149
+    }
+  },
+  "messages": []
+}
