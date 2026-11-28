@@ -24,7 +24,7 @@ Implementá el caso de uso indicado en `$ARGUMENTS` en un solo módulo Maven.
 La pantalla es HTML generado por JTE (`gg.jte`, `jte-spring-boot-starter-3`).
 No hay frontend Angular ni API separada.
 
-Antes de escribir código, leé el código que ya existe y seguí sus paquetes.
+Antes de escribir código, leé el código existente y respetá la organización de paquetes por capa establecida en ADR-005. Si el código todavía está organizado por caso de uso, reorganizá todo el proyecto según dicha ADR.
 No abras un layout hexagonal de varios módulos.
 
 No crees tests. Para eso está el skill `spring-boot-test`.
@@ -51,7 +51,7 @@ con la especificación en lugar de duplicar:
 - Propagá un campo nuevo por entidad, servicio, formulario y plantilla.
 - Si cambia el esquema, agregá una migración Flyway nueva. No edites una
   migración ya aplicada.
-- No refactorices de paso.
+- No refactorices de paso, salvo cuando una ADR vigente lo requiera explícitamente. La reorganización de paquetes según ADR-005 debe aplicarse a todo el proyecto, sin modificar su comportamiento.
 - Si una regla cambió, actualizá el comentario `UC-XXX BR-YYY`. Si la especificación la sacó, borralo junto con el código de esa regla.
 
 ## Estado y huecos
@@ -116,7 +116,18 @@ El id de la regla va con el del caso. Si el caso cita una regla de otro, se cons
 
 ## Backend
 
-Un paquete por caso de uso, dentro del paquete raíz del proyecto.
+Paquetes organizados por capa dentro de `edu.unam.talleres`, según ADR-005:
+
+- `controlador`: controladores Spring MVC.
+- `servicio`: servicios de aplicación.
+- `modelo`: entidades y excepciones de dominio.
+- `repositorio`: interfaces de persistencia.
+- `dto`: formularios y objetos de transferencia de datos.
+
+Respetá las dependencias entre capas establecidas en ADR-005.
+Mantené `TalleresApplication` en el paquete raíz.
+Actualizá las declaraciones de paquetes, imports y referencias a tipos
+Java en las plantillas JTE, sin cambiar rutas ni comportamiento.
 
 1. `@Entity` alineada con la tabla de Flyway. Campos en `camelCase`. Hibernate
    traduce a `snake_case`. Constructores y accessors explícitos. Sin Lombok.
