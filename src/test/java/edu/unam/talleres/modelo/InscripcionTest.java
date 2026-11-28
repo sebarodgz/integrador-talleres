@@ -1,0 +1,118 @@
+package edu.unam.talleres.modelo;
+
+import java.time.LocalDate;
+import java.lang.reflect.Field;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class InscripcionTest {
+
+    private Taller taller;
+
+    @BeforeEach
+    void prepararTaller() {
+        taller = new Taller(
+                "Programación", LocalDate.now().plusDays(1), 10);
+    }
+
+    // UC-002 BR-001 y BR-004
+    @Test
+    void debeCrearInscripcionVigente() throws ReflectiveOperationException {
+        Inscripcion inscripcion = new Inscripcion(
+                taller, "Juan Perez", "12345678");
+
+        assertSame(taller, inscripcion.getTaller());
+        assertEquals("Juan Perez", inscripcion.getNombre());
+        assertEquals("12345678", inscripcion.getDocumento());
+        assertEquals(Inscripcion.VIGENTE, obtenerEstado(inscripcion));
+    }
+
+    @Test
+    void debeEliminarEspaciosDeLosDatos() {
+        Inscripcion inscripcion = new Inscripcion(
+                taller, "  Juan Perez  ", "  12345678  ");
+
+        assertEquals("Juan Perez", inscripcion.getNombre());
+        assertEquals("12345678", inscripcion.getDocumento());
+    }
+
+    // UC-002 BR-001
+    @Test
+    void debeRechazarTallerNulo() {
+        InscripcionException excepcion = assertThrows(
+                InscripcionException.class,
+                () -> new Inscripcion(null, "Juan Perez", "12345678"));
+
+        assertEquals("El taller es obligatorio.", excepcion.getMessage());
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" ", "   "})
+    void debeRechazarNombreInvalido(String nombre) {
+        InscripcionException excepcion = assertThrows(
+                InscripcionException.class,
+                () -> new Inscripcion(taller, nombre, "12345678"));
+
+        assertEquals("El nombre es obligatorio.", excepcion.getMessage());
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" ", "   "})
+    void debeRechazarDocumentoInvalido(String documento) {
+        InscripcionException excepcion = assertThrows(
+                InscripcionException.class,
+                () -> new Inscripcion(taller, "Juan Perez", documento));
+
+        assertEquals("El documento es obligatorio.", excepcion.getMessage());
+    }
+
+    // UC-003 BR-001 y BR-002
+    @Test
+    void debeCancelarInscripcionVigente() throws ReflectiveOperationException {
+        Inscripcion inscripcion = new Inscripcion(
+                taller, "Juan Perez", "12345678");
+
+        inscripcion.cancelar();
+
+        assertEquals(Inscripcion.CANCELADA, obtenerEstado(inscripcion));
+        assertSame(taller, inscripcion.getTaller());
+        assertEquals("Juan Perez", inscripcion.getNombre());
+        assertEquals("12345678", inscripcion.getDocumento());
+    }
+
+    // UC-003 BR-001
+    @Test
+    void debeRechazarUnaSegundaCancelacion()
+            throws ReflectiveOperationException {
+
+        Inscripcion inscripcion = new Inscripcion(
+                taller, "Juan Perez", "12345678");
+
+        inscripcion.cancelar();
+
+        InscripcionException excepcion = assertThrows(
+                InscripcionException.class,
+                inscripcion::cancelar);
+
+        assertEquals("La inscripción ya no está vigente.",
+                excepcion.getMessage());
+
+        assertEquals(Inscripcion.CANCELADA, obtenerEstado(inscripcion));
+    }
+
+    private String obtenerEstado(Inscripcion inscripcion)
+            throws ReflectiveOperationException {
+
+        Field campo = Inscripcion.class.getDeclaredField("estado");
+        campo.setAccessible(true);
+        return (String) campo.get(inscripcion);
+    }
+}
