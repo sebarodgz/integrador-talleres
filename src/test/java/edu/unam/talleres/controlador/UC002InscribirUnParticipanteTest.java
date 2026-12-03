@@ -1,0 +1,323 @@
+package edu.unam.talleres.controlador;
+
+import java.time.LocalDate;
+import java.util.List;
+
+import edu.unam.talleres.UseCase;
+import edu.unam.talleres.dto.FormularioInscripcion;
+import edu.unam.talleres.dto.TallerOpcion;
+import edu.unam.talleres.modelo.Inscripcion;
+import edu.unam.talleres.modelo.Taller;
+import edu.unam.talleres.servicio.InscripcionService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doThrow;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class UC002InscribirUnParticipanteTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @MockitoSpyBean
+    private InscripcionService inscripciones;
+
+    @BeforeEach
+    void limpiarBase() {
+        jdbc.update("delete from inscripcion");
+        jdbc.update("delete from taller");
+    }
+
+    @Test
+    @UseCase(id = "UC-002")
+    void debeMostrarElFormularioConLosTalleresAbiertos() throws Exception {
+        long tallerId = crearTaller("Programación", 20);
+
+        MvcResult result = mockMvc.perform(get("/inscripciones/nueva"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("inscribir/formulario"))
+                .andExpect(content().string(containsString("Inscribir un participante")))
+                .andExpect(content().string(containsString("name=\"tallerId\"")))
+                .andExpect(content().string(containsString("name=\"nombre\"")))
+                .andExpect(content().string(containsString("name=\"documento\"")))
+                .andExpect(content().string(containsString("Programación")))
+                .andReturn();
+
+        FormularioInscripcion formulario = formularioDe(result);
+        assertEquals(List.of(new TallerOpcion(tallerId, "Programación")), formulario.talleres());
+        assertEquals("", formulario.tallerId());
+        assertEquals("", formulario.nombre());
+        assertEquals("", formulario.documento());
+    }
+
+    @Test
+    @UseCase(id = "UC-002", businessRules = {"BR-001", "BR-002", "BR-003", "BR-004"})
+    void debeInscribirAlParticipanteYMostrarLaConfirmacion() throws Exception {
+        long tallerId = crearTaller("Programación", 2);
+
+        mockMvc.perform(post("/inscripciones")
+                        .param("tallerId", String.valueOf(tallerId))
+                        .param("nombre", "Juan Perez")
+                        .param("documento", "12345678"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/inscripciones/nueva"))
+                .andExpect(flash().attribute("mensaje", "Participante inscripto."));
+
+        assertEquals(1, contarInscripciones());
+        assertEquals("Juan Perez",
+                jdbc.queryForObject("select nombre from inscripcion", String.class));
+        assertEquals("12345678",
+                jdbc.queryForObject("select documento from inscripcion", String.class));
+        assertEquals(Inscripcion.VIGENTE,
+                jdbc.queryForObject("select estado from inscripcion", String.class));
+        assertEquals(tallerId,
+                jdbc.queryForObject("select taller_id from inscripcion", Long.class));
+
+        mockMvc.perform(get("/inscripciones/nueva").flashAttr("mensaje", "Participante inscripto."))
+                .andExpect(status().isOk())
+                .andExpect(view().name("inscribir/formulario"))
+                .andExpect(content().string(containsString("Participante inscripto.")));
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos",
+            businessRules = {"BR-001"})
+    void debeRechazarLaInscripcionSinTaller() throws Exception {
+        crearTaller("Programación", 20);
+
+        FormularioInscripcion formulario = debeVolverAlFormularioConError(
+                null, "Juan Perez", "12345678", "El taller es obligatorio.");
+
+        assertEquals("", formulario.tallerId());
+        assertEquals("Juan Perez", formulario.nombre());
+        assertEquals("12345678", formulario.documento());
+        assertEquals(0, contarInscripciones(), "No se crea ninguna inscripción");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "no-numerico"})
+    @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos",
+            businessRules = {"BR-001"})
+    void debeRechazarElTallerVacioONoNumerico(String tallerId) throws Exception {
+        crearTaller("Programación", 20);
+
+        debeVolverAlFormularioConError(
+                tallerId, "Juan Perez", "12345678", "El taller es obligatorio.");
+
+        assertEquals(0, contarInscripciones(), "No se crea ninguna inscripción");
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos",
+            businessRules = {"BR-001"})
+    void debeRechazarUnTallerInexistente() throws Exception {
+        crearTaller("Programación", 20);
+
+        debeVolverAlFormularioConError(
+                "999", "Juan Perez", "12345678", "El taller elegido no es válido.");
+
+        assertEquals(0, contarInscripciones(), "No se crea ninguna inscripción");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "   "})
+    @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos",
+            businessRules = {"BR-001"})
+    void debeRechazarElNombreVacio(String nombre) throws Exception {
+        long tallerId = crearTaller("Programación", 20);
+
+        FormularioInscripcion formulario = debeVolverAlFormularioConError(
+                String.valueOf(tallerId), nombre, "12345678", "El nombre es obligatorio.");
+
+        assertEquals("12345678", formulario.documento(), "Conserva los datos ingresados");
+        assertEquals(0, contarInscripciones(), "No se crea ninguna inscripción");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "   "})
+    @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos",
+            businessRules = {"BR-001"})
+    void debeRechazarElDocumentoVacio(String documento) throws Exception {
+        long tallerId = crearTaller("Programación", 20);
+
+        FormularioInscripcion formulario = debeVolverAlFormularioConError(
+                String.valueOf(tallerId), "Juan Perez", documento, "El documento es obligatorio.");
+
+        assertEquals("Juan Perez", formulario.nombre(), "Conserva los datos ingresados");
+        assertEquals(0, contarInscripciones(), "No se crea ninguna inscripción");
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A2: Cupo completo",
+            businessRules = {"BR-002"})
+    void debeRechazarLaInscripcionCuandoElCupoEstaCompleto() throws Exception {
+        long tallerId = crearTaller("Programación", 1);
+        crearInscripcion(tallerId, "Ana Gomez", "11111111", Inscripcion.VIGENTE);
+
+        debeVolverAlFormularioConError(
+                String.valueOf(tallerId), "Juan Perez", "12345678",
+                "El taller ya no tiene lugar.");
+
+        assertEquals(1, contarInscripciones(), "No se crea ninguna inscripción");
+    }
+
+    @Test
+    @UseCase(id = "UC-002", businessRules = {"BR-002"})
+    void debePermitirInscribirCuandoElCupoSeLibero() throws Exception {
+        long tallerId = crearTaller("Programación", 1);
+        crearInscripcion(tallerId, "Ana Gomez", "11111111", Inscripcion.CANCELADA);
+
+        mockMvc.perform(post("/inscripciones")
+                        .param("tallerId", String.valueOf(tallerId))
+                        .param("nombre", "Juan Perez")
+                        .param("documento", "12345678"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/inscripciones/nueva"));
+
+        assertEquals(2, contarInscripciones());
+        assertEquals(1, contarVigentes(tallerId), "Solo la nueva queda vigente");
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A3: Documento ya inscripto",
+            businessRules = {"BR-003"})
+    void debeRechazarLaInscripcionDuplicada() throws Exception {
+        long tallerId = crearTaller("Programación", 5);
+        crearInscripcion(tallerId, "Juan Perez", "12345678", Inscripcion.VIGENTE);
+
+        debeVolverAlFormularioConError(
+                String.valueOf(tallerId), "Juan Perez", "12345678",
+                "La persona ya está inscripta en el taller.");
+
+        assertEquals(1, contarInscripciones(), "No se crea una segunda inscripción");
+    }
+
+    @Test
+    @UseCase(id = "UC-002", businessRules = {"BR-003"})
+    void debePermitirElMismoDocumentoEnOtroTaller() throws Exception {
+        long primero = crearTaller("Programación", 5);
+        long segundo = crearTaller("Robótica", 5);
+        crearInscripcion(primero, "Juan Perez", "12345678", Inscripcion.VIGENTE);
+
+        mockMvc.perform(post("/inscripciones")
+                        .param("tallerId", String.valueOf(segundo))
+                        .param("nombre", "Juan Perez")
+                        .param("documento", "12345678"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/inscripciones/nueva"));
+
+        assertEquals(2, contarInscripciones());
+        assertEquals(1, contarVigentes(segundo));
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A4: El taller cambió durante la confirmación",
+            businessRules = {"BR-001"})
+    void debeAvisarCuandoElTallerCambioDuranteLaConfirmacion() throws Exception {
+        long tallerId = crearTaller("Programación", 20);
+
+        doThrow(new ObjectOptimisticLockingFailureException(Taller.class, tallerId))
+                .when(inscripciones).inscribir(anyLong(), anyString(), anyString());
+
+        debeVolverAlFormularioConError(
+                String.valueOf(tallerId), "Juan Perez", "12345678",
+                "El taller cambió y la inscripción no quedó hecha.");
+
+        assertEquals(0, contarInscripciones(), "No se crea ninguna inscripción");
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A5: El bedel abandona la inscripción")
+    void debeDescartarLosDatosCuandoElBedelAbandonaLaInscripcion() throws Exception {
+        crearTaller("Programación", 20);
+
+        mockMvc.perform(get("/inscripciones/nueva"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("inscribir/formulario"));
+
+        MvcResult result = mockMvc.perform(get("/inscripciones/nueva"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("inscribir/formulario"))
+                .andReturn();
+
+        FormularioInscripcion formulario = formularioDe(result);
+        assertEquals("", formulario.tallerId());
+        assertEquals("", formulario.nombre());
+        assertEquals("", formulario.documento());
+        assertEquals(0, contarInscripciones(), "No se crea ninguna inscripción");
+    }
+
+    private FormularioInscripcion debeVolverAlFormularioConError(String tallerId, String nombre,
+            String documento, String error) throws Exception {
+        MockHttpServletRequestBuilder request = post("/inscripciones")
+                .param("nombre", nombre)
+                .param("documento", documento);
+        if (tallerId != null) {
+            request = request.param("tallerId", tallerId);
+        }
+
+        MvcResult result = mockMvc.perform(request)
+                .andExpect(status().isOk())
+                .andExpect(view().name("inscribir/formulario"))
+                .andExpect(content().string(containsString(error)))
+                .andReturn();
+
+        FormularioInscripcion formulario = formularioDe(result);
+        assertEquals(error, formulario.error());
+        return formulario;
+    }
+
+    private FormularioInscripcion formularioDe(MvcResult result) {
+        return (FormularioInscripcion) result.getModelAndView().getModel().get("formulario");
+    }
+
+    private long crearTaller(String nombre, int cupo) {
+        jdbc.update("insert into taller (nombre, fecha, cupo, version) values (?, ?, ?, 0)",
+                nombre, LocalDate.now().plusDays(10), cupo);
+        return jdbc.queryForObject("select id from taller where nombre = ?", Long.class, nombre);
+    }
+
+    private void crearInscripcion(long tallerId, String nombre, String documento, String estado) {
+        jdbc.update("insert into inscripcion (taller_id, nombre, documento, estado) values (?, ?, ?, ?)",
+                tallerId, nombre, documento, estado);
+    }
+
+    private int contarInscripciones() {
+        Integer total = jdbc.queryForObject("select count(*) from inscripcion", Integer.class);
+        return total == null ? 0 : total;
+    }
+
+    private int contarVigentes(long tallerId) {
+        Integer total = jdbc.queryForObject(
+                "select count(*) from inscripcion where taller_id = ? and estado = ?",
+                Integer.class, tallerId, Inscripcion.VIGENTE);
+        return total == null ? 0 : total;
+    }
+}
