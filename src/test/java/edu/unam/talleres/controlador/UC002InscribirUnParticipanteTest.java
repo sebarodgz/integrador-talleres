@@ -6,6 +6,7 @@ import java.util.List;
 import edu.unam.talleres.UseCase;
 import edu.unam.talleres.dto.FormularioInscripcion;
 import edu.unam.talleres.dto.TallerOpcion;
+import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.Inscripcion;
 import edu.unam.talleres.modelo.Taller;
 import edu.unam.talleres.servicio.InscripcionService;
@@ -95,7 +96,7 @@ class UC002InscribirUnParticipanteTest {
                 jdbc.queryForObject("select nombre from inscripcion", String.class));
         assertEquals("12345678",
                 jdbc.queryForObject("select documento from inscripcion", String.class));
-        assertEquals(Inscripcion.VIGENTE,
+        assertEquals(EstadoInscripcion.VIGENTE.name(),
                 jdbc.queryForObject("select estado from inscripcion", String.class));
         assertEquals(tallerId,
                 jdbc.queryForObject("select taller_id from inscripcion", Long.class));
@@ -179,7 +180,7 @@ class UC002InscribirUnParticipanteTest {
             businessRules = {"BR-002"})
     void debeRechazarLaInscripcionCuandoElCupoEstaCompleto() throws Exception {
         long tallerId = crearTaller("Programación", 1);
-        crearInscripcion(tallerId, "Ana Gomez", "11111111", Inscripcion.VIGENTE);
+        crearInscripcion(tallerId, "Ana Gomez", "11111111", EstadoInscripcion.VIGENTE);
 
         debeVolverAlFormularioConError(
                 String.valueOf(tallerId), "Juan Perez", "12345678",
@@ -192,7 +193,7 @@ class UC002InscribirUnParticipanteTest {
     @UseCase(id = "UC-002", businessRules = {"BR-002"})
     void debePermitirInscribirCuandoElCupoSeLibero() throws Exception {
         long tallerId = crearTaller("Programación", 1);
-        crearInscripcion(tallerId, "Ana Gomez", "11111111", Inscripcion.CANCELADA);
+        crearInscripcion(tallerId, "Ana Gomez", "11111111", EstadoInscripcion.CANCELADA);
 
         mockMvc.perform(post("/inscripciones")
                         .param("tallerId", String.valueOf(tallerId))
@@ -210,7 +211,7 @@ class UC002InscribirUnParticipanteTest {
             businessRules = {"BR-003"})
     void debeRechazarLaInscripcionDuplicada() throws Exception {
         long tallerId = crearTaller("Programación", 5);
-        crearInscripcion(tallerId, "Juan Perez", "12345678", Inscripcion.VIGENTE);
+        crearInscripcion(tallerId, "Juan Perez", "12345678", EstadoInscripcion.VIGENTE);
 
         debeVolverAlFormularioConError(
                 String.valueOf(tallerId), "Juan Perez", "12345678",
@@ -224,7 +225,7 @@ class UC002InscribirUnParticipanteTest {
     void debePermitirElMismoDocumentoEnOtroTaller() throws Exception {
         long primero = crearTaller("Programación", 5);
         long segundo = crearTaller("Robótica", 5);
-        crearInscripcion(primero, "Juan Perez", "12345678", Inscripcion.VIGENTE);
+        crearInscripcion(primero, "Juan Perez", "12345678", EstadoInscripcion.VIGENTE);
 
         mockMvc.perform(post("/inscripciones")
                         .param("tallerId", String.valueOf(segundo))
@@ -304,9 +305,10 @@ class UC002InscribirUnParticipanteTest {
         return jdbc.queryForObject("select id from taller where nombre = ?", Long.class, nombre);
     }
 
-    private void crearInscripcion(long tallerId, String nombre, String documento, String estado) {
+    private void crearInscripcion(long tallerId, String nombre, String documento,
+            EstadoInscripcion estado) {
         jdbc.update("insert into inscripcion (taller_id, nombre, documento, estado) values (?, ?, ?, ?)",
-                tallerId, nombre, documento, estado);
+                tallerId, nombre, documento, estado.name());
     }
 
     private int contarInscripciones() {
@@ -317,7 +319,7 @@ class UC002InscribirUnParticipanteTest {
     private int contarVigentes(long tallerId) {
         Integer total = jdbc.queryForObject(
                 "select count(*) from inscripcion where taller_id = ? and estado = ?",
-                Integer.class, tallerId, Inscripcion.VIGENTE);
+                Integer.class, tallerId, EstadoInscripcion.VIGENTE.name());
         return total == null ? 0 : total;
     }
 }

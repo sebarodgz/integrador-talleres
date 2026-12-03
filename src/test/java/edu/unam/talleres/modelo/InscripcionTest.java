@@ -30,7 +30,7 @@ class InscripcionTest {
         assertSame(taller, inscripcion.getTaller());
         assertEquals("Juan Perez", inscripcion.getNombre());
         assertEquals("12345678", inscripcion.getDocumento());
-        assertEquals(Inscripcion.VIGENTE, obtenerEstado(inscripcion));
+        assertEquals(EstadoInscripcion.VIGENTE, obtenerEstado(inscripcion));
     }
 
     @Test
@@ -82,7 +82,7 @@ class InscripcionTest {
 
         inscripcion.cancelar();
 
-        assertEquals(Inscripcion.CANCELADA, obtenerEstado(inscripcion));
+        assertEquals(EstadoInscripcion.CANCELADA, obtenerEstado(inscripcion));
         assertSame(taller, inscripcion.getTaller());
         assertEquals("Juan Perez", inscripcion.getNombre());
         assertEquals("12345678", inscripcion.getDocumento());
@@ -105,14 +105,14 @@ class InscripcionTest {
         assertEquals("La inscripción ya no está vigente.",
                 excepcion.getMessage());
 
-        assertEquals(Inscripcion.CANCELADA, obtenerEstado(inscripcion));
+        assertEquals(EstadoInscripcion.CANCELADA, obtenerEstado(inscripcion));
     }
 
-    private String obtenerEstado(Inscripcion inscripcion)
+    private EstadoInscripcion obtenerEstado(Inscripcion inscripcion)
             throws ReflectiveOperationException {
 
         Field campo = Inscripcion.class.getDeclaredField("estado");
         campo.setAccessible(true);
-        return (String) campo.get(inscripcion);
+        return (EstadoInscripcion) campo.get(inscripcion);
     }
 }

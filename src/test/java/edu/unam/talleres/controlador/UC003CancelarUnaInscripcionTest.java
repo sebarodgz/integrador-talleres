@@ -4,6 +4,7 @@ import java.time.LocalDate;
 
 import edu.unam.talleres.UseCase;
 import edu.unam.talleres.dto.FormularioCancelacion;
+import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.Inscripcion;
 import edu.unam.talleres.modelo.Taller;
 import edu.unam.talleres.repositorio.InscripcionRepository;
@@ -60,8 +61,8 @@ class UC003CancelarUnaInscripcionTest {
                 .andExpect(redirectedUrl("/inscripciones/cancelar"))
                 .andExpect(flash().attribute("mensaje", "Inscripción cancelada."));
 
-        assertEquals(0, inscripciones.countByTallerAndEstado(taller, Inscripcion.VIGENTE));
-        assertEquals(1, inscripciones.countByTallerAndEstado(taller, Inscripcion.CANCELADA));
+        assertEquals(0, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE));
+        assertEquals(1, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.CANCELADA));
         assertTrue(inscripciones.findById(inscripcion.getId()).isPresent());
     }
 
@@ -82,8 +83,8 @@ class UC003CancelarUnaInscripcionTest {
                     assertEquals("La inscripción ya no está vigente.", formulario.error());
                 });
 
-        assertEquals(0, inscripciones.countByTallerAndEstado(taller, Inscripcion.VIGENTE));
-        assertEquals(1, inscripciones.countByTallerAndEstado(taller, Inscripcion.CANCELADA));
+        assertEquals(0, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE));
+        assertEquals(1, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.CANCELADA));
     }
 
     @Test
@@ -101,8 +102,8 @@ class UC003CancelarUnaInscripcionTest {
                     assertEquals(inscripcion.getId(), formulario.inscripciones().get(0).id());
                 });
 
-        assertEquals(1, inscripciones.countByTallerAndEstado(taller, Inscripcion.VIGENTE));
-        assertEquals(0, inscripciones.countByTallerAndEstado(taller, Inscripcion.CANCELADA));
+        assertEquals(1, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE));
+        assertEquals(0, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.CANCELADA));
     }
 
     private FormularioCancelacion formulario(MvcResult resultado) {
