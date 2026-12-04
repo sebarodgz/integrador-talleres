@@ -9,6 +9,7 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.AriaRole;
 import edu.unam.talleres.UseCase;
+import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.Inscripcion;
 import edu.unam.talleres.modelo.Taller;
 import edu.unam.talleres.repositorio.InscripcionRepository;
@@ -102,7 +103,7 @@ class UC004ConsultarInscriptosIT {
         assertThat(page.getByRole(AriaRole.CELL,
                 new Page.GetByRoleOptions().setName("87654321"))).isVisible();
         assertThat(page.getByText("Pedro Diaz")).hasCount(0);
-        assertEquals(2, inscripciones.countByTallerAndEstado(taller, Inscripcion.VIGENTE));
+        assertEquals(2, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE));
     }
 
     @Test
@@ -122,8 +123,8 @@ class UC004ConsultarInscriptosIT {
 
         assertThat(page.getByText("El taller no tiene inscriptos vigentes.")).isVisible();
         assertThat(page.getByText("Pedro Diaz")).hasCount(0);
-        assertEquals(0, inscripciones.countByTallerAndEstado(taller, Inscripcion.VIGENTE));
-        assertEquals(1, inscripciones.countByTallerAndEstado(taller, Inscripcion.CANCELADA));
+        assertEquals(0, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE));
+        assertEquals(1, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.CANCELADA));
     }
 
     @Test
@@ -141,6 +142,6 @@ class UC004ConsultarInscriptosIT {
 
         assertThat(page.getByRole(AriaRole.HEADING,
                 new Page.GetByRoleOptions().setName("Inscripción a talleres"))).isVisible();
-        assertEquals(1, inscripciones.countByTallerAndEstado(taller, Inscripcion.VIGENTE));
+        assertEquals(1, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE));
     }
 }

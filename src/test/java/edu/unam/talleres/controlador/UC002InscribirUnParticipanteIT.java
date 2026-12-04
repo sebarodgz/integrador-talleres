@@ -11,6 +11,7 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.AriaRole;
 import edu.unam.talleres.UseCase;
+import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.Inscripcion;
 import edu.unam.talleres.modelo.Taller;
 import edu.unam.talleres.servicio.InscripcionService;
@@ -119,7 +120,7 @@ class UC002InscribirUnParticipanteIT {
                 jdbc.queryForObject("select nombre from inscripcion", String.class));
         assertEquals("12345678",
                 jdbc.queryForObject("select documento from inscripcion", String.class));
-        assertEquals(Inscripcion.VIGENTE,
+        assertEquals(EstadoInscripcion.VIGENTE.name(),
                 jdbc.queryForObject("select estado from inscripcion", String.class));
     }
 
@@ -272,7 +273,7 @@ class UC002InscribirUnParticipanteIT {
     private int contarVigentes(long tallerId) {
         Integer total = jdbc.queryForObject(
                 "select count(*) from inscripcion where taller_id = ? and estado = ?",
-                Integer.class, tallerId, Inscripcion.VIGENTE);
+                Integer.class, tallerId, EstadoInscripcion.VIGENTE.name());
         return total == null ? 0 : total;
     }
 }

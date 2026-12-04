@@ -4,6 +4,7 @@ import java.time.LocalDate;
 
 import edu.unam.talleres.UseCase;
 import edu.unam.talleres.dto.ConsultaFormulario;
+import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.Inscripcion;
 import edu.unam.talleres.modelo.Taller;
 import edu.unam.talleres.repositorio.InscripcionRepository;
@@ -87,8 +88,8 @@ class UC004ConsultarInscriptosTest {
                     assertTrue(formulario.inscriptos().isEmpty());
                 });
 
-        assertEquals(0, inscripciones.countByTallerAndEstado(taller, Inscripcion.VIGENTE));
-        assertEquals(1, inscripciones.countByTallerAndEstado(taller, Inscripcion.CANCELADA));
+        assertEquals(0, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE));
+        assertEquals(1, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.CANCELADA));
     }
 
     @Test
@@ -107,7 +108,7 @@ class UC004ConsultarInscriptosTest {
                     assertEquals(taller.getId(), formulario.talleres().get(0).id());
                 });
 
-        assertEquals(1, inscripciones.countByTallerAndEstado(taller, Inscripcion.VIGENTE));
+        assertEquals(1, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE));
     }
 
     private ConsultaFormulario formulario(MvcResult resultado) {

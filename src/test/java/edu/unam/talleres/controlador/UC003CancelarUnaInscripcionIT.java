@@ -9,6 +9,7 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.AriaRole;
 import edu.unam.talleres.UseCase;
+import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.Inscripcion;
 import edu.unam.talleres.modelo.Taller;
 import edu.unam.talleres.repositorio.InscripcionRepository;
@@ -90,8 +91,8 @@ class UC003CancelarUnaInscripcionIT {
                 new Page.GetByRoleOptions().setName("Cancelar").setExact(true)).click();
 
         assertThat(page.getByText("Inscripción cancelada.")).isVisible();
-        assertEquals(0, inscripciones.countByTallerAndEstado(taller, Inscripcion.VIGENTE));
-        assertEquals(1, inscripciones.countByTallerAndEstado(taller, Inscripcion.CANCELADA));
+        assertEquals(0, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE));
+        assertEquals(1, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.CANCELADA));
         assertTrue(inscripciones.findById(inscripcion.getId()).isPresent());
     }
 
@@ -114,8 +115,8 @@ class UC003CancelarUnaInscripcionIT {
                 new Page.GetByRoleOptions().setName("Cancelar").setExact(true)).click();
 
         assertThat(page.getByText("La inscripción ya no está vigente.")).isVisible();
-        assertEquals(0, inscripciones.countByTallerAndEstado(taller, Inscripcion.VIGENTE));
-        assertEquals(1, inscripciones.countByTallerAndEstado(taller, Inscripcion.CANCELADA));
+        assertEquals(0, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE));
+        assertEquals(1, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.CANCELADA));
     }
 
     @Test
@@ -134,7 +135,7 @@ class UC003CancelarUnaInscripcionIT {
 
         assertThat(page.getByRole(AriaRole.HEADING,
                 new Page.GetByRoleOptions().setName("Inscripción a talleres"))).isVisible();
-        assertEquals(1, inscripciones.countByTallerAndEstado(taller, Inscripcion.VIGENTE));
-        assertEquals(0, inscripciones.countByTallerAndEstado(taller, Inscripcion.CANCELADA));
+        assertEquals(1, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE));
+        assertEquals(0, inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.CANCELADA));
     }
 }
