@@ -1,9 +1,9 @@
 package edu.unam.talleres.controlador;
 
 import edu.unam.talleres.dto.FormularioCancelacion;
+import edu.unam.talleres.modelo.ConflictoDeConcurrenciaException;
 import edu.unam.talleres.modelo.InscripcionException;
 import edu.unam.talleres.servicio.CancelacionService;
-import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -41,11 +41,9 @@ public class CancelacionController {
             model.addAttribute("formulario", new FormularioCancelacion(cancelaciones.vigentes(),
                     inscripcionId == null ? "" : inscripcionId, ex.getMessage(), null));
             return "cancelar/formulario";
-        } catch (ObjectOptimisticLockingFailureException ex) {
-            // UC-003 A1: al confirmar, la inscripción ya no está vigente.
+        } catch (ConflictoDeConcurrenciaException ex) {
             model.addAttribute("formulario", new FormularioCancelacion(cancelaciones.vigentes(),
-                    inscripcionId == null ? "" : inscripcionId,
-                    "La inscripción ya no está vigente.", null));
+                    inscripcionId == null ? "" : inscripcionId, ex.getMessage(), null));
             return "cancelar/formulario";
         }
     }
