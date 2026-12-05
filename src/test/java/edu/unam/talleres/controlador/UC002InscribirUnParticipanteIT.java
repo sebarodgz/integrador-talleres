@@ -11,9 +11,9 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.AriaRole;
 import edu.unam.talleres.UseCase;
+import edu.unam.talleres.modelo.ConflictoDeConcurrenciaException;
 import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.Inscripcion;
-import edu.unam.talleres.modelo.Taller;
 import edu.unam.talleres.servicio.InscripcionService;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
@@ -24,7 +24,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -195,9 +194,10 @@ class UC002InscribirUnParticipanteIT {
         crearTallerPorLaPantalla("Programación", "20");
         irAInscribir();
 
-        doThrow(new ObjectOptimisticLockingFailureException(Taller.class, 1L))
-                .when(inscripciones).inscribir(anyLong(), anyString(), anyString());
-
+        doThrow(new ConflictoDeConcurrenciaException(
+        "El taller cambió y la inscripción no quedó hecha."))
+        .when(inscripciones).inscribir(anyLong(), anyString(), anyString());
+        
         inscribirA("Juan Perez", "12345678");
 
         assertThat(pagina.getByText(
