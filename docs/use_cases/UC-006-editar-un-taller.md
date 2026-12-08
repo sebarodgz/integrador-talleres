@@ -21,14 +21,14 @@
 2. El sistema muestra los talleres existentes con su nombre, fecha de inicio, fecha límite de inscripción, cupo y cantidad de inscriptos vigentes.
 3. El bedel elige el taller y modifica el nombre, la fecha de inicio, la fecha límite de inscripción o el cupo.
 4. El bedel confirma la edición.
-5. El sistema valida los datos ingresados y comprueba que la fecha límite de inscripción sea posterior a la fecha actual y no posterior a la fecha de inicio, y que el nuevo cupo no sea inferior a la cantidad de inscripciones vigentes del taller.
+5. El sistema valida que los datos ingresados respeten las reglas del alta: datos obligatorios, formatos válidos, cupo entre uno y cien, fecha límite de inscripción posterior a la fecha actual y no posterior a la fecha de inicio. Además, comprueba que el nuevo cupo no sea inferior a la cantidad de inscripciones vigentes del taller.
 6. El sistema guarda los datos del taller y muestra la confirmación.
 
 ## Alternative Flows
 
-### A1: Datos faltantes o con formato inválido
+### A1: Datos faltantes o inválidos
 
-**Trigger:** Faltan datos o algún dato tiene formato inválido (step 5)  
+**Trigger:** Faltan datos, algún dato tiene formato inválido o el cupo no es un entero entre uno y cien (step 5) 
 **Flow:**
 
 1. El sistema muestra un mensaje en español que indica qué dato falta o es inválido, sin perder los datos ingresados.
@@ -50,13 +50,14 @@
 1. El sistema muestra un mensaje en español que indica que el nuevo cupo no puede ser inferior a la cantidad de inscriptos vigentes del taller, sin perder los datos ingresados.
 2. Use case continues at step 3.
 
-### A4: El taller cambió durante la confirmación
+### A4: Conflicto de concurrencia
 
-**Trigger:** El taller cambió entre la elección y la confirmación y la edición no puede decidirse sobre los datos mostrados (step 5)  
+**Trigger:** El taller cambió desde su elección o se produce un conflicto de concurrencia durante la confirmación de la edición (steps 5-6)
 **Flow:**
 
-1. El sistema muestra un mensaje en español que indica que el taller cambió y la edición no quedó hecha.
-2. Use case ends.
+1. El sistema rechaza la edición y muestra un mensaje en español en la misma pantalla, conservando los datos ingresados.
+2. El bedel debe volver a seleccionar el taller para realizar una nueva edición sobre sus datos actualizados.
+3. Use case continues at step 2.
 
 ### A5: El bedel abandona la edición
 
@@ -72,7 +73,7 @@
 
 - El taller queda con el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo corregidos.
 - Las inscripciones existentes, vigentes y canceladas, se conservan sin cancelarse ni modificarse.
-- El taller conserva su estado de inscripción: la edición no reabre las inscripciones cerradas manualmente.
+- El taller conserva su condición de cierre manual: la edición no reabre las inscripciones que fueron cerradas manualmente.
 - La cantidad de inscripciones vigentes del taller no supera su cupo.
 
 ### Failure Postconditions
