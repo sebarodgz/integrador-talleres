@@ -13,27 +13,36 @@
 
 ## Preconditions
 
-- Existe al menos un taller abierto dado de alta por UC-001.
+_Ninguna — el bedel puede solicitar una inscripción en cualquier momento._
 
 ## Main Success Scenario
 
 1. El bedel solicita inscribir un participante.
-2. El sistema muestra los talleres abiertos.
+2. El sistema muestra los talleres con inscripción abierta.
 3. El bedel elige el taller e ingresa el nombre y el documento del participante.
 4. El bedel confirma la inscripción.
-5. El sistema deja la inscripción en estado vigente y muestra la confirmación.
+5. El sistema valida los datos ingresados y comprueba que la inscripción del taller siga abierta, que el documento no tenga otra inscripción vigente en el taller y que quede lugar en el cupo.
+6. El sistema deja la inscripción en estado vigente y muestra la confirmación.
 
 ## Alternative Flows
 
 ### A1: Datos faltantes o inválidos
 
-**Trigger:** Faltan datos o algún dato es inválido (step 3)  
+**Trigger:** Faltan datos o algún dato es inválido (step 5)  
 **Flow:**
 
 1. El sistema muestra un mensaje en español que indica qué dato falta o es inválido, sin perder los datos ingresados.
 2. Use case continues at step 3.
 
-### A2: Cupo completo
+### A2: No hay talleres con inscripción abierta
+
+**Trigger:** Ningún taller tiene la inscripción abierta (step 2)  
+**Flow:**
+
+1. El sistema muestra un mensaje en español que indica que no hay talleres con inscripción abierta.
+2. Use case ends.
+
+### A3: Cupo completo
 
 **Trigger:** Las inscripciones vigentes ya cubren el cupo del taller (step 5)  
 **Flow:**
@@ -41,7 +50,7 @@
 1. El sistema muestra un mensaje en español que indica que el taller ya no tiene lugar.
 2. Use case ends.
 
-### A3: Documento ya inscripto
+### A4: Documento ya inscripto
 
 **Trigger:** El documento ya tiene una inscripción vigente en el taller (step 5)  
 **Flow:**
@@ -49,15 +58,23 @@
 1. El sistema muestra un mensaje en español que indica que la persona ya está inscripta en el taller.
 2. Use case ends.
 
-### A4: El taller cambió durante la confirmación
+### A5: La inscripción del taller ya no está abierta
 
-**Trigger:** El taller cambió entre la elección y la confirmación y la inscripción no puede decidirse sobre datos actualizados (step 5)  
+**Trigger:** La fecha límite de inscripción del taller venció entre la elección y la confirmación (step 5)  
+**Flow:**
+
+1. El sistema muestra un mensaje en español que indica que la inscripción del taller ya está cerrada.
+2. Use case ends.
+
+### A6: El taller cambió durante la confirmación
+
+**Trigger:** El taller cambió entre la elección y la confirmación y la inscripción no puede decidirse sobre los datos mostrados (step 5)  
 **Flow:**
 
 1. El sistema muestra un mensaje en español que indica que el taller cambió y la inscripción no quedó hecha.
 2. Use case ends.
 
-### A5: El bedel abandona la inscripción
+### A7: El bedel abandona la inscripción
 
 **Trigger:** El bedel decide no inscribir al participante (step 3)  
 **Flow:**
@@ -76,6 +93,7 @@
 
 - No se crea ninguna inscripción.
 - Las inscripciones vigentes existentes no se modifican.
+- La operación no consume ningún lugar del cupo del taller.
 
 ## Business Rules
 
@@ -94,3 +112,7 @@ La misma persona no queda dos veces vigente en el mismo taller. La persona se re
 ### BR-004: La inscripción nace vigente
 
 Toda inscripción creada queda en estado vigente.
+
+### BR-005: Inscripción abierta
+
+Solo se ofrecen y se aceptan inscripciones en talleres cuya fecha límite de inscripción no haya vencido. Se puede inscribir hasta la fecha límite inclusive.
