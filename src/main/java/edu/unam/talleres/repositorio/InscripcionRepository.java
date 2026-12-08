@@ -6,8 +6,10 @@ import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.Inscripcion;
 import edu.unam.talleres.modelo.Taller;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
-public interface InscripcionRepository extends JpaRepository<Inscripcion, Long> {
+public interface InscripcionRepository extends JpaRepository<Inscripcion, Long>,
+        JpaSpecificationExecutor<Inscripcion> {
 
     long countByTallerAndEstado(Taller taller, EstadoInscripcion estado);
 

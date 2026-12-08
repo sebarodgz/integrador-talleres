@@ -14,6 +14,9 @@ Project convention: user stories in Spanish as
 | FR-004 | Consultar inscriptos | Como bedel, quiero consultar los inscriptos vigentes de un taller para que sepa quién sigue inscripto. | High | Open |
 | FR-005 | Cerrar las inscripciones de un taller | Como bedel, quiero cerrar manualmente las inscripciones de un taller antes de su fecha límite para que no se admitan nuevas inscripciones aunque el plazo siga vigente. | High | Open |
 | FR-006 | Editar un taller | Como bedel, quiero editar el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo de un taller existente para que sus datos queden corregidos sin cancelar ni modificar las inscripciones. | High | Open |
+| FR-007 | Filtrar inscriptos por rango de fechas | Como bedel, quiero filtrar los inscriptos vigentes por rango de fecha de inicio del taller, con un desde y un hasta, para que encuentre a los participantes de los talleres que me interesan. | High | Open |
+| FR-008 | Descargar el listado en CSV | Como bedel, quiero descargar en formato CSV el listado de inscriptos vigentes resultante de los filtros aplicados para que pueda usarlo fuera de la aplicación sin modificar las tablas de la base de datos. | Medium | Open |
+| FR-009 | Paginar los resultados de la consulta | Como bedel, quiero ver paginados los resultados de la consulta para que pueda recorrer listados extensos sin cargar todo de una vez. | Medium | Open |
 
 ## Non-Functional Requirements
 

@@ -1,0 +1,5 @@
+Comando: /use-case-spec UC-004
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-08 18:53:39
+Fin: 2026-12-08 18:57:06  código de salida: 0
+Sesión: ses_da85a0c71ffen1pKzdx72WF6Wu

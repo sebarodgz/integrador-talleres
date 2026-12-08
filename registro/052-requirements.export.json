@@ -1,0 +1,1141 @@
+{
+  "info": {
+    "id": "ses_da85f18acffe4TUQzdrrRuczZI",
+    "slug": "nimble-river",
+    "projectID": "51c020180f78f86e7c7603928f41741914110165",
+    "directory": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres",
+    "path": "",
+    "title": "Requirements catalog and glossary creation",
+    "agent": "build",
+    "model": {
+      "id": "deepseek-v4.1-flash-free",
+      "providerID": "opencode",
+      "variant": "default"
+    },
+    "version": "1.19.6",
+    "summary": {
+      "additions": 0,
+      "deletions": 0,
+      "files": 0
+    },
+    "cost": 0,
+    "tokens": {
+      "input": 22743,
+      "output": 1513,
+      "reasoning": 2956,
+      "cache": {
+        "read": 137344,
+        "write": 0
+      }
+    },
+    "permission": [
+      {
+        "permission": "question",
+        "pattern": "*",
+        "action": "deny"
+      },
+      {
+        "permission": "plan_enter",
+        "pattern": "*",
+        "action": "deny"
+      },
+      {
+        "permission": "plan_exit",
+        "pattern": "*",
+        "action": "deny"
+      }
+    ],
+    "time": {
+      "created": 1796766492500,
+      "updated": 1796766564587
+    }
+  },
+  "messages": [
+    {
+      "info": {
+        "role": "user",
+        "time": {
+          "created": 1796766495364
+        },
+        "agent": "build",
+        "model": {
+          "providerID": "opencode",
+          "modelID": "deepseek-v4.1-flash-free"
+        },
+        "summary": {
+          "diffs": [
+            {
+              "file": "docs/requirements.md",
+              "patch": "Index: docs/requirements.md\n===================================================================\n--- docs/requirements.md\t\n+++ docs/requirements.md\t\n@@ -1,32 +1,35 @@\n # Requirements — Talleres\r\n \r\n Source: `docs/vision.md`. Single actor (bedel), no login.\r\n Project convention: user stories in Spanish as\r\n `Como [rol], quiero [objetivo] para que [beneficio].`\r\n \r\n ## Functional Requirements\r\n \r\n | ID | Title | User Story | Priority | Status |\r\n |----|-------|------------|----------|--------|\r\n | FR-001 | Dar de alta un taller | Como bedel, quiero dar de alta un taller con nombre, fecha de inicio, fecha límite de inscripción y cupo para que los participantes puedan inscribirse hasta esa fecha. | High | Open |\r\n | FR-002 | Inscribir un participante | Como bedel, quiero inscribir a un participante con nombre y documento en un taller con inscripción abierta y con lugar para que quede como inscripto vigente. | High | Open |\r\n | FR-003 | Cancelar una inscripción | Como bedel, quiero cancelar una inscripción vigente para que el lugar vuelva al cupo y se conserve constancia de que existió. | High | Open |\r\n | FR-004 | Consultar inscriptos | Como bedel, quiero consultar los inscriptos vigentes de un taller para que sepa quién sigue inscripto. | High | Open |\r\n | FR-005 | Cerrar las inscripciones de un taller | Como bedel, quiero cerrar manualmente las inscripciones de un taller antes de su fecha límite para que no se admitan nuevas inscripciones aunque el plazo siga vigente. | High | Open |\r\n | FR-006 | Editar un taller | Como bedel, quiero editar el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo de un taller existente para que sus datos queden corregidos sin cancelar ni modificar las inscripciones. | High | Open |\r\n+| FR-007 | Filtrar inscriptos por rango de fechas | Como bedel, quiero filtrar los inscriptos vigentes por rango de fecha de inicio del taller, con un desde y un hasta, para que encuentre a los participantes de los talleres que me interesan. | High | Open |\r\n+| FR-008 | Descargar el listado en CSV | Como bedel, quiero descargar en formato CSV el listado de inscriptos vigentes resultante de los filtros aplicados para que pueda usarlo fuera de la aplicación sin modificar las tablas de la base de datos. | Medium | Open |\r\n+| FR-009 | Paginar los resultados de la consulta | Como bedel, quiero ver paginados los resultados de la consulta para que pueda recorrer listados extensos sin cargar todo de una vez. | Medium | Open |\r\n \r\n ## Non-Functional Requirements\r\n \r\n | ID | Title | Requirement | Category | Priority | Status |\r\n |----|-------|-------------|----------|----------|--------|\r\n | NFR-001 | Tiempo de respuesta | Cada página de la aplicación debe responder en menos de 2 segundos en la máquina de bedelía. | Performance | High | Open |\r\n | NFR-002 | Mensajes comprensibles | El 100% de los rechazos de una regla de negocio debe mostrar un mensaje en español en la misma pantalla y conservar el 100% de los datos ingresados. | Usability | High | Open |\r\n \r\n ## Constraints\r\n \r\n | ID | Title | Constraint | Category | Source | Priority | Status |\r\n |----|-------|------------|----------|--------|----------|--------|\r\n | C-001 | Plataforma de ejecución | El backend debe ejecutarse en Java 21 con Spring Boot en un único módulo Maven. | Technical | | High | Open |\r\n | C-002 | Persistencia | La persistencia debe usar Spring Data JPA con H2 y migraciones Flyway, con `ddl-auto=validate` y `open-in-view=false`. | Technical | | High | Open |\r\n | C-003 | Presentación | La interfaz debe implementarse con Spring MVC y plantillas JTE con Bootstrap 5.3.3 dentro del marco `layout/marco.jte`. | Technical | | High | Open |\r\n | C-004 | Sin seguridad | La aplicación no debe tener usuarios, contraseñas, roles, sesión ni Spring Security. | Technical | | High | Open |\r\n",
+              "additions": 3,
+              "deletions": 0,
+              "status": "modified"
+            }
+          ]
+        },
+        "id": "msg_257a0f283001GOkZHXJBr6tW6b",
+        "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI"
+      },
+      "parts": [
+        {
+          "type": "text",
+          "text": "<!--\r\nCopyright 2025-2026 Simon Martinelli and the AI Unified Process contributors.\r\nPart of the AI Unified Process — https://unifiedprocess.ai\r\nLicensed under the Apache License, Version 2.0. See LICENSE and NOTICE.\r\n-->\r\n\r\n# Requirements\r\n\r\n## Instructions\r\n\r\nCreate or update the requirements catalog at `docs/requirements.md` based on `docs/vision.md`.\r\nThe document contains functional requirements, non-functional requirements, and constraints organized as Markdown\r\ntables. Alongside it, create or update the glossary at `docs/glossary.md` (see [Glossary](#glossary)).\r\n\r\n## DO NOT\r\n\r\n- Mix requirement types in a single table\r\n- Skip the user story format for functional requirements\r\n- Use duplicate IDs across requirement types\r\n- Leave the Status column empty\r\n\r\n## Requirement Types\r\n\r\n### Functional Requirements (FR)\r\n\r\nDefine what the system should do. Always use the user story format:\r\n\r\n**Format:** As a [role], I want [goal] so that [benefit].\r\n\r\n| ID     | Title        | User Story                                                                                | Priority | Status |\r\n|--------|--------------|-------------------------------------------------------------------------------------------|----------|--------|\r\n| FR-001 | Create Task  | As a project manager, I want to create tasks so that I can track work items.              | High     | Open   |\r\n| FR-002 | Assign Task  | As a project manager, I want to assign tasks to team members so that work is distributed. | High     | Open   |\r\n| FR-003 | Filter Tasks | As a team member, I want to filter tasks by status so that I can focus on relevant items. | Medium   | Open   |\r\n\r\n### Non-Functional Requirements (NFR)\r\n\r\nDefine quality attributes. Must be measurable.\r\n\r\n| ID      | Title            | Requirement                                                   | Category     | Priority | Status |\r\n|---------|------------------|---------------------------------------------------------------|--------------|----------|--------|\r\n| NFR-001 | Response Time    | All page loads must complete within 2 seconds.                | Performance  | High     | Open   |\r\n| NFR-002 | Availability     | System must maintain 99.9% uptime during business hours.      | Availability | High     | Open   |\r\n| NFR-003 | Concurrent Users | System must support 100 concurrent users without degradation. | Scalability  | Medium   | Open   |\r\n| NFR-004 | Data Encryption  | All data in transit must use TLS 1.3 encryption.              | Security     | High     | Open   |\r\n\r\n### Constraints (C)\r\n\r\nDefine limitations and boundaries imposed on the solution.\r\n\r\n| ID    | Title             | Constraint                                                              | Category   | Source                 | Priority | Status |\r\n|-------|-------------------|-------------------------------------------------------------------------|------------|------------------------|----------|--------|\r\n| C-001 | Runtime Platform  | Backend must run on Java 21 LTS.                                        | Technical  |                        | High     | Open   |\r\n| C-002 | Database Platform | System must use PostgreSQL 16.                                          | Technical  |                        | High     | Open   |\r\n| C-003 | Browser Support   | UI must support Chrome, Firefox, and Safari (latest 2 versions).        | Technical  |                        | High     | Open   |\r\n| C-004 | Budget Limit      | Total development cost must not exceed ,000.                         | Business   |                        | High     | Open   |\r\n| C-005 | Deadline          | System must be production-ready by Q2 2025.                             | Schedule   |                        | High     | Open   |\r\n| C-006 | Right to Erasure  | Personal data of a customer must be erased within 30 days of a request. | Regulatory | GDPR Art. 17(1), 12(3) | High     | Open   |\r\n\r\nThe **Source** column is optional — omit it when no constraint comes from an outside document. It names where a\r\nconstraint comes from — a law, regulation, standard, or internal policy, down to the article or paragraph and, where it\r\nmatters, the version (`GDPR Art. 17(1)`, `ISO 27001:2022 A.8.24`, `Operating Policy OP-12 v3`) — so the origin of a\r\nmandated rule stays traceable. When the column is present, fill it for every `Regulatory` constraint and leave it empty\r\nfor the others. Keep Status the last column.\r\n\r\n## Glossary\r\n\r\nThe glossary fixes one name per domain concept, so requirements, use cases, test cases, and code all use the same\r\nword. Use [references/glossary.md](references/glossary.md) as the structure (the path is relative to the folder\r\ncontaining this SKILL.md): one table with the columns `Term | Definition | Avoid`.\r\n\r\n- **Term** — the preferred name, in singular, as the business says it. One row per concept; never define a term twice.\r\n- **Definition** — one or two sentences that tell this concept apart from its neighbors (a Guest is not necessarily\r\n  the person who made the Reservation).\r\n- **Avoid** — comma-separated synonyms that must not be used for this concept, or empty. Only list a word here when\r\n  it would be ambiguous or misleading; a word listed here is flagged wherever it appears in the specifications.\r\n\r\nTake the terms from the vision and from the nouns of the user stories: roles, business objects, states, and business\r\nevents. Leave out generic words (system, data, user interface). When the glossary already exists, add new terms and\r\nkeep existing rows unless the user asks to change them.\r\n\r\n## Reference\r\n\r\nSee [references/REFERENCE.md](references/REFERENCE.md) for ID prefixes, priority levels, status values, NFR categories, and constraint\r\ncategories. The path is relative to the folder containing this SKILL.md, not to the project root.\r\n\r\n## Requirement Quality Checks\r\n\r\nEvery requirement must pass these checks before finalizing:\r\n\r\n| Check       | Rule                                 | Bad Example                          | Good Example                  |\r\n|-------------|--------------------------------------|--------------------------------------|-------------------------------|\r\n| Measurable  | NFRs must have a number or threshold | \"System should be fast\"              | \"Pages load within 2 seconds\" |\r\n| Singular    | One requirement per row              | \"System must import and export data\" | Split into FR-001 and FR-002  |\r\n| Unambiguous | No subjective terms                  | \"User-friendly interface\"            | \"WCAG 2.1 AA compliant\"       |\r\n| Testable    | Can write a pass/fail test           | \"System is reliable\"                 | \"99.9% uptime over 30 days\"   |\r\n| Unique IDs  | No duplicate IDs across all tables   | Two FR-001 entries                   | Each ID used exactly once     |\r\n\r\n## Error Recovery\r\n\r\n- **Incomplete source document**: List what is missing (roles, NFR categories, constraints) and ask the user to clarify\r\n  before proceeding\r\n- **Ambiguous requirement from user**: Rewrite it as a measurable requirement and ask the user to confirm the threshold\r\n- **Conflicting requirements**: Flag the conflict explicitly (e.g., \"FR-003 requires real-time sync but C-002 limits to\r\n  batch processing\") and ask the user to resolve\r\n- **Missing stakeholder roles**: Default to generic roles (User, Admin, System) and note them for user review\r\n\r\n> **Format survives error recovery.** Ambiguity, conflict, and provisional\r\n> status never justify abandoning the user-story form. Every FR row — even one\r\n> you are flagging as conflicting or unconfirmed — must still read\r\n> \"As a [role], I want [goal] so that [benefit].\" Record the issue in a note or\r\n> in the Status column (e.g., `Conflict`, `Needs review`); never by dropping the\r\n> requirement to a flat statement like \"Support real-time sync.\"\r\n\r\n## Workflow\r\n\r\n1. Read the vision document or project brief\r\n2. Use TodoWrite to create tasks for each requirement type\r\n3. Write the document header\r\n4. For functional requirements:\r\n    - Identify user roles\r\n    - Define user stories with clear goals and benefits\r\n    - Assign priorities based on business value\r\n5. For non-functional requirements:\r\n    - Define measurable quality attributes\r\n    - Categorize by NFR type\r\n    - Ensure requirements are testable\r\n6. For constraints:\r\n    - Document technical and business limitations\r\n    - Categorize by constraint type\r\n    - Name the source of each regulatory or externally imposed constraint in the Source column\r\n7. Validate: run every requirement against the quality checks table above\r\n    - No duplicate IDs across all tables\r\n    - All Status columns filled\r\n    - **Hard gate:** every FR User Story matches \"As a [role], I want [goal] so\r\n      that [benefit]\" — scan each row; any row missing \"As a\", \"I want\", or \"so\r\n      that\" is rejected and rewritten before finalizing, no exceptions\r\n    - All NFRs contain a measurable threshold\r\n8. When updating an existing catalog whose use cases exist, set the progress status of each requirement (Open,\r\n   In Progress, Implemented, Verified) from the `**Status:**` of the use cases that link it, as defined under\r\n   Status in the reference; never change a Deferred or Rejected status on your own\r\n9. Create or update `docs/glossary.md` with the domain terms used in the catalog, and use exactly those terms (never\r\n   an Avoid synonym) in every requirement\r\n10. Mark todos complete\n\nBase directory for this skill: C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\.opencode\\skills\\requirements\nRelative paths in this skill (e.g., scripts/, references/) are relative to this base directory.",
+          "id": "prt_257a0f29e001XrvQAo2X8NA5fj",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a0f283001GOkZHXJBr6tW6b"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_257a0f283001GOkZHXJBr6tW6b",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres",
+          "root": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 13926,
+          "input": 11715,
+          "output": 278,
+          "reasoning": 141,
+          "cache": {
+            "write": 0,
+            "read": 1792
+          }
+        },
+        "modelID": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "time": {
+          "created": 1796766495540,
+          "completed": 1796766507196
+        },
+        "finish": "tool-calls",
+        "id": "msg_257a0f334001cS6HNtJmJ9Vt77",
+        "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI"
+      },
+      "parts": [
+        {
+          "snapshot": "3ccbc512ec219152db1526a5ec1ee49038687a55",
+          "type": "step-start",
+          "id": "prt_257a113030012HAOG5smeaKc2y",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a0f334001cS6HNtJmJ9Vt77"
+        },
+        {
+          "type": "reasoning",
+          "text": "The user has pasted the requirements skill content. I need to follow the workflow. Let me first read docs/vision.md, docs/requirements.md, docs/glossary.md, and the reference file.\n\nLet me load the skill properly? The skill tool description says use it when task matches. The user pasted the skill content directly. But I should still check base files. Let me read the relevant files.\n\nNote AGENTS.md: user stories must be in Spanish: \"Como [rol], quiero [objetivo] para que [beneficio].\" This replaces the English hard gate. So FR rows in Spanish.\n\nLet me read vision, existing requirements, glossary, reference.",
+          "time": {
+            "start": 1796766503695,
+            "end": 1796766505011
+          },
+          "id": "prt_257a1130f001Xcbsl2lHY2DJT2",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a0f334001cS6HNtJmJ9Vt77"
+        },
+        {
+          "type": "tool",
+          "tool": "read",
+          "callID": "call_a1cac52c77944ed88142f14e",
+          "state": {
+            "status": "completed",
+            "input": {
+              "filePath": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\docs\\vision.md"
+            },
+            "output": "<path>C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\docs\\vision.md</path>\n<type>file</type>\n<content>\n1: # El problema\n2: \n3: En la facultad, la inscripción a los talleres de extensión se anota en papel o en planillas sueltas. Se supera el cupo, la misma persona queda anotada dos veces y nadie sabe con certeza quién sigue inscripto. El resultado es tiempo perdido en la bedelía y talleres que arrancan con la lista mal armada.\n4: \n5: # La visión\n6: \n7: Se propone una aplicación web simple que registre cada taller y cada inscripción, y que impida superar el cupo o anotar dos veces a la misma persona. Dar de alta un taller, editarlo, inscribir, cancelar, cerrar inscripciones y consultar la lista debe poder hacerse desde la bedelía, sin planillas.\n8: \n9: # Quiénes participan\n10: \n11: La aplicación la usa la bedelía, abierta en esa máquina. Hay un solo actor, el bedel. No hay usuarios, contraseñas, roles ni inicio de sesión.\n12: \n13: - **Bedel**: da de alta un taller, edita los datos de un taller existente, inscribe a un participante, cancela una inscripción vigente, consulta los inscriptos de un taller y puede cerrar las inscripciones de un taller.\n14: \n15: # Los talleres\n16: \n17: Cada taller tiene nombre, fecha de inicio, fecha límite de inscripción y cupo. El cupo es un entero mayor que cero. Al darlo de alta, la inscripción queda abierta y se pueden recibir inscripciones hasta la fecha límite inclusive, salvo que el bedel la cierre manualmente antes.\n18: \n19: # La edición de talleres\n20: \n21: El bedel puede corregir el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo de un taller existente.\n22: \n23: Reglas:\n24: \n25: - Los datos modificados deben respetar las mismas reglas de validación que se aplican al dar de alta un taller.\n26: - El cupo debe ser un entero mayor que cero y menor o igual a cien.\n27: - El nuevo cupo no puede ser inferior a la cantidad de inscripciones vigentes del taller.\n28: - La edición no cancela ni modifica las inscripciones existentes.\n29: - La edición de un taller no reabre las inscripciones que fueron cerradas manualmente.\n30: - Si los datos ingresados incumplen alguna regla, no se guarda ninguna modificación.\n31: \n32: # La inscripción\n33: \n34: El bedel inscribe a un participante, con nombre y documento, en un taller cuya inscripción esté abierta y que todavía tenga lugar.\n35: \n36: Reglas:\n37: \n38: - No se inscribe si las inscripciones vigentes ya cubren el cupo.\n39: - La misma persona no queda dos veces vigente en el mismo taller. La persona se reconoce por el documento.\n40: - Solo se admiten inscripciones hasta la fecha límite inclusive y mientras la inscripción no haya sido cerrada manualmente.\n41: \n42: # El cierre de inscripciones\n43: \n44: El bedel puede cerrar manualmente las inscripciones de un taller antes de su fecha límite. Una vez cerradas, el taller no admite nuevas inscripciones, aunque todavía no haya llegado la fecha límite.\n45: \n46: El cierre no cancela ni modifica las inscripciones existentes.\n47: \n48: # La cancelación\n49: \n50: El bedel cancela una inscripción vigente. El lugar vuelve al cupo. La inscripción no se borra: queda registro de que existió y deja de estar vigente. Solo se puede cancelar una inscripción vigente.\n51: \n52: # La consulta\n53: \n54: El bedel consulta los inscriptos vigentes de un taller, o de todos los talleres filtrando por rango de fecha de inicio del taller (desde y hasta), con resultados paginados. Además, puede descargar en formato CSV el listado de inscriptos vigentes resultante de los filtros aplicados, sin modificar las tablas de la base de datos.\n\n(End of file - total 54 lines)\n</content>",
+            "metadata": {
+              "preview": "# El problema\n\nEn la facultad, la inscripción a los talleres de extensión se anota en papel o en planillas sueltas. Se supera el cupo, la misma persona queda anotada dos veces y nadie sabe con certeza quién sigue inscripto. El resultado es tiempo perdido en la bedelía y talleres que arrancan con la lista mal armada.\n\n# La visión\n\nSe propone una aplicación web simple que registre cada taller y cada inscripción, y que impida superar el cupo o anotar dos veces a la misma persona. Dar de alta un taller, editarlo, inscribir, cancelar, cerrar inscripciones y consultar la lista debe poder hacerse desde la bedelía, sin planillas.\n\n# Quiénes participan\n\nLa aplicación la usa la bedelía, abierta en esa máquina. Hay un solo actor, el bedel. No hay usuarios, contraseñas, roles ni inicio de sesión.\n\n- **Bedel**: da de alta un taller, edita los datos de un taller existente, inscribe a un participante, cancela una inscripción vigente, consulta los inscriptos de un taller y puede cerrar las inscripciones de un taller.\n\n# Los talleres\n\nCada taller tiene nombre, fecha de inicio, fecha límite de inscripción y cupo. El cupo es un entero mayor que cero. Al darlo de alta, la inscripción queda abierta y se pueden recibir inscripciones hasta la fecha límite inclusive, salvo que el bedel la cierre manualmente antes.\n\n# La edición de talleres\n",
+              "truncated": false,
+              "loaded": [],
+              "display": {
+                "type": "file",
+                "path": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\docs\\vision.md",
+                "text": "# El problema\n\nEn la facultad, la inscripción a los talleres de extensión se anota en papel o en planillas sueltas. Se supera el cupo, la misma persona queda anotada dos veces y nadie sabe con certeza quién sigue inscripto. El resultado es tiempo perdido en la bedelía y talleres que arrancan con la lista mal armada.\n\n# La visión\n\nSe propone una aplicación web simple que registre cada taller y cada inscripción, y que impida superar el cupo o anotar dos veces a la misma persona. Dar de alta un taller, editarlo, inscribir, cancelar, cerrar inscripciones y consultar la lista debe poder hacerse desde la bedelía, sin planillas.\n\n# Quiénes participan\n\nLa aplicación la usa la bedelía, abierta en esa máquina. Hay un solo actor, el bedel. No hay usuarios, contraseñas, roles ni inicio de sesión.\n\n- **Bedel**: da de alta un taller, edita los datos de un taller existente, inscribe a un participante, cancela una inscripción vigente, consulta los inscriptos de un taller y puede cerrar las inscripciones de un taller.\n\n# Los talleres\n\nCada taller tiene nombre, fecha de inicio, fecha límite de inscripción y cupo. El cupo es un entero mayor que cero. Al darlo de alta, la inscripción queda abierta y se pueden recibir inscripciones hasta la fecha límite inclusive, salvo que el bedel la cierre manualmente antes.\n\n# La edición de talleres\n\nEl bedel puede corregir el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo de un taller existente.\n\nReglas:\n\n- Los datos modificados deben respetar las mismas reglas de validación que se aplican al dar de alta un taller.\n- El cupo debe ser un entero mayor que cero y menor o igual a cien.\n- El nuevo cupo no puede ser inferior a la cantidad de inscripciones vigentes del taller.\n- La edición no cancela ni modifica las inscripciones existentes.\n- La edición de un taller no reabre las inscripciones que fueron cerradas manualmente.\n- Si los datos ingresados incumplen alguna regla, no se guarda ninguna modificación.\n\n# La inscripción\n\nEl bedel inscribe a un participante, con nombre y documento, en un taller cuya inscripción esté abierta y que todavía tenga lugar.\n\nReglas:\n\n- No se inscribe si las inscripciones vigentes ya cubren el cupo.\n- La misma persona no queda dos veces vigente en el mismo taller. La persona se reconoce por el documento.\n- Solo se admiten inscripciones hasta la fecha límite inclusive y mientras la inscripción no haya sido cerrada manualmente.\n\n# El cierre de inscripciones\n\nEl bedel puede cerrar manualmente las inscripciones de un taller antes de su fecha límite. Una vez cerradas, el taller no admite nuevas inscripciones, aunque todavía no haya llegado la fecha límite.\n\nEl cierre no cancela ni modifica las inscripciones existentes.\n\n# La cancelación\n\nEl bedel cancela una inscripción vigente. El lugar vuelve al cupo. La inscripción no se borra: queda registro de que existió y deja de estar vigente. Solo se puede cancelar una inscripción vigente.\n\n# La consulta\n\nEl bedel consulta los inscriptos vigentes de un taller, o de todos los talleres filtrando por rango de fecha de inicio del taller (desde y hasta), con resultados paginados. Además, puede descargar en formato CSV el listado de inscriptos vigentes resultante de los filtros aplicados, sin modificar las tablas de la base de datos.",
+                "lineStart": 1,
+                "lineEnd": 54,
+                "totalLines": 54,
+                "truncated": false
+              }
+            },
+            "title": "docs\\vision.md",
+            "time": {
+              "start": 1796766505220,
+              "end": 1796766505279
+            }
+          },
+          "id": "prt_257a1183b001WR4z36ncVoR8AH",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a0f334001cS6HNtJmJ9Vt77"
+        },
+        {
+          "type": "tool",
+          "tool": "read",
+          "callID": "call_2ca5ee1371cd4843874e9b4e",
+          "state": {
+            "status": "completed",
+            "input": {
+              "filePath": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\docs\\requirements.md"
+            },
+            "output": "<path>C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\docs\\requirements.md</path>\n<type>file</type>\n<content>\n1: # Requirements — Talleres\n2: \n3: Source: `docs/vision.md`. Single actor (bedel), no login.\n4: Project convention: user stories in Spanish as\n5: `Como [rol], quiero [objetivo] para que [beneficio].`\n6: \n7: ## Functional Requirements\n8: \n9: | ID | Title | User Story | Priority | Status |\n10: |----|-------|------------|----------|--------|\n11: | FR-001 | Dar de alta un taller | Como bedel, quiero dar de alta un taller con nombre, fecha de inicio, fecha límite de inscripción y cupo para que los participantes puedan inscribirse hasta esa fecha. | High | Open |\n12: | FR-002 | Inscribir un participante | Como bedel, quiero inscribir a un participante con nombre y documento en un taller con inscripción abierta y con lugar para que quede como inscripto vigente. | High | Open |\n13: | FR-003 | Cancelar una inscripción | Como bedel, quiero cancelar una inscripción vigente para que el lugar vuelva al cupo y se conserve constancia de que existió. | High | Open |\n14: | FR-004 | Consultar inscriptos | Como bedel, quiero consultar los inscriptos vigentes de un taller para que sepa quién sigue inscripto. | High | Open |\n15: | FR-005 | Cerrar las inscripciones de un taller | Como bedel, quiero cerrar manualmente las inscripciones de un taller antes de su fecha límite para que no se admitan nuevas inscripciones aunque el plazo siga vigente. | High | Open |\n16: | FR-006 | Editar un taller | Como bedel, quiero editar el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo de un taller existente para que sus datos queden corregidos sin cancelar ni modificar las inscripciones. | High | Open |\n17: \n18: ## Non-Functional Requirements\n19: \n20: | ID | Title | Requirement | Category | Priority | Status |\n21: |----|-------|-------------|----------|----------|--------|\n22: | NFR-001 | Tiempo de respuesta | Cada página de la aplicación debe responder en menos de 2 segundos en la máquina de bedelía. | Performance | High | Open |\n23: | NFR-002 | Mensajes comprensibles | El 100% de los rechazos de una regla de negocio debe mostrar un mensaje en español en la misma pantalla y conservar el 100% de los datos ingresados. | Usability | High | Open |\n24: \n25: ## Constraints\n26: \n27: | ID | Title | Constraint | Category | Source | Priority | Status |\n28: |----|-------|------------|----------|--------|----------|--------|\n29: | C-001 | Plataforma de ejecución | El backend debe ejecutarse en Java 21 con Spring Boot en un único módulo Maven. | Technical | | High | Open |\n30: | C-002 | Persistencia | La persistencia debe usar Spring Data JPA con H2 y migraciones Flyway, con `ddl-auto=validate` y `open-in-view=false`. | Technical | | High | Open |\n31: | C-003 | Presentación | La interfaz debe implementarse con Spring MVC y plantillas JTE con Bootstrap 5.3.3 dentro del marco `layout/marco.jte`. | Technical | | High | Open |\n32: | C-004 | Sin seguridad | La aplicación no debe tener usuarios, contraseñas, roles, sesión ni Spring Security. | Technical | | High | Open |\n\n(End of file - total 32 lines)\n</content>",
+            "metadata": {
+              "preview": "# Requirements — Talleres\n\nSource: `docs/vision.md`. Single actor (bedel), no login.\nProject convention: user stories in Spanish as\n`Como [rol], quiero [objetivo] para que [beneficio].`\n\n## Functional Requirements\n\n| ID | Title | User Story | Priority | Status |\n|----|-------|------------|----------|--------|\n| FR-001 | Dar de alta un taller | Como bedel, quiero dar de alta un taller con nombre, fecha de inicio, fecha límite de inscripción y cupo para que los participantes puedan inscribirse hasta esa fecha. | High | Open |\n| FR-002 | Inscribir un participante | Como bedel, quiero inscribir a un participante con nombre y documento en un taller con inscripción abierta y con lugar para que quede como inscripto vigente. | High | Open |\n| FR-003 | Cancelar una inscripción | Como bedel, quiero cancelar una inscripción vigente para que el lugar vuelva al cupo y se conserve constancia de que existió. | High | Open |\n| FR-004 | Consultar inscriptos | Como bedel, quiero consultar los inscriptos vigentes de un taller para que sepa quién sigue inscripto. | High | Open |\n| FR-005 | Cerrar las inscripciones de un taller | Como bedel, quiero cerrar manualmente las inscripciones de un taller antes de su fecha límite para que no se admitan nuevas inscripciones aunque el plazo siga vigente. | High | Open |\n| FR-006 | Editar un taller | Como bedel, quiero editar el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo de un taller existente para que sus datos queden corregidos sin cancelar ni modificar las inscripciones. | High | Open |\n\n## Non-Functional Requirements\n\n| ID | Title | Requirement | Category | Priority | Status |",
+              "truncated": false,
+              "loaded": [],
+              "display": {
+                "type": "file",
+                "path": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\docs\\requirements.md",
+                "text": "# Requirements — Talleres\n\nSource: `docs/vision.md`. Single actor (bedel), no login.\nProject convention: user stories in Spanish as\n`Como [rol], quiero [objetivo] para que [beneficio].`\n\n## Functional Requirements\n\n| ID | Title | User Story | Priority | Status |\n|----|-------|------------|----------|--------|\n| FR-001 | Dar de alta un taller | Como bedel, quiero dar de alta un taller con nombre, fecha de inicio, fecha límite de inscripción y cupo para que los participantes puedan inscribirse hasta esa fecha. | High | Open |\n| FR-002 | Inscribir un participante | Como bedel, quiero inscribir a un participante con nombre y documento en un taller con inscripción abierta y con lugar para que quede como inscripto vigente. | High | Open |\n| FR-003 | Cancelar una inscripción | Como bedel, quiero cancelar una inscripción vigente para que el lugar vuelva al cupo y se conserve constancia de que existió. | High | Open |\n| FR-004 | Consultar inscriptos | Como bedel, quiero consultar los inscriptos vigentes de un taller para que sepa quién sigue inscripto. | High | Open |\n| FR-005 | Cerrar las inscripciones de un taller | Como bedel, quiero cerrar manualmente las inscripciones de un taller antes de su fecha límite para que no se admitan nuevas inscripciones aunque el plazo siga vigente. | High | Open |\n| FR-006 | Editar un taller | Como bedel, quiero editar el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo de un taller existente para que sus datos queden corregidos sin cancelar ni modificar las inscripciones. | High | Open |\n\n## Non-Functional Requirements\n\n| ID | Title | Requirement | Category | Priority | Status |\n|----|-------|-------------|----------|----------|--------|\n| NFR-001 | Tiempo de respuesta | Cada página de la aplicación debe responder en menos de 2 segundos en la máquina de bedelía. | Performance | High | Open |\n| NFR-002 | Mensajes comprensibles | El 100% de los rechazos de una regla de negocio debe mostrar un mensaje en español en la misma pantalla y conservar el 100% de los datos ingresados. | Usability | High | Open |\n\n## Constraints\n\n| ID | Title | Constraint | Category | Source | Priority | Status |\n|----|-------|------------|----------|--------|----------|--------|\n| C-001 | Plataforma de ejecución | El backend debe ejecutarse en Java 21 con Spring Boot en un único módulo Maven. | Technical | | High | Open |\n| C-002 | Persistencia | La persistencia debe usar Spring Data JPA con H2 y migraciones Flyway, con `ddl-auto=validate` y `open-in-view=false`. | Technical | | High | Open |\n| C-003 | Presentación | La interfaz debe implementarse con Spring MVC y plantillas JTE con Bootstrap 5.3.3 dentro del marco `layout/marco.jte`. | Technical | | High | Open |\n| C-004 | Sin seguridad | La aplicación no debe tener usuarios, contraseñas, roles, sesión ni Spring Security. | Technical | | High | Open |",
+                "lineStart": 1,
+                "lineEnd": 32,
+                "totalLines": 32,
+                "truncated": false
+              }
+            },
+            "title": "docs\\requirements.md",
+            "time": {
+              "start": 1796766505463,
+              "end": 1796766505475
+            }
+          },
+          "id": "prt_257a11917001M5O5TaYTxw7byd",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a0f334001cS6HNtJmJ9Vt77"
+        },
+        {
+          "type": "tool",
+          "tool": "read",
+          "callID": "call_f8df7f694673404ea765ca48",
+          "state": {
+            "status": "completed",
+            "input": {
+              "filePath": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\docs\\glossary.md"
+            },
+            "output": "<path>C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\docs\\glossary.md</path>\n<type>file</type>\n<content>\n1: # Glossary — Talleres\n2: \n3: | Term | Definition | Avoid |\n4: |------|------------|-------|\n5: | Bedel | Persona de bedelía que opera la aplicación. Es el único actor. | Usuario, Administrador |\n6: | Taller | Actividad de extensión con nombre, fecha de inicio, fecha límite de inscripción y cupo que nace con la inscripción abierta y recibe inscripciones. | Curso |\n7: | Participante | Persona que se inscribe a un taller, identificada por nombre y documento. | Alumno, Cliente |\n8: | Inscripción | Vínculo entre un participante y un taller. Es vigente hasta que se cancela; cancelada queda como constancia sin vigencia. | Anotación, Registro, Reserva |\n9: | Inscripción vigente | Inscripción en estado VIGENTE que ocupa un lugar del cupo del taller mientras no se cancele. | Inscripción activa |\n10: | Inscripción cancelada | Inscripción en estado CANCELADA que se conserva como constancia, no ocupa un lugar del cupo y no puede volver a cancelarse. | Inscripción eliminada |\n11: | Fecha de inicio | Fecha en que comienza el taller. La fecha límite de inscripción no puede ser posterior a ella. | Fecha del taller |\n12: | Fecha límite de inscripción | Última fecha en que un taller admite inscripciones; se admite hasta esa fecha inclusive. | Fecha de cierre, Fecha tope |\n13: | Inscripción abierta | Condición del taller que admite nuevas inscripciones: no fue cerrado manualmente y no venció su fecha límite de inscripción. | Inscripción habilitada |\n14: | Cierre de inscripciones | Acción del bedel que impide nuevas inscripciones en un taller antes de su fecha límite, sin cancelar ni modificar las inscripciones existentes. | Clausura |\n15: | Cupo | Cantidad máxima de inscripciones vigentes que admite un taller. Entero mayor que cero y menor o igual que cien. | Capacidad, Vacante |\n16: | Documento | Dato que identifica a un participante y distingue si la misma persona ya está vigente en el taller. | DNI, Cédula |\n\n(End of file - total 16 lines)\n</content>",
+            "metadata": {
+              "preview": "# Glossary — Talleres\n\n| Term | Definition | Avoid |\n|------|------------|-------|\n| Bedel | Persona de bedelía que opera la aplicación. Es el único actor. | Usuario, Administrador |\n| Taller | Actividad de extensión con nombre, fecha de inicio, fecha límite de inscripción y cupo que nace con la inscripción abierta y recibe inscripciones. | Curso |\n| Participante | Persona que se inscribe a un taller, identificada por nombre y documento. | Alumno, Cliente |\n| Inscripción | Vínculo entre un participante y un taller. Es vigente hasta que se cancela; cancelada queda como constancia sin vigencia. | Anotación, Registro, Reserva |\n| Inscripción vigente | Inscripción en estado VIGENTE que ocupa un lugar del cupo del taller mientras no se cancele. | Inscripción activa |\n| Inscripción cancelada | Inscripción en estado CANCELADA que se conserva como constancia, no ocupa un lugar del cupo y no puede volver a cancelarse. | Inscripción eliminada |\n| Fecha de inicio | Fecha en que comienza el taller. La fecha límite de inscripción no puede ser posterior a ella. | Fecha del taller |\n| Fecha límite de inscripción | Última fecha en que un taller admite inscripciones; se admite hasta esa fecha inclusive. | Fecha de cierre, Fecha tope |\n| Inscripción abierta | Condición del taller que admite nuevas inscripciones: no fue cerrado manualmente y no venció su fecha límite de inscripción. | Inscripción habilitada |\n| Cierre de inscripciones | Acción del bedel que impide nuevas inscripciones en un taller antes de su fecha límite, sin cancelar ni modificar las inscripciones existentes. | Clausura |\n| Cupo | Cantidad máxima de inscripciones vigentes que admite un taller. Entero mayor que cero y menor o igual que cien. | Capacidad, Vacante |\n| Documento | Dato que identifica a un participante y distingue si la misma persona ya está vigente en el taller. | DNI, Cédula |",
+              "truncated": false,
+              "loaded": [],
+              "display": {
+                "type": "file",
+                "path": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\docs\\glossary.md",
+                "text": "# Glossary — Talleres\n\n| Term | Definition | Avoid |\n|------|------------|-------|\n| Bedel | Persona de bedelía que opera la aplicación. Es el único actor. | Usuario, Administrador |\n| Taller | Actividad de extensión con nombre, fecha de inicio, fecha límite de inscripción y cupo que nace con la inscripción abierta y recibe inscripciones. | Curso |\n| Participante | Persona que se inscribe a un taller, identificada por nombre y documento. | Alumno, Cliente |\n| Inscripción | Vínculo entre un participante y un taller. Es vigente hasta que se cancela; cancelada queda como constancia sin vigencia. | Anotación, Registro, Reserva |\n| Inscripción vigente | Inscripción en estado VIGENTE que ocupa un lugar del cupo del taller mientras no se cancele. | Inscripción activa |\n| Inscripción cancelada | Inscripción en estado CANCELADA que se conserva como constancia, no ocupa un lugar del cupo y no puede volver a cancelarse. | Inscripción eliminada |\n| Fecha de inicio | Fecha en que comienza el taller. La fecha límite de inscripción no puede ser posterior a ella. | Fecha del taller |\n| Fecha límite de inscripción | Última fecha en que un taller admite inscripciones; se admite hasta esa fecha inclusive. | Fecha de cierre, Fecha tope |\n| Inscripción abierta | Condición del taller que admite nuevas inscripciones: no fue cerrado manualmente y no venció su fecha límite de inscripción. | Inscripción habilitada |\n| Cierre de inscripciones | Acción del bedel que impide nuevas inscripciones en un taller antes de su fecha límite, sin cancelar ni modificar las inscripciones existentes. | Clausura |\n| Cupo | Cantidad máxima de inscripciones vigentes que admite un taller. Entero mayor que cero y menor o igual que cien. | Capacidad, Vacante |\n| Documento | Dato que identifica a un participante y distingue si la misma persona ya está vigente en el taller. | DNI, Cédula |",
+                "lineStart": 1,
+                "lineEnd": 16,
+                "totalLines": 16,
+                "truncated": false
+              }
+            },
+            "title": "docs\\glossary.md",
+            "time": {
+              "start": 1796766505692,
+              "end": 1796766505712
+            }
+          },
+          "id": "prt_257a11a0c00129SvbKX4OBoBLQ",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a0f334001cS6HNtJmJ9Vt77"
+        },
+        {
+          "type": "tool",
+          "tool": "read",
+          "callID": "call_f609e904a6684a15a318919a",
+          "state": {
+            "status": "completed",
+            "input": {
+              "filePath": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\.opencode\\skills\\requirements\\references\\REFERENCE.md"
+            },
+            "output": "<path>C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\.opencode\\skills\\requirements\\references\\REFERENCE.md</path>\n<type>file</type>\n<content>\n1: <!--\n2: Copyright 2025-2026 Simon Martinelli and the AI Unified Process contributors.\n3: Part of the AI Unified Process — https://unifiedprocess.ai\n4: Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.\n5: -->\n6: \n7: # Requirements Reference\n8: \n9: ## ID Prefixes\n10: \n11: | Prefix | Type                       | Example |\n12: |--------|----------------------------|---------|\n13: | FR     | Functional Requirement     | FR-001  |\n14: | NFR    | Non-Functional Requirement | NFR-001 |\n15: | C      | Constraint                 | C-001   |\n16: \n17: ## Priority\n18: \n19: | Priority | Description                                         |\n20: |----------|-----------------------------------------------------|\n21: | High     | Must have. Core functionality or critical quality.  |\n22: | Medium   | Should have. Important but system works without it. |\n23: | Low      | Nice to have. Can be deferred to future releases.   |\n24: \n25: ## Status\n26: \n27: | Status      | Description                                    |\n28: |-------------|------------------------------------------------|\n29: | Open        | Requirement defined but not yet implemented.   |\n30: | In Progress | Currently being implemented.                   |\n31: | Implemented | Implementation complete, pending verification. |\n32: | Verified    | Tested and confirmed working.                  |\n33: | Deferred    | Postponed to a future release.                 |\n34: | Rejected    | Removed from scope.                            |\n35: \n36: Deferred and Rejected are scope decisions and are set by hand. Open, In Progress, Implemented, and Verified are\n37: progress, and progress follows the use cases that list the requirement in their `**Requirements:**` line:\n38: \n39: | Requirement status | When                                                                      |\n40: |--------------------|---------------------------------------------------------------------------|\n41: | Open               | No linking use case is Implemented yet (all Draft, Reviewed, or Approved) |\n42: | In Progress        | Some linking use cases are Implemented or beyond, others are not          |\n43: | Implemented        | Every linking use case is Implemented, Tested, or Done                    |\n44: | Verified           | Every linking use case is Tested or Done                                  |\n45: \n46: Obsolete use cases do not count. A requirement no use case links keeps its status by hand. `/spec-review` reports a\n47: progress status that its use cases contradict as `REQ_STATUS_DRIFT`, and its `--trace` matrix shows the status the\n48: use cases make it.\n49: \n50: ## NFR Categories\n51: \n52: | Category        | Description                                   |\n53: |-----------------|-----------------------------------------------|\n54: | Performance     | Speed, throughput, response time              |\n55: | Scalability     | Ability to handle growth                      |\n56: | Availability    | Uptime, fault tolerance                       |\n57: | Security        | Authentication, authorization, encryption     |\n58: | Usability       | User experience, accessibility                |\n59: | Maintainability | Code quality, documentation, modularity       |\n60: | Portability     | Platform independence, deployment flexibility |\n61: \n62: ## Constraint Categories\n63: \n64: | Category    | Description                                   |\n65: |-------------|-----------------------------------------------|\n66: | Technical   | Technology stack, platforms, integrations     |\n67: | Business    | Budget, resources, organizational policies    |\n68: | Schedule    | Deadlines, milestones, time constraints       |\n69: | Regulatory  | Legal, compliance, industry standards         |\n70: | Operational | Deployment, maintenance, support requirements |\n\n(End of file - total 70 lines)\n</content>",
+            "metadata": {
+              "preview": "<!--\nCopyright 2025-2026 Simon Martinelli and the AI Unified Process contributors.\nPart of the AI Unified Process — https://unifiedprocess.ai\nLicensed under the Apache License, Version 2.0. See LICENSE and NOTICE.\n-->\n\n# Requirements Reference\n\n## ID Prefixes\n\n| Prefix | Type                       | Example |\n|--------|----------------------------|---------|\n| FR     | Functional Requirement     | FR-001  |\n| NFR    | Non-Functional Requirement | NFR-001 |\n| C      | Constraint                 | C-001   |\n\n## Priority\n\n| Priority | Description                                         |\n|----------|-----------------------------------------------------|",
+              "truncated": false,
+              "loaded": [],
+              "display": {
+                "type": "file",
+                "path": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\.opencode\\skills\\requirements\\references\\REFERENCE.md",
+                "text": "<!--\nCopyright 2025-2026 Simon Martinelli and the AI Unified Process contributors.\nPart of the AI Unified Process — https://unifiedprocess.ai\nLicensed under the Apache License, Version 2.0. See LICENSE and NOTICE.\n-->\n\n# Requirements Reference\n\n## ID Prefixes\n\n| Prefix | Type                       | Example |\n|--------|----------------------------|---------|\n| FR     | Functional Requirement     | FR-001  |\n| NFR    | Non-Functional Requirement | NFR-001 |\n| C      | Constraint                 | C-001   |\n\n## Priority\n\n| Priority | Description                                         |\n|----------|-----------------------------------------------------|\n| High     | Must have. Core functionality or critical quality.  |\n| Medium   | Should have. Important but system works without it. |\n| Low      | Nice to have. Can be deferred to future releases.   |\n\n## Status\n\n| Status      | Description                                    |\n|-------------|------------------------------------------------|\n| Open        | Requirement defined but not yet implemented.   |\n| In Progress | Currently being implemented.                   |\n| Implemented | Implementation complete, pending verification. |\n| Verified    | Tested and confirmed working.                  |\n| Deferred    | Postponed to a future release.                 |\n| Rejected    | Removed from scope.                            |\n\nDeferred and Rejected are scope decisions and are set by hand. Open, In Progress, Implemented, and Verified are\nprogress, and progress follows the use cases that list the requirement in their `**Requirements:**` line:\n\n| Requirement status | When                                                                      |\n|--------------------|---------------------------------------------------------------------------|\n| Open               | No linking use case is Implemented yet (all Draft, Reviewed, or Approved) |\n| In Progress        | Some linking use cases are Implemented or beyond, others are not          |\n| Implemented        | Every linking use case is Implemented, Tested, or Done                    |\n| Verified           | Every linking use case is Tested or Done                                  |\n\nObsolete use cases do not count. A requirement no use case links keeps its status by hand. `/spec-review` reports a\nprogress status that its use cases contradict as `REQ_STATUS_DRIFT`, and its `--trace` matrix shows the status the\nuse cases make it.\n\n## NFR Categories\n\n| Category        | Description                                   |\n|-----------------|-----------------------------------------------|\n| Performance     | Speed, throughput, response time              |\n| Scalability     | Ability to handle growth                      |\n| Availability    | Uptime, fault tolerance                       |\n| Security        | Authentication, authorization, encryption     |\n| Usability       | User experience, accessibility                |\n| Maintainability | Code quality, documentation, modularity       |\n| Portability     | Platform independence, deployment flexibility |\n\n## Constraint Categories\n\n| Category    | Description                                   |\n|-------------|-----------------------------------------------|\n| Technical   | Technology stack, platforms, integrations     |\n| Business    | Budget, resources, organizational policies    |\n| Schedule    | Deadlines, milestones, time constraints       |\n| Regulatory  | Legal, compliance, industry standards         |\n| Operational | Deployment, maintenance, support requirements |",
+                "lineStart": 1,
+                "lineEnd": 70,
+                "totalLines": 70,
+                "truncated": false
+              }
+            },
+            "title": ".opencode\\skills\\requirements\\references\\REFERENCE.md",
+            "time": {
+              "start": 1796766505973,
+              "end": 1796766506030
+            }
+          },
+          "id": "prt_257a11b36001Y5Wlj2RovbulL5",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a0f334001cS6HNtJmJ9Vt77"
+        },
+        {
+          "type": "tool",
+          "tool": "read",
+          "callID": "call_b5e0bdb6adef4fd6b387a955",
+          "state": {
+            "status": "completed",
+            "input": {
+              "filePath": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\.opencode\\skills\\requirements\\references\\glossary.md"
+            },
+            "output": "<path>C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\.opencode\\skills\\requirements\\references\\glossary.md</path>\n<type>file</type>\n<content>\n1: # Glossary\n2: \n3: | Term        | Definition                                                                    | Avoid             |\n4: |-------------|-------------------------------------------------------------------------------|-------------------|\n5: | Guest       | A person who stays at the hotel, whether or not they made the reservation.   | Customer, Client  |\n6: | Reservation | A guest's claim on a room type for a date range, before check-in.             | Booking           |\n7: | Clerk       | An employee at the front desk who records reservations and check-ins.         |                   |\n\n(End of file - total 7 lines)\n</content>",
+            "metadata": {
+              "preview": "# Glossary\n\n| Term        | Definition                                                                    | Avoid             |\n|-------------|-------------------------------------------------------------------------------|-------------------|\n| Guest       | A person who stays at the hotel, whether or not they made the reservation.   | Customer, Client  |\n| Reservation | A guest's claim on a room type for a date range, before check-in.             | Booking           |\n| Clerk       | An employee at the front desk who records reservations and check-ins.         |                   |",
+              "truncated": false,
+              "loaded": [],
+              "display": {
+                "type": "file",
+                "path": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\.opencode\\skills\\requirements\\references\\glossary.md",
+                "text": "# Glossary\n\n| Term        | Definition                                                                    | Avoid             |\n|-------------|-------------------------------------------------------------------------------|-------------------|\n| Guest       | A person who stays at the hotel, whether or not they made the reservation.   | Customer, Client  |\n| Reservation | A guest's claim on a room type for a date range, before check-in.             | Booking           |\n| Clerk       | An employee at the front desk who records reservations and check-ins.         |                   |",
+                "lineStart": 1,
+                "lineEnd": 7,
+                "totalLines": 7,
+                "truncated": false
+              }
+            },
+            "title": ".opencode\\skills\\requirements\\references\\glossary.md",
+            "time": {
+              "start": 1796766506243,
+              "end": 1796766506299
+            }
+          },
+          "id": "prt_257a11c12001BjaFmTr6B2oeLi",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a0f334001cS6HNtJmJ9Vt77"
+        },
+        {
+          "reason": "tool-calls",
+          "snapshot": "3ccbc512ec219152db1526a5ec1ee49038687a55",
+          "type": "step-finish",
+          "tokens": {
+            "total": 13926,
+            "input": 11715,
+            "output": 278,
+            "reasoning": 141,
+            "cache": {
+              "write": 0,
+              "read": 1792
+            }
+          },
+          "cost": 0,
+          "id": "prt_257a11ede001wQS3xUh7yLiTSR",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a0f334001cS6HNtJmJ9Vt77"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_257a0f283001GOkZHXJBr6tW6b",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres",
+          "root": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 17796,
+          "input": 4039,
+          "output": 124,
+          "reasoning": 193,
+          "cache": {
+            "write": 0,
+            "read": 13440
+          }
+        },
+        "modelID": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "time": {
+          "created": 1796766507204,
+          "completed": 1796766512917
+        },
+        "finish": "tool-calls",
+        "id": "msg_257a120c40016v2y9vdGcvqMxl",
+        "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI"
+      },
+      "parts": [
+        {
+          "snapshot": "3ccbc512ec219152db1526a5ec1ee49038687a55",
+          "type": "step-start",
+          "id": "prt_257a129cb001Sm6J7gKlyWcjyl",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a120c40016v2y9vdGcvqMxl"
+        },
+        {
+          "type": "reasoning",
+          "text": "The task: create/update requirements catalog based on vision. Existing exists. I should check use cases' statuses to update requirement progress. Workflow step 8: when updating existing catalog whose use cases exist, set status from **Status:** of use cases that link it.\n\nLet me check docs/use_cases directory and statuses. Also the requirements may need updating to cover missing FRs from vision: CSV download, filtering by date range. Vision mentions \"filtrar por rango de fecha de inicio del taller (desde y hasta), con resultados paginados\" and \"descargar en formato CSV\". Existing FR-004 only covers querying inscriptos of a taller. Missing: filter by date range, pagination, CSV export. Also validation constraints (cupo ≤ 100, new cupo ≥ vigentes) but those are business rules in use cases, not necessarily FRs.\n\nLet me look at use cases.",
+          "time": {
+            "start": 1796766509522,
+            "end": 1796766511359
+          },
+          "id": "prt_257a129d2001mjqkx8Nk5UdycG",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a120c40016v2y9vdGcvqMxl"
+        },
+        {
+          "type": "tool",
+          "tool": "bash",
+          "callID": "call_2102018d248649249a428467",
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "ls docs/use_cases"
+            },
+            "output": "UC-001-dar-de-alta-un-taller.md\nUC-002-inscribir-un-participante.md\nUC-003-cancelar-una-inscripcion.md\nUC-004-consultar-inscriptos.md\nUC-005-cerrar-las-inscripciones-de-un-taller.md\nUC-006-editar-un-taller.md\n",
+            "metadata": {
+              "output": "UC-001-dar-de-alta-un-taller.md\nUC-002-inscribir-un-participante.md\nUC-003-cancelar-una-inscripcion.md\nUC-004-consultar-inscriptos.md\nUC-005-cerrar-las-inscripciones-de-un-taller.md\nUC-006-editar-un-taller.md\n",
+              "exit": 0,
+              "truncated": false
+            },
+            "title": "ls docs/use_cases",
+            "time": {
+              "start": 1796766511505,
+              "end": 1796766511820
+            }
+          },
+          "id": "prt_257a13120001F9ZFVA8e2TLWmd",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a120c40016v2y9vdGcvqMxl"
+        },
+        {
+          "type": "tool",
+          "tool": "grep",
+          "callID": "call_d4986127eef14d819d88845f",
+          "state": {
+            "status": "completed",
+            "input": {
+              "pattern": "^\\*\\*Status:\\*\\*|^\\*\\*Requirements:\\*\\*",
+              "path": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\docs\\use_cases"
+            },
+            "output": "Found 12 matches\nC:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\docs\\use_cases\\UC-001-dar-de-alta-un-taller.md:\n  Line 10: **Status:** Approved  \r\n\n  Line 12: **Requirements:** [FR-001, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\r\n\n\nC:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\docs\\use_cases\\UC-002-inscribir-un-participante.md:\n  Line 10: **Status:** Approved  \r\n\n  Line 12: **Requirements:** [FR-002, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\r\n\n\nC:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\docs\\use_cases\\UC-004-consultar-inscriptos.md:\n  Line 10: **Status:** Approved  \r\n\n  Line 12: **Requirements:** [FR-004, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\r\n\n\nC:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\docs\\use_cases\\UC-003-cancelar-una-inscripcion.md:\n  Line 10: **Status:** Approved  \r\n\n  Line 12: **Requirements:** [FR-003, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\r\n\n\nC:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\docs\\use_cases\\UC-005-cerrar-las-inscripciones-de-un-taller.md:\n  Line 10: **Status:** Approved\r\n\n  Line 12: **Requirements:** [FR-005, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\r\n\n\nC:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\docs\\use_cases\\UC-006-editar-un-taller.md:\n  Line 10: **Status:** Approved\r\n\n  Line 12: **Requirements:** [FR-006, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\r\n",
+            "metadata": {
+              "matches": 12,
+              "truncated": false
+            },
+            "title": "^\\*\\*Status:\\*\\*|^\\*\\*Requirements:\\*\\*",
+            "time": {
+              "start": 1796766511965,
+              "end": 1796766512079
+            }
+          },
+          "id": "prt_257a131d4001cFjxpDha4PaHoT",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a120c40016v2y9vdGcvqMxl"
+        },
+        {
+          "reason": "tool-calls",
+          "snapshot": "3ccbc512ec219152db1526a5ec1ee49038687a55",
+          "type": "step-finish",
+          "tokens": {
+            "total": 17796,
+            "input": 4039,
+            "output": 124,
+            "reasoning": 193,
+            "cache": {
+              "write": 0,
+              "read": 13440
+            }
+          },
+          "cost": 0,
+          "id": "prt_257a13583001vUzrAXL6xDtpOs",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a120c40016v2y9vdGcvqMxl"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_257a0f283001GOkZHXJBr6tW6b",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres",
+          "root": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 18953,
+          "input": 1054,
+          "output": 73,
+          "reasoning": 418,
+          "cache": {
+            "write": 0,
+            "read": 17408
+          }
+        },
+        "modelID": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "time": {
+          "created": 1796766512924,
+          "completed": 1796766521132
+        },
+        "finish": "tool-calls",
+        "id": "msg_257a1371c001VSXPAEjan2geho",
+        "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI"
+      },
+      "parts": [
+        {
+          "snapshot": "3ccbc512ec219152db1526a5ec1ee49038687a55",
+          "type": "step-start",
+          "id": "prt_257a14144001owxp3k47EX9Zz6",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a1371c001VSXPAEjan2geho"
+        },
+        {
+          "type": "reasoning",
+          "text": "All use cases Approved, no implementation yet, so all requirements remain Open. Good.\n\nNow I need to update requirements to fully reflect vision. Missing coverage in FRs:\n- Filter inscriptos by date range (desde/hasta) — part of FR-004 or new FR.\n- Pagination of results — nonfunctional? It's user-facing behavior; could be FR.\n- CSV download — clearly an FR missing: FR-007.\n\nShould I add FR-007 \"Descargar listado de inscriptos en CSV\". Yes vision explicitly states. Also filtering by date range and pagination — part of consulta. Could expand FR-004 user story or add FRs. One requirement per row (Singular). So:\n\nFR-004 Consultar inscriptos de un taller (existing).\nFR-007 Consultar inscriptos por rango de fecha de inicio (filter across all talleres).\nFR-008 Descargar listado en CSV.\nMaybe pagination as an NFR? \"resultados paginados\" — could be a functional requirement or NFR. It's a UI behavior. Could add FR-009 \"Paginar resultados\". Hmm, but maybe overkill. The skill says one requirement per row and don't skip. Vision explicitly mentions pagination. I'd fold pagination into the query FRs? That violates singular slightly. Better: FR-009 paginar resultados de consulta. But is pagination a distinct goal? The bedel wants results paginated so that large lists remain usable. Could be NFR usability category (page size). But vision says results paginated as a behavior.\n\nActually let's keep it reasonable: add FR-007 (filtrar por rango de fechas), FR-008 (descargar CSV), and maybe NFR for pagination? Hmm. Let me consider existing use case UC-004 covers consultar inscriptos and may include filtering/pagination/CSV. Let me read UC-004 to see what requirements it links and what it contains.",
+          "time": {
+            "start": 1796766515529,
+            "end": 1796766520011
+          },
+          "id": "prt_257a14149001De13Uw7O9aiAw3",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a1371c001VSXPAEjan2geho"
+        },
+        {
+          "type": "tool",
+          "tool": "read",
+          "callID": "call_5e82a4d930394f1db2642d4b",
+          "state": {
+            "status": "completed",
+            "input": {
+              "filePath": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\docs\\use_cases\\UC-004-consultar-inscriptos.md"
+            },
+            "output": "<path>C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\docs\\use_cases\\UC-004-consultar-inscriptos.md</path>\n<type>file</type>\n<content>\n1: # Use Case: Consultar inscriptos\n2: \n3: ## Overview\n4: \n5: **Use Case ID:** UC-004  \n6: **Use Case Name:** Consultar inscriptos  \n7: **Primary Actor:** Bedel  \n8: **Goal:** Consultar los inscriptos vigentes de un taller para saber quién sigue inscripto  \n9: **Trigger:** El bedel necesita saber quién sigue inscripto en un taller  \n10: **Status:** Approved  \n11: \n12: **Requirements:** [FR-004, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\n13: \n14: ## Preconditions\n15: \n16: - Existe al menos un taller dado de alta por UC-001.\n17: \n18: ## Main Success Scenario\n19: \n20: 1. El bedel solicita consultar los inscriptos.\n21: 2. El sistema muestra los talleres.\n22: 3. El bedel elige el taller.\n23: 4. El sistema muestra los inscriptos vigentes del taller con su nombre y documento.\n24: \n25: ## Alternative Flows\n26: \n27: ### A1: Taller sin inscriptos vigentes\n28: \n29: **Trigger:** El taller no tiene inscripciones vigentes (step 4)  \n30: **Flow:**\n31: \n32: 1. El sistema muestra un mensaje en español que indica que el taller no tiene inscriptos vigentes.\n33: 2. Use case ends.\n34: \n35: ### A2: El bedel abandona la consulta\n36: \n37: **Trigger:** El bedel decide no consultar ningún taller (step 3)  \n38: **Flow:**\n39: \n40: 1. El sistema descarta la consulta.\n41: 2. Use case ends.\n42: \n43: ## Postconditions\n44: \n45: ### Success Postconditions\n46: \n47: - El bedel conoce los inscriptos vigentes del taller elegido.\n48: \n49: ### Failure Postconditions\n50: \n51: - No se crea, modifica ni elimina ningún dato.\n52: \n53: ## Business Rules\n54: \n55: ### BR-001: Solo vigentes\n56: \n57: La consulta muestra únicamente las inscripciones en estado vigente. Las canceladas no aparecen.\n58: \n59: ### BR-002: Datos mostrados\n60: \n61: De cada inscripto vigente se muestran el nombre y el documento.\n\n(End of file - total 61 lines)\n</content>",
+            "metadata": {
+              "preview": "# Use Case: Consultar inscriptos\n\n## Overview\n\n**Use Case ID:** UC-004  \n**Use Case Name:** Consultar inscriptos  \n**Primary Actor:** Bedel  \n**Goal:** Consultar los inscriptos vigentes de un taller para saber quién sigue inscripto  \n**Trigger:** El bedel necesita saber quién sigue inscripto en un taller  \n**Status:** Approved  \n\n**Requirements:** [FR-004, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\n\n## Preconditions\n\n- Existe al menos un taller dado de alta por UC-001.\n\n## Main Success Scenario\n\n1. El bedel solicita consultar los inscriptos.",
+              "truncated": false,
+              "loaded": [],
+              "display": {
+                "type": "file",
+                "path": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\docs\\use_cases\\UC-004-consultar-inscriptos.md",
+                "text": "# Use Case: Consultar inscriptos\n\n## Overview\n\n**Use Case ID:** UC-004  \n**Use Case Name:** Consultar inscriptos  \n**Primary Actor:** Bedel  \n**Goal:** Consultar los inscriptos vigentes de un taller para saber quién sigue inscripto  \n**Trigger:** El bedel necesita saber quién sigue inscripto en un taller  \n**Status:** Approved  \n\n**Requirements:** [FR-004, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\n\n## Preconditions\n\n- Existe al menos un taller dado de alta por UC-001.\n\n## Main Success Scenario\n\n1. El bedel solicita consultar los inscriptos.\n2. El sistema muestra los talleres.\n3. El bedel elige el taller.\n4. El sistema muestra los inscriptos vigentes del taller con su nombre y documento.\n\n## Alternative Flows\n\n### A1: Taller sin inscriptos vigentes\n\n**Trigger:** El taller no tiene inscripciones vigentes (step 4)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que el taller no tiene inscriptos vigentes.\n2. Use case ends.\n\n### A2: El bedel abandona la consulta\n\n**Trigger:** El bedel decide no consultar ningún taller (step 3)  \n**Flow:**\n\n1. El sistema descarta la consulta.\n2. Use case ends.\n\n## Postconditions\n\n### Success Postconditions\n\n- El bedel conoce los inscriptos vigentes del taller elegido.\n\n### Failure Postconditions\n\n- No se crea, modifica ni elimina ningún dato.\n\n## Business Rules\n\n### BR-001: Solo vigentes\n\nLa consulta muestra únicamente las inscripciones en estado vigente. Las canceladas no aparecen.\n\n### BR-002: Datos mostrados\n\nDe cada inscripto vigente se muestran el nombre y el documento.",
+                "lineStart": 1,
+                "lineEnd": 61,
+                "totalLines": 61,
+                "truncated": false
+              }
+            },
+            "title": "docs\\use_cases\\UC-004-consultar-inscriptos.md",
+            "time": {
+              "start": 1796766520327,
+              "end": 1796766520342
+            }
+          },
+          "id": "prt_257a152cf001Jxfn8uXUDiAW2J",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a1371c001VSXPAEjan2geho"
+        },
+        {
+          "reason": "tool-calls",
+          "snapshot": "3ccbc512ec219152db1526a5ec1ee49038687a55",
+          "type": "step-finish",
+          "tokens": {
+            "total": 18953,
+            "input": 1054,
+            "output": 73,
+            "reasoning": 418,
+            "cache": {
+              "write": 0,
+              "read": 17408
+            }
+          },
+          "cost": 0,
+          "id": "prt_257a155ab001VNjmu6jDUo2oUP",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a1371c001VSXPAEjan2geho"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_257a0f283001GOkZHXJBr6tW6b",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres",
+          "root": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 21217,
+          "input": 1174,
+          "output": 187,
+          "reasoning": 1424,
+          "cache": {
+            "write": 0,
+            "read": 18432
+          }
+        },
+        "modelID": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "time": {
+          "created": 1796766521136,
+          "completed": 1796766539004
+        },
+        "finish": "tool-calls",
+        "id": "msg_257a157300019aAQ2EdhaD2XHp",
+        "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI"
+      },
+      "parts": [
+        {
+          "snapshot": "3ccbc512ec219152db1526a5ec1ee49038687a55",
+          "type": "step-start",
+          "id": "prt_257a15f90001aTYEA7XF4mLoWy",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a157300019aAQ2EdhaD2XHp"
+        },
+        {
+          "type": "reasoning",
+          "text": "UC-004 doesn't cover filtering by date range or CSV. Vision does. So requirements should include those FRs (even if use case not yet written). Add FR-007 (filter by date range) and FR-008 (CSV export). Pagination maybe part of FR-007? Let's add FR-009 pagination? Hmm. The vision says \"con resultados paginados\" applies to both single-taller and filtered queries. Could make NFR-003? Pagination is a functional behavior (page navigation). But FR singular per row.\n\nI think adding:\n- FR-007 Filtrar inscriptos por rango de fechas — \"Como bedel, quiero filtrar los inscriptos vigentes por rango de fecha de inicio del taller (desde y hasta) para que encuentre los de los talleres que me interesan.\"\n- FR-008 Descargar listado en CSV — \"Como bedel, quiero descargar en formato CSV el listado de inscriptos vigentes resultante de los filtros aplicados para que pueda usarlo fuera de la aplicación.\"\n- Pagination: could be NFR-003 \"Resultados paginados ... 20 por página\"? Vision doesn't specify size. Making up a threshold is risky. It says \"con resultados paginados\". Could add an FR: FR-009 \"Paginar resultados de consulta\" — \"Como bedel, quiero ver los resultados de la consulta paginados para que pueda recorrer listados largos sin cargar todo de una vez.\" That's testable (pagination controls present). Priority Medium.\n\nBut do I need to link these to use cases? No UC yet. Status Open. Fine.\n\nAlso vision says consultation of \"inscriptos vigentes de un taller, o de todos los talleres filtrando por rango\". The existing FR-004 is only the per-taller case. FR-007 covers filter all workshops.\n\nConstraints: vision/platform info in AGENTS and ADR. Existing constraints look fine. Could add C-005 single actor/no security already C-004. Fine.\n\nAlso should I update requirement statuses? All use cases Approved → all FRs Open. Correct.\n\nNFRs: existing 2. Vision doesn't specify additional measurable NFRs. Maybe pagination is NFR? Keep.\n\nNow glossary: already exists with terms. New terms: \"Rango de fechas\"? Not needed. \"Listado\"? Generic. Maybe \"Cierre de inscripciones\" already. Fine. Could add \"Inscripto vigente\"? Existing terms cover. No change needed except possibly keep as is.\n\nHowever AGENTS says glossary uses exact terms, avoid synonyms. The requirements use \"inscripto\" but glossary term is \"Inscripción\"/\"Participante\". Hmm \"inscripto\" isn't a defined term. Existing docs use \"inscriptos\". It's fine.\n\nLet me write updated requirements. Ensure Spanish user story format. Add FR-007, FR-008, FR-009? Let me decide on pagination. I'll include it as a functional requirement since vision explicitly lists paginated results. Actually to keep concise maybe fold pagination into FR-007? The quality check \"Singular: one requirement per row.\" So separate FR-009.\n\nWait—but adding FRs not linked to any use case is fine; they'd be Open. But spec-review might flag uncovered FRs (FR not covered by use case). The skill says uncovered FRs are reported. Hmm. But vision requires features; use case UC-004 is incomplete relative to vision. That's a documentation gap worth reflecting. Requirements should represent vision. I'll add them and note that UC-004 doesn't yet cover them? Could mention in response.\n\nActually let me reconsider: maybe the intended workflow is just to run the requirements skill and produce the catalog from vision. The existing catalog already covers 6 FRs. The missing CSV/filter/pagination is a real gap. I'll add them.\n\nLet me also check if there are existing test cases referencing FRs? Not needed.\n\nLet me do TodoWrite? The task is moderate; skill says use TodoWrite. I'll create a small todo list. But avoid overkill. I'll use it.\n\nThen edit requirements and glossary.\n\nLet me craft the new FR rows:\n\n| FR-007 | Filtrar inscriptos por rango de fechas | Como bedel, quiero filtrar los inscriptos vigentes por rango de fecha de inicio del taller, con un desde y un hasta, para que encuentre a los participantes de los talleres que me interesan. | High | Open |\n| FR-008 | Descargar el listado en CSV | Como bedel, quiero descargar en formato CSV el listado de inscriptos vigentes que resulta de los filtros aplicados para que pueda usarlo fuera de la aplicación sin modificar la base de datos. | Medium | Open |\n| FR-009 | Paginar los resultados de la consulta | Como bedel, quiero ver paginados los resultados de la consulta para que pueda recorrer listados extensos sin cargar todo de una vez. | Medium | Open |\n\nHmm \"sin modificar la base de datos\" is a constraint on export; fine as benefit.\n\nNFR: maybe add NFR-003 \"Resultados paginados...\" no, FR-009 covers.\n\nConstraints: Could add C-005 \"Sin planillas de papel\"? no. Vision says \"abierta en esa máquina\" — deployment single machine? Not necessary.\n\nNow glossary: maybe add \"Listado de inscriptos\" term? The vision uses \"listado de inscriptos vigentes\". Could be a business object. But generic-ish. I'll add \"Listado de inscriptos\" maybe. Hmm, glossary should fix one name per domain concept. \"Listado\" might be too generic. I'll leave glossary unchanged; it already covers domain terms. But the task says create or update glossary with domain terms used in catalog. Existing terms cover roles, objects, states, events. Maybe add \"Rango de fechas\"? Not domain concept. Add \"Inscripto\"? Actually \"Inscripto\" is used in titles and stories and is a role-ish/noun. Glossary uses \"Participante\". Could add synonym? \"Inscripto\" is used heavily in docs. Hmm, to avoid breaking existing docs, maybe add row:\n| Inscripto | Participante que tiene una inscripción vigente en un taller. | Inscripto vigente (redundante)? |\nBut existing glossary avoids \"Inscripción activa\". Eh.\n\nBetter not to introduce ambiguous changes. I'll keep glossary as-is, maybe align requirements to avoid synonyms. It's already consistent.\n\nLet me edit.",
+          "time": {
+            "start": 1796766523290,
+            "end": 1796766537071
+          },
+          "id": "prt_257a15f9a0012IC1Agi1K30TKX",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a157300019aAQ2EdhaD2XHp"
+        },
+        {
+          "type": "tool",
+          "tool": "todowrite",
+          "callID": "call_dbf8e8773b7e4efa81b3e09c",
+          "state": {
+            "status": "completed",
+            "input": {
+              "todos": [
+                {
+                  "content": "Revisar vision y catálogo existente",
+                  "status": "completed",
+                  "priority": "high"
+                },
+                {
+                  "content": "Completar FRs faltantes de la visión (filtro, CSV, paginación)",
+                  "status": "in_progress",
+                  "priority": "high"
+                },
+                {
+                  "content": "Sincronizar estados con los casos de uso",
+                  "status": "pending",
+                  "priority": "medium"
+                },
+                {
+                  "content": "Revisar/actualizar glosario",
+                  "status": "pending",
+                  "priority": "medium"
+                },
+                {
+                  "content": "Validar catálogo contra los quality checks",
+                  "status": "pending",
+                  "priority": "high"
+                }
+              ]
+            },
+            "output": "[\n  {\n    \"content\": \"Revisar vision y catálogo existente\",\n    \"status\": \"completed\",\n    \"priority\": \"high\"\n  },\n  {\n    \"content\": \"Completar FRs faltantes de la visión (filtro, CSV, paginación)\",\n    \"status\": \"in_progress\",\n    \"priority\": \"high\"\n  },\n  {\n    \"content\": \"Sincronizar estados con los casos de uso\",\n    \"status\": \"pending\",\n    \"priority\": \"medium\"\n  },\n  {\n    \"content\": \"Revisar/actualizar glosario\",\n    \"status\": \"pending\",\n    \"priority\": \"medium\"\n  },\n  {\n    \"content\": \"Validar catálogo contra los quality checks\",\n    \"status\": \"pending\",\n    \"priority\": \"high\"\n  }\n]",
+            "metadata": {
+              "todos": [
+                {
+                  "content": "Revisar vision y catálogo existente",
+                  "status": "completed",
+                  "priority": "high"
+                },
+                {
+                  "content": "Completar FRs faltantes de la visión (filtro, CSV, paginación)",
+                  "status": "in_progress",
+                  "priority": "high"
+                },
+                {
+                  "content": "Sincronizar estados con los casos de uso",
+                  "status": "pending",
+                  "priority": "medium"
+                },
+                {
+                  "content": "Revisar/actualizar glosario",
+                  "status": "pending",
+                  "priority": "medium"
+                },
+                {
+                  "content": "Validar catálogo contra los quality checks",
+                  "status": "pending",
+                  "priority": "high"
+                }
+              ],
+              "truncated": false
+            },
+            "title": "4 todos",
+            "time": {
+              "start": 1796766538216,
+              "end": 1796766538221
+            }
+          },
+          "id": "prt_257a19576001ICshmOXvwozbuv",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a157300019aAQ2EdhaD2XHp"
+        },
+        {
+          "reason": "tool-calls",
+          "snapshot": "3ccbc512ec219152db1526a5ec1ee49038687a55",
+          "type": "step-finish",
+          "tokens": {
+            "total": 21217,
+            "input": 1174,
+            "output": 187,
+            "reasoning": 1424,
+            "cache": {
+              "write": 0,
+              "read": 18432
+            }
+          },
+          "cost": 0,
+          "id": "prt_257a19b7c001FJKCbG03mBAdes",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a157300019aAQ2EdhaD2XHp"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_257a0f283001GOkZHXJBr6tW6b",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres",
+          "root": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 21859,
+          "input": 1826,
+          "output": 418,
+          "reasoning": 31,
+          "cache": {
+            "write": 0,
+            "read": 19584
+          }
+        },
+        "modelID": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "time": {
+          "created": 1796766539009,
+          "completed": 1796766545048
+        },
+        "finish": "tool-calls",
+        "id": "msg_257a19d01001n1nswR9nn33Cxq",
+        "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI"
+      },
+      "parts": [
+        {
+          "snapshot": "3ccbc512ec219152db1526a5ec1ee49038687a55",
+          "type": "step-start",
+          "id": "prt_257a1a5d6001zF7O6bAYFG0d27",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a19d01001n1nswR9nn33Cxq"
+        },
+        {
+          "type": "reasoning",
+          "text": "Now edit requirements.md adding FR-007..009. Also maybe change FR-004 title/story? Keep.\n\nLet me add after FR-006.",
+          "time": {
+            "start": 1796766541279,
+            "end": 1796766541508
+          },
+          "id": "prt_257a1a5df0016MiKhqvpc4xtEE",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a19d01001n1nswR9nn33Cxq"
+        },
+        {
+          "type": "tool",
+          "tool": "edit",
+          "callID": "call_3235c169b4044f3fb4a17955",
+          "state": {
+            "status": "completed",
+            "input": {
+              "filePath": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\docs\\requirements.md",
+              "oldString": "| FR-006 | Editar un taller | Como bedel, quiero editar el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo de un taller existente para que sus datos queden corregidos sin cancelar ni modificar las inscripciones. | High | Open |",
+              "newString": "| FR-006 | Editar un taller | Como bedel, quiero editar el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo de un taller existente para que sus datos queden corregidos sin cancelar ni modificar las inscripciones. | High | Open |\n| FR-007 | Filtrar inscriptos por rango de fechas | Como bedel, quiero filtrar los inscriptos vigentes por rango de fecha de inicio del taller, con un desde y un hasta, para que encuentre a los participantes de los talleres que me interesan. | High | Open |\n| FR-008 | Descargar el listado en CSV | Como bedel, quiero descargar en formato CSV el listado de inscriptos vigentes resultante de los filtros aplicados para que pueda usarlo fuera de la aplicación sin modificar las tablas de la base de datos. | Medium | Open |\n| FR-009 | Paginar los resultados de la consulta | Como bedel, quiero ver paginados los resultados de la consulta para que pueda recorrer listados extensos sin cargar todo de una vez. | Medium | Open |"
+            },
+            "output": "Edit applied successfully.",
+            "metadata": {
+              "diagnostics": {},
+              "diff": "Index: C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\docs\\requirements.md\n===================================================================\n--- C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\docs\\requirements.md\n+++ C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\docs\\requirements.md\n@@ -13,8 +13,11 @@\n | FR-003 | Cancelar una inscripción | Como bedel, quiero cancelar una inscripción vigente para que el lugar vuelva al cupo y se conserve constancia de que existió. | High | Open |\n | FR-004 | Consultar inscriptos | Como bedel, quiero consultar los inscriptos vigentes de un taller para que sepa quién sigue inscripto. | High | Open |\n | FR-005 | Cerrar las inscripciones de un taller | Como bedel, quiero cerrar manualmente las inscripciones de un taller antes de su fecha límite para que no se admitan nuevas inscripciones aunque el plazo siga vigente. | High | Open |\n | FR-006 | Editar un taller | Como bedel, quiero editar el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo de un taller existente para que sus datos queden corregidos sin cancelar ni modificar las inscripciones. | High | Open |\n+| FR-007 | Filtrar inscriptos por rango de fechas | Como bedel, quiero filtrar los inscriptos vigentes por rango de fecha de inicio del taller, con un desde y un hasta, para que encuentre a los participantes de los talleres que me interesan. | High | Open |\n+| FR-008 | Descargar el listado en CSV | Como bedel, quiero descargar en formato CSV el listado de inscriptos vigentes resultante de los filtros aplicados para que pueda usarlo fuera de la aplicación sin modificar las tablas de la base de datos. | Medium | Open |\n+| FR-009 | Paginar los resultados de la consulta | Como bedel, quiero ver paginados los resultados de la consulta para que pueda recorrer listados extensos sin cargar todo de una vez. | Medium | Open |\n \n ## Non-Functional Requirements\n \n | ID | Title | Requirement | Category | Priority | Status |\n",
+              "filediff": {
+                "file": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\docs\\requirements.md",
+                "patch": "Index: C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\docs\\requirements.md\n===================================================================\n--- C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\docs\\requirements.md\n+++ C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\docs\\requirements.md\n@@ -13,8 +13,11 @@\n | FR-003 | Cancelar una inscripción | Como bedel, quiero cancelar una inscripción vigente para que el lugar vuelva al cupo y se conserve constancia de que existió. | High | Open |\n | FR-004 | Consultar inscriptos | Como bedel, quiero consultar los inscriptos vigentes de un taller para que sepa quién sigue inscripto. | High | Open |\n | FR-005 | Cerrar las inscripciones de un taller | Como bedel, quiero cerrar manualmente las inscripciones de un taller antes de su fecha límite para que no se admitan nuevas inscripciones aunque el plazo siga vigente. | High | Open |\n | FR-006 | Editar un taller | Como bedel, quiero editar el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo de un taller existente para que sus datos queden corregidos sin cancelar ni modificar las inscripciones. | High | Open |\n+| FR-007 | Filtrar inscriptos por rango de fechas | Como bedel, quiero filtrar los inscriptos vigentes por rango de fecha de inicio del taller, con un desde y un hasta, para que encuentre a los participantes de los talleres que me interesan. | High | Open |\n+| FR-008 | Descargar el listado en CSV | Como bedel, quiero descargar en formato CSV el listado de inscriptos vigentes resultante de los filtros aplicados para que pueda usarlo fuera de la aplicación sin modificar las tablas de la base de datos. | Medium | Open |\n+| FR-009 | Paginar los resultados de la consulta | Como bedel, quiero ver paginados los resultados de la consulta para que pueda recorrer listados extensos sin cargar todo de una vez. | Medium | Open |\n \n ## Non-Functional Requirements\n \n | ID | Title | Requirement | Category | Priority | Status |\n",
+                "additions": 3,
+                "deletions": 0
+              },
+              "truncated": false
+            },
+            "title": "docs\\requirements.md",
+            "time": {
+              "start": 1796766543687,
+              "end": 1796766543709
+            }
+          },
+          "id": "prt_257a1a6c9001CC22CFrQEykOCK",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a19d01001n1nswR9nn33Cxq"
+        },
+        {
+          "reason": "tool-calls",
+          "snapshot": "6bf8a614d3978a6d23a93c71ec5a748779884555",
+          "type": "step-finish",
+          "tokens": {
+            "total": 21859,
+            "input": 1826,
+            "output": 418,
+            "reasoning": 31,
+            "cache": {
+              "write": 0,
+              "read": 19584
+            }
+          },
+          "cost": 0,
+          "id": "prt_257a1b22f001uJELhM2aUefpwG",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a19d01001n1nswR9nn33Cxq"
+        },
+        {
+          "type": "patch",
+          "hash": "3ccbc512ec219152db1526a5ec1ee49038687a55",
+          "files": [
+            "C:/Users/jesic/Documents/GitHub/integrador-talleres/docs/requirements.md"
+          ],
+          "id": "prt_257a1b4930014JPKcd9YkkTH7R",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a19d01001n1nswR9nn33Cxq"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_257a0f283001GOkZHXJBr6tW6b",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres",
+          "root": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 22527,
+          "input": 497,
+          "output": 61,
+          "reasoning": 593,
+          "cache": {
+            "write": 0,
+            "read": 21376
+          }
+        },
+        "modelID": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "time": {
+          "created": 1796766545055,
+          "completed": 1796766555329
+        },
+        "finish": "tool-calls",
+        "id": "msg_257a1b49e001m70dPF9tQu1XyR",
+        "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI"
+      },
+      "parts": [
+        {
+          "snapshot": "6bf8a614d3978a6d23a93c71ec5a748779884555",
+          "type": "step-start",
+          "id": "prt_257a1bc07001Of6qJ7i1msb3Id",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a1b49e001m70dPF9tQu1XyR"
+        },
+        {
+          "type": "reasoning",
+          "text": "Now glossary. Should I add terms for \"Inscripto\" and \"Rango de fecha de inicio\"? Let's evaluate. The glossary already good. The task asks update with domain terms used in catalog. New terms maybe \"Listado de inscriptos\" and \"Rango de fecha de inicio\". I think adding \"Inscripto\" is useful since it's used everywhere. But it could be a synonym of Participante (a participant who is currently registered). Let's add:\n\n| Inscripto | Participante que tiene una inscripción vigente en un taller. | Inscripto vigente, Alumno inscripto |\nHmm \"inscripto vigente\" used in specs; adding as avoid would flag all docs. Not good. Maybe just define \"Inscripto\" without avoid: \"Participante con una inscripción vigente en un taller.\" Avoid: vacío.\n\nBut is that a distinct domain concept? Yes. However existing \"Inscripción vigente\" covers it. Eh.\n\nMaybe better not over-engineer. The glossary is already complete for the vision. New FRs introduce \"rango de fecha de inicio\", \"listado\", \"CSV\" — not domain concepts. I'll leave glossary unchanged. Update todo.\n\nActually, workflow step 9 says create or update glossary with domain terms used in catalog. Existing glossary already satisfies. No change needed.\n\nNow status sync: All use cases Approved, so all linked FRs Open. FR-007/008/009 no use case → status by hand Open. Good. No change.\n\nValidate:\n- IDs unique: FR-001..009, NFR-001..002, C-001..004. Yes.\n- Status filled: all Open.\n- Spanish user story format: all \"Como ... quiero ... para que ...\". Check FR-008: \"Como bedel, quiero descargar... para que pueda...\" yes.\n- NFR measurable: NFR-001 threshold 2s; NFR-002 100%. yes.\n- Constraints: no regulatory, source empty. fine.\n\nOne issue: NFR-002 says \"El 100% de los rechazos ... debe mostrar un mensaje ... y conservar el 100% de los datos\" — two things but arguably singular? It's a quality attribute bundling message + data retention. Could be flagged \"singular\" but it's an NFR not FR. The requirement skill's singular check says one requirement per row. Could split? Hmm. Maybe leave, existing.\n\nAlso vision mentions cupo ≤ 100 and new cupo ≥ vigentes — those are business rules in use cases, not FRs. Fine.\n\nShould I add a constraint about single module Maven already C-001. H2 persistence C-002. Fine.\n\nLet me update todos and give concise summary. But let me double check rendered file.",
+          "time": {
+            "start": 1796766546955,
+            "end": 1796766552591
+          },
+          "id": "prt_257a1bc0b00101tWTgUa9XMkSl",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a1b49e001m70dPF9tQu1XyR"
+        },
+        {
+          "type": "tool",
+          "tool": "read",
+          "callID": "call_cd5fdbf60ee34322b28450a2",
+          "state": {
+            "status": "completed",
+            "input": {
+              "filePath": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\docs\\requirements.md"
+            },
+            "output": "<path>C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\docs\\requirements.md</path>\n<type>file</type>\n<content>\n1: # Requirements — Talleres\n2: \n3: Source: `docs/vision.md`. Single actor (bedel), no login.\n4: Project convention: user stories in Spanish as\n5: `Como [rol], quiero [objetivo] para que [beneficio].`\n6: \n7: ## Functional Requirements\n8: \n9: | ID | Title | User Story | Priority | Status |\n10: |----|-------|------------|----------|--------|\n11: | FR-001 | Dar de alta un taller | Como bedel, quiero dar de alta un taller con nombre, fecha de inicio, fecha límite de inscripción y cupo para que los participantes puedan inscribirse hasta esa fecha. | High | Open |\n12: | FR-002 | Inscribir un participante | Como bedel, quiero inscribir a un participante con nombre y documento en un taller con inscripción abierta y con lugar para que quede como inscripto vigente. | High | Open |\n13: | FR-003 | Cancelar una inscripción | Como bedel, quiero cancelar una inscripción vigente para que el lugar vuelva al cupo y se conserve constancia de que existió. | High | Open |\n14: | FR-004 | Consultar inscriptos | Como bedel, quiero consultar los inscriptos vigentes de un taller para que sepa quién sigue inscripto. | High | Open |\n15: | FR-005 | Cerrar las inscripciones de un taller | Como bedel, quiero cerrar manualmente las inscripciones de un taller antes de su fecha límite para que no se admitan nuevas inscripciones aunque el plazo siga vigente. | High | Open |\n16: | FR-006 | Editar un taller | Como bedel, quiero editar el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo de un taller existente para que sus datos queden corregidos sin cancelar ni modificar las inscripciones. | High | Open |\n17: | FR-007 | Filtrar inscriptos por rango de fechas | Como bedel, quiero filtrar los inscriptos vigentes por rango de fecha de inicio del taller, con un desde y un hasta, para que encuentre a los participantes de los talleres que me interesan. | High | Open |\n18: | FR-008 | Descargar el listado en CSV | Como bedel, quiero descargar en formato CSV el listado de inscriptos vigentes resultante de los filtros aplicados para que pueda usarlo fuera de la aplicación sin modificar las tablas de la base de datos. | Medium | Open |\n19: | FR-009 | Paginar los resultados de la consulta | Como bedel, quiero ver paginados los resultados de la consulta para que pueda recorrer listados extensos sin cargar todo de una vez. | Medium | Open |\n20: \n21: ## Non-Functional Requirements\n22: \n23: | ID | Title | Requirement | Category | Priority | Status |\n24: |----|-------|-------------|----------|----------|--------|\n25: | NFR-001 | Tiempo de respuesta | Cada página de la aplicación debe responder en menos de 2 segundos en la máquina de bedelía. | Performance | High | Open |\n26: | NFR-002 | Mensajes comprensibles | El 100% de los rechazos de una regla de negocio debe mostrar un mensaje en español en la misma pantalla y conservar el 100% de los datos ingresados. | Usability | High | Open |\n27: \n28: ## Constraints\n29: \n30: | ID | Title | Constraint | Category | Source | Priority | Status |\n31: |----|-------|------------|----------|--------|----------|--------|\n32: | C-001 | Plataforma de ejecución | El backend debe ejecutarse en Java 21 con Spring Boot en un único módulo Maven. | Technical | | High | Open |\n33: | C-002 | Persistencia | La persistencia debe usar Spring Data JPA con H2 y migraciones Flyway, con `ddl-auto=validate` y `open-in-view=false`. | Technical | | High | Open |\n34: | C-003 | Presentación | La interfaz debe implementarse con Spring MVC y plantillas JTE con Bootstrap 5.3.3 dentro del marco `layout/marco.jte`. | Technical | | High | Open |\n35: | C-004 | Sin seguridad | La aplicación no debe tener usuarios, contraseñas, roles, sesión ni Spring Security. | Technical | | High | Open |\n\n(End of file - total 35 lines)\n</content>",
+            "metadata": {
+              "preview": "# Requirements — Talleres\n\nSource: `docs/vision.md`. Single actor (bedel), no login.\nProject convention: user stories in Spanish as\n`Como [rol], quiero [objetivo] para que [beneficio].`\n\n## Functional Requirements\n\n| ID | Title | User Story | Priority | Status |\n|----|-------|------------|----------|--------|\n| FR-001 | Dar de alta un taller | Como bedel, quiero dar de alta un taller con nombre, fecha de inicio, fecha límite de inscripción y cupo para que los participantes puedan inscribirse hasta esa fecha. | High | Open |\n| FR-002 | Inscribir un participante | Como bedel, quiero inscribir a un participante con nombre y documento en un taller con inscripción abierta y con lugar para que quede como inscripto vigente. | High | Open |\n| FR-003 | Cancelar una inscripción | Como bedel, quiero cancelar una inscripción vigente para que el lugar vuelva al cupo y se conserve constancia de que existió. | High | Open |\n| FR-004 | Consultar inscriptos | Como bedel, quiero consultar los inscriptos vigentes de un taller para que sepa quién sigue inscripto. | High | Open |\n| FR-005 | Cerrar las inscripciones de un taller | Como bedel, quiero cerrar manualmente las inscripciones de un taller antes de su fecha límite para que no se admitan nuevas inscripciones aunque el plazo siga vigente. | High | Open |\n| FR-006 | Editar un taller | Como bedel, quiero editar el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo de un taller existente para que sus datos queden corregidos sin cancelar ni modificar las inscripciones. | High | Open |\n| FR-007 | Filtrar inscriptos por rango de fechas | Como bedel, quiero filtrar los inscriptos vigentes por rango de fecha de inicio del taller, con un desde y un hasta, para que encuentre a los participantes de los talleres que me interesan. | High | Open |\n| FR-008 | Descargar el listado en CSV | Como bedel, quiero descargar en formato CSV el listado de inscriptos vigentes resultante de los filtros aplicados para que pueda usarlo fuera de la aplicación sin modificar las tablas de la base de datos. | Medium | Open |\n| FR-009 | Paginar los resultados de la consulta | Como bedel, quiero ver paginados los resultados de la consulta para que pueda recorrer listados extensos sin cargar todo de una vez. | Medium | Open |\n",
+              "truncated": false,
+              "loaded": [],
+              "display": {
+                "type": "file",
+                "path": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres\\docs\\requirements.md",
+                "text": "# Requirements — Talleres\n\nSource: `docs/vision.md`. Single actor (bedel), no login.\nProject convention: user stories in Spanish as\n`Como [rol], quiero [objetivo] para que [beneficio].`\n\n## Functional Requirements\n\n| ID | Title | User Story | Priority | Status |\n|----|-------|------------|----------|--------|\n| FR-001 | Dar de alta un taller | Como bedel, quiero dar de alta un taller con nombre, fecha de inicio, fecha límite de inscripción y cupo para que los participantes puedan inscribirse hasta esa fecha. | High | Open |\n| FR-002 | Inscribir un participante | Como bedel, quiero inscribir a un participante con nombre y documento en un taller con inscripción abierta y con lugar para que quede como inscripto vigente. | High | Open |\n| FR-003 | Cancelar una inscripción | Como bedel, quiero cancelar una inscripción vigente para que el lugar vuelva al cupo y se conserve constancia de que existió. | High | Open |\n| FR-004 | Consultar inscriptos | Como bedel, quiero consultar los inscriptos vigentes de un taller para que sepa quién sigue inscripto. | High | Open |\n| FR-005 | Cerrar las inscripciones de un taller | Como bedel, quiero cerrar manualmente las inscripciones de un taller antes de su fecha límite para que no se admitan nuevas inscripciones aunque el plazo siga vigente. | High | Open |\n| FR-006 | Editar un taller | Como bedel, quiero editar el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo de un taller existente para que sus datos queden corregidos sin cancelar ni modificar las inscripciones. | High | Open |\n| FR-007 | Filtrar inscriptos por rango de fechas | Como bedel, quiero filtrar los inscriptos vigentes por rango de fecha de inicio del taller, con un desde y un hasta, para que encuentre a los participantes de los talleres que me interesan. | High | Open |\n| FR-008 | Descargar el listado en CSV | Como bedel, quiero descargar en formato CSV el listado de inscriptos vigentes resultante de los filtros aplicados para que pueda usarlo fuera de la aplicación sin modificar las tablas de la base de datos. | Medium | Open |\n| FR-009 | Paginar los resultados de la consulta | Como bedel, quiero ver paginados los resultados de la consulta para que pueda recorrer listados extensos sin cargar todo de una vez. | Medium | Open |\n\n## Non-Functional Requirements\n\n| ID | Title | Requirement | Category | Priority | Status |\n|----|-------|-------------|----------|----------|--------|\n| NFR-001 | Tiempo de respuesta | Cada página de la aplicación debe responder en menos de 2 segundos en la máquina de bedelía. | Performance | High | Open |\n| NFR-002 | Mensajes comprensibles | El 100% de los rechazos de una regla de negocio debe mostrar un mensaje en español en la misma pantalla y conservar el 100% de los datos ingresados. | Usability | High | Open |\n\n## Constraints\n\n| ID | Title | Constraint | Category | Source | Priority | Status |\n|----|-------|------------|----------|--------|----------|--------|\n| C-001 | Plataforma de ejecución | El backend debe ejecutarse en Java 21 con Spring Boot en un único módulo Maven. | Technical | | High | Open |\n| C-002 | Persistencia | La persistencia debe usar Spring Data JPA con H2 y migraciones Flyway, con `ddl-auto=validate` y `open-in-view=false`. | Technical | | High | Open |\n| C-003 | Presentación | La interfaz debe implementarse con Spring MVC y plantillas JTE con Bootstrap 5.3.3 dentro del marco `layout/marco.jte`. | Technical | | High | Open |\n| C-004 | Sin seguridad | La aplicación no debe tener usuarios, contraseñas, roles, sesión ni Spring Security. | Technical | | High | Open |",
+                "lineStart": 1,
+                "lineEnd": 35,
+                "totalLines": 35,
+                "truncated": false
+              }
+            },
+            "title": "docs\\requirements.md",
+            "time": {
+              "start": 1796766552832,
+              "end": 1796766552848
+            }
+          },
+          "id": "prt_257a1d214001zre0InzZFrXfH1",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a1b49e001m70dPF9tQu1XyR"
+        },
+        {
+          "reason": "tool-calls",
+          "snapshot": "6bf8a614d3978a6d23a93c71ec5a748779884555",
+          "type": "step-finish",
+          "tokens": {
+            "total": 22527,
+            "input": 497,
+            "output": 61,
+            "reasoning": 593,
+            "cache": {
+              "write": 0,
+              "read": 21376
+            }
+          },
+          "cost": 0,
+          "id": "prt_257a1db27001ouGlclZucT8ac0",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a1b49e001m70dPF9tQu1XyR"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_257a0f283001GOkZHXJBr6tW6b",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres",
+          "root": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 23950,
+          "input": 1849,
+          "output": 185,
+          "reasoning": 156,
+          "cache": {
+            "write": 0,
+            "read": 21760
+          }
+        },
+        "modelID": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "time": {
+          "created": 1796766555335,
+          "completed": 1796766560366
+        },
+        "finish": "tool-calls",
+        "id": "msg_257a1dcc7001jTmbr1aO8rbBx0",
+        "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI"
+      },
+      "parts": [
+        {
+          "snapshot": "6bf8a614d3978a6d23a93c71ec5a748779884555",
+          "type": "step-start",
+          "id": "prt_257a1e438001otPMDrI1WEu3aJ",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a1dcc7001jTmbr1aO8rbBx0"
+        },
+        {
+          "type": "reasoning",
+          "text": "Now the status sync. All use cases Approved so all Open. Good.\n\nGlossary: leave. But maybe I should verify no Avoid synonyms used in requirements. \"Inscripto\" not listed as avoid. \"Cupo\" correct. \"Taller\" correct. Avoid \"Usuario\" — FRs don't use. Good. \"Documento\" used. Good.\n\nUpdate todos to complete.\n\nOne more consideration: Should FR-007/008/009 be linked to a use case? No UC exists for them. That's a gap; I should mention it in response (concise). The task says don't create use cases here. I'll note.\n\nAlso should I add a new use case? No, task is requirements only.\n\nLet me finalize.",
+          "time": {
+            "start": 1796766557243,
+            "end": 1796766558581
+          },
+          "id": "prt_257a1e43b001n3H4zn1MhbGpZq",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a1dcc7001jTmbr1aO8rbBx0"
+        },
+        {
+          "type": "tool",
+          "tool": "todowrite",
+          "callID": "call_68da8797a0d64e77b7d02731",
+          "state": {
+            "status": "completed",
+            "input": {
+              "todos": [
+                {
+                  "content": "Revisar vision y catálogo existente",
+                  "priority": "high",
+                  "status": "completed"
+                },
+                {
+                  "content": "Completar FRs faltantes de la visión (filtro, CSV, paginación)",
+                  "priority": "high",
+                  "status": "completed"
+                },
+                {
+                  "content": "Sincronizar estados con los casos de uso",
+                  "priority": "medium",
+                  "status": "completed"
+                },
+                {
+                  "content": "Revisar/actualizar glosario",
+                  "priority": "medium",
+                  "status": "completed"
+                },
+                {
+                  "content": "Validar catálogo contra los quality checks",
+                  "priority": "high",
+                  "status": "completed"
+                }
+              ]
+            },
+            "output": "[\n  {\n    \"content\": \"Revisar vision y catálogo existente\",\n    \"status\": \"completed\",\n    \"priority\": \"high\"\n  },\n  {\n    \"content\": \"Completar FRs faltantes de la visión (filtro, CSV, paginación)\",\n    \"status\": \"completed\",\n    \"priority\": \"high\"\n  },\n  {\n    \"content\": \"Sincronizar estados con los casos de uso\",\n    \"status\": \"completed\",\n    \"priority\": \"medium\"\n  },\n  {\n    \"content\": \"Revisar/actualizar glosario\",\n    \"status\": \"completed\",\n    \"priority\": \"medium\"\n  },\n  {\n    \"content\": \"Validar catálogo contra los quality checks\",\n    \"status\": \"completed\",\n    \"priority\": \"high\"\n  }\n]",
+            "metadata": {
+              "todos": [
+                {
+                  "content": "Revisar vision y catálogo existente",
+                  "status": "completed",
+                  "priority": "high"
+                },
+                {
+                  "content": "Completar FRs faltantes de la visión (filtro, CSV, paginación)",
+                  "status": "completed",
+                  "priority": "high"
+                },
+                {
+                  "content": "Sincronizar estados con los casos de uso",
+                  "status": "completed",
+                  "priority": "medium"
+                },
+                {
+                  "content": "Revisar/actualizar glosario",
+                  "status": "completed",
+                  "priority": "medium"
+                },
+                {
+                  "content": "Validar catálogo contra los quality checks",
+                  "status": "completed",
+                  "priority": "high"
+                }
+              ],
+              "truncated": false
+            },
+            "title": "0 todos",
+            "time": {
+              "start": 1796766559416,
+              "end": 1796766559421
+            }
+          },
+          "id": "prt_257a1e978001f6ffYRsWtwZiO5",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a1dcc7001jTmbr1aO8rbBx0"
+        },
+        {
+          "reason": "tool-calls",
+          "snapshot": "6bf8a614d3978a6d23a93c71ec5a748779884555",
+          "type": "step-finish",
+          "tokens": {
+            "total": 23950,
+            "input": 1849,
+            "output": 185,
+            "reasoning": 156,
+            "cache": {
+              "write": 0,
+              "read": 21760
+            }
+          },
+          "cost": 0,
+          "id": "prt_257a1ee9d001KAg7MufurjxPed",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a1dcc7001jTmbr1aO8rbBx0"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_257a0f283001GOkZHXJBr6tW6b",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres",
+          "root": "C:\\Users\\jesic\\Documents\\GitHub\\integrador-talleres"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 24328,
+          "input": 589,
+          "output": 187,
+          "reasoning": 0,
+          "cache": {
+            "write": 0,
+            "read": 23552
+          }
+        },
+        "modelID": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "time": {
+          "created": 1796766560372,
+          "completed": 1796766564571
+        },
+        "finish": "stop",
+        "id": "msg_257a1f0740016v9jEja6txTUh4",
+        "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI"
+      },
+      "parts": [
+        {
+          "snapshot": "6bf8a614d3978a6d23a93c71ec5a748779884555",
+          "type": "step-start",
+          "id": "prt_257a1f721001lt1zAB5rJfejjv",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a1f0740016v9jEja6txTUh4"
+        },
+        {
+          "type": "text",
+          "text": "Actualicé `docs/requirements.md` con los requisitos de la visión que faltaban:\n\n- **FR-007** filtrar inscriptos por rango de fecha de inicio.\n- **FR-008** descargar el listado en CSV.\n- **FR-009** paginar los resultados de la consulta.\n\nTodos los FR existentes y nuevos quedan **Open**: sus casos de uso (`UC-001` a `UC-006`) están en **Approved**, sin implementar. Los NFR y restricciones ya cumplían los quality checks, y el glosario cubre los términos del catálogo sin cambios.\n\nNota: `UC-004` solo especifica la consulta por taller; no cubre filtro por fechas, paginación ni exportación CSV, así que esos FR quedan sin caso de uso enlazado.",
+          "time": {
+            "start": 1796766562104,
+            "end": 1796766563640
+          },
+          "id": "prt_257a1f738001CzbnDob5Vw711u",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a1f0740016v9jEja6txTUh4"
+        },
+        {
+          "reason": "stop",
+          "snapshot": "6bf8a614d3978a6d23a93c71ec5a748779884555",
+          "type": "step-finish",
+          "tokens": {
+            "total": 24328,
+            "input": 589,
+            "output": 187,
+            "reasoning": 0,
+            "cache": {
+              "write": 0,
+              "read": 23552
+            }
+          },
+          "cost": 0,
+          "id": "prt_257a1ff09001ZsfOLAinHPwN1a",
+          "sessionID": "ses_da85f18acffe4TUQzdrrRuczZI",
+          "messageID": "msg_257a1f0740016v9jEja6txTUh4"
+        }
+      ]
+    }
+  ]
+}
