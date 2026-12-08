@@ -228,8 +228,11 @@ class UC002InscribirUnParticipanteIT {
 
     private void crearTallerPorLaPantalla(String nombre, String cupo) {
         pagina.navigate(url("/talleres/nuevo"));
+        LocalDate fechaInicio = LocalDate.now().plusDays(10);
         pagina.getByLabel("Nombre").fill(nombre);
-        pagina.getByLabel("Fecha").fill(LocalDate.now().plusDays(10).format(FORMATO_FECHA));
+        pagina.getByLabel("Fecha de inicio").fill(fechaInicio.format(FORMATO_FECHA));
+        pagina.getByLabel("Fecha límite de inscripción")
+                .fill(fechaInicio.minusDays(1).format(FORMATO_FECHA));
         pagina.getByLabel("Cupo").fill(cupo);
         pagina.getByRole(AriaRole.BUTTON,
                 new Page.GetByRoleOptions().setName("Dar de alta")).click();

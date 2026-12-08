@@ -78,7 +78,8 @@ class UC001DarDeAltaUnTallerIT {
         assertThat(pagina.getByRole(AriaRole.HEADING,
                 new Page.GetByRoleOptions().setName("Dar de alta un taller"))).isVisible();
         assertThat(pagina.getByLabel("Nombre")).isVisible();
-        assertThat(pagina.getByLabel("Fecha")).isVisible();
+        assertThat(pagina.getByLabel("Fecha de inicio")).isVisible();
+        assertThat(pagina.getByLabel("Fecha límite de inscripción")).isVisible();
         assertThat(pagina.getByLabel("Cupo")).isVisible();
         assertThat(pagina.getByRole(AriaRole.BUTTON,
                 new Page.GetByRoleOptions().setName("Dar de alta"))).isVisible();
@@ -98,7 +99,8 @@ class UC001DarDeAltaUnTallerIT {
                 url("/talleres/nuevo") + "(;jsessionid=[0-9A-Fa-f]+)?"));
         assertThat(pagina.getByText("Taller dado de alta.")).isVisible();
         assertThat(pagina.getByLabel("Nombre")).hasValue("");
-        assertThat(pagina.getByLabel("Fecha")).hasValue("");
+        assertThat(pagina.getByLabel("Fecha de inicio")).hasValue("");
+        assertThat(pagina.getByLabel("Fecha límite de inscripción")).hasValue("");
         assertThat(pagina.getByLabel("Cupo")).hasValue("");
 
         assertEquals(1, contarTalleres());
@@ -125,7 +127,9 @@ class UC001DarDeAltaUnTallerIT {
                 "El cupo debe ser un número entero mayor que cero y menor o igual a cien."))
                 .isVisible();
         assertThat(pagina.getByLabel("Nombre")).hasValue("Programación");
-        assertThat(pagina.getByLabel("Fecha")).hasValue(fecha.format(FORMATO_FECHA));
+        assertThat(pagina.getByLabel("Fecha de inicio")).hasValue(fecha.format(FORMATO_FECHA));
+        assertThat(pagina.getByLabel("Fecha límite de inscripción"))
+                .hasValue(fecha.minusDays(1).format(FORMATO_FECHA));
         assertThat(pagina.getByLabel("Cupo")).hasValue("0");
         assertEquals(0, contarTalleres(), "No se crea ningún taller");
 
@@ -151,14 +155,17 @@ class UC001DarDeAltaUnTallerIT {
                 new Locator.GetByRoleOptions().setName("Dar de alta un taller")).click();
 
         assertThat(pagina.getByLabel("Nombre")).hasValue("");
-        assertThat(pagina.getByLabel("Fecha")).hasValue("");
+        assertThat(pagina.getByLabel("Fecha de inicio")).hasValue("");
+        assertThat(pagina.getByLabel("Fecha límite de inscripción")).hasValue("");
         assertThat(pagina.getByLabel("Cupo")).hasValue("");
         assertEquals(0, contarTalleres(), "No se crea ningún taller");
     }
 
     private void completarFormulario(String nombre, LocalDate fecha, String cupo) {
         pagina.getByLabel("Nombre").fill(nombre);
-        pagina.getByLabel("Fecha").fill(fecha.format(FORMATO_FECHA));
+        pagina.getByLabel("Fecha de inicio").fill(fecha.format(FORMATO_FECHA));
+        pagina.getByLabel("Fecha límite de inscripción")
+                .fill(fecha.minusDays(1).format(FORMATO_FECHA));
         pagina.getByLabel("Cupo").fill(cupo);
     }
 
