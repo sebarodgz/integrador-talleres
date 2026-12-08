@@ -1,0 +1,5 @@
+Comando: /requirements 
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-08 20:50:01
+Fin: 2026-12-08 20:50:49  código de salida: 0
+Sesión: ses_da7ef8621ffe7h7FhH9iVOSjN7

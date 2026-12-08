@@ -8,6 +8,7 @@
 | Inscripción | Vínculo entre un participante y un taller. Es vigente hasta que se cancela; cancelada queda como constancia sin vigencia. | Anotación, Registro, Reserva |
 | Inscripción vigente | Inscripción en estado VIGENTE que ocupa un lugar del cupo del taller mientras no se cancele. | Inscripción activa |
 | Inscripción cancelada | Inscripción en estado CANCELADA que se conserva como constancia, no ocupa un lugar del cupo y no puede volver a cancelarse. | Inscripción eliminada |
+| Inscripto | Participante que tiene una inscripción vigente en un taller; es lo que lista la consulta de inscriptos. | Alumno, Asistente |
 | Fecha de inicio | Fecha en que comienza el taller. La fecha límite de inscripción no puede ser posterior a ella. | Fecha del taller |
 | Fecha límite de inscripción | Última fecha en que un taller admite inscripciones; se admite hasta esa fecha inclusive. | Fecha de cierre, Fecha tope |
 | Inscripción abierta | Condición del taller que admite nuevas inscripciones: no fue cerrado manualmente y no venció su fecha límite de inscripción. | Inscripción habilitada |
