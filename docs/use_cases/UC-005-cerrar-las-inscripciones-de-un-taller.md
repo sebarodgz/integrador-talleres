@@ -18,27 +18,27 @@
 ## Main Success Scenario
 
 1. El bedel solicita cerrar las inscripciones de un taller.
-2. El sistema muestra los talleres con inscripción abierta.
+2. El sistema muestra los talleres cuyas inscripciones siguen abiertas y cuya fecha límite de inscripción es posterior a la fecha actual.
 3. El bedel elige el taller y confirma el cierre de inscripciones.
-4. El sistema comprueba que la inscripción del taller siga abierta.
+4. El sistema comprueba que la inscripción del taller siga abierta y que la fecha actual sea estrictamente anterior a la fecha límite de inscripción.
 5. El sistema cierra las inscripciones del taller y muestra la confirmación.
 
 ## Alternative Flows
 
-### A1: No hay talleres con inscripción abierta
+### A1: No hay talleres que puedan cerrarse
 
-**Trigger:** Ningún taller tiene la inscripción abierta (step 2)  
+**Trigger:** Ningún taller tiene la inscripción abierta y una fecha límite de inscripción posterior a la fecha actual (step 2)
 **Flow:**
 
-1. El sistema muestra un mensaje en español que indica que no hay talleres con inscripción abierta.
+1. El sistema muestra un mensaje en español que indica que no hay talleres cuyas inscripciones puedan cerrarse manualmente.
 2. Use case ends.
 
-### A2: La inscripción del taller ya no está abierta
+### A2: El taller ya no puede cerrarse manualmente
 
-**Trigger:** El taller ya fue cerrado o venció su fecha límite de inscripción entre la elección y la confirmación (step 4)  
+**Trigger:** El taller ya fue cerrado o su fecha límite de inscripción dejó de ser posterior a la fecha actual entre la elección y la confirmación (step 4)
 **Flow:**
 
-1. El sistema muestra un mensaje en español que indica que la inscripción del taller ya está cerrada.
+1. El sistema muestra un mensaje en español que indica que el taller ya fue cerrado o alcanzó su fecha límite de inscripción y no puede cerrarse manualmente.
 2. Use case ends.
 
 ### A3: El taller cambió durante la confirmación
