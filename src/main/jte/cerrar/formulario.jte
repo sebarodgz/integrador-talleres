@@ -31,5 +31,5 @@
         </form>
         @endif
         `,
-        activo = ""
+        activo = "cerrar"
 )
