@@ -1,8 +1,12 @@
 package edu.unam.talleres.controlador;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.regex.Pattern;
+
+import edu.unam.talleres.RelojTestConfig;
+import org.springframework.context.annotation.Import;
 
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
@@ -33,6 +37,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Import(RelojTestConfig.class)
 class UC002InscribirUnParticipanteIT {
 
     private static final DateTimeFormatter FORMATO_FECHA =
@@ -46,6 +51,9 @@ class UC002InscribirUnParticipanteIT {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @MockitoSpyBean(name = "relojDePrueba")
+    private Clock clock;
 
     @MockitoSpyBean
     private InscripcionService inscripciones;
@@ -154,7 +162,20 @@ class UC002InscribirUnParticipanteIT {
     }
 
     @Test
-    @UseCase(id = "UC-002", scenario = "A2: Cupo completo",
+    @UseCase(id = "UC-002", scenario = "A2: No hay talleres con inscripción abierta",
+            businessRules = {"BR-005"})
+    void debeAvisarCuandoNoHayTalleresConInscripcionAbierta() {
+        irAInscribir();
+
+        assertThat(pagina.getByText(
+                "No hay talleres con inscripción abierta.")).isVisible();
+        assertEquals(0, pagina.getByLabel("Taller").locator("option").count(),
+                "No se ofrecen talleres");
+        assertEquals(0, contarInscripciones(), "No se crea ninguna inscripción");
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A3: Cupo completo",
             businessRules = {"BR-002"})
     void debeAvisarCuandoElCupoEstaCompleto() {
         crearTallerPorLaPantalla("Programación", "1");
@@ -172,7 +193,7 @@ class UC002InscribirUnParticipanteIT {
     }
 
     @Test
-    @UseCase(id = "UC-002", scenario = "A3: Documento ya inscripto",
+    @UseCase(id = "UC-002", scenario = "A4: Documento ya inscripto",
             businessRules = {"BR-003"})
     void debeAvisarCuandoElDocumentoYaEstaInscripto() {
         crearTallerPorLaPantalla("Programación", "5");
@@ -188,7 +209,31 @@ class UC002InscribirUnParticipanteIT {
     }
 
     @Test
-    @UseCase(id = "UC-002", scenario = "A4: El taller cambió durante la confirmación",
+    @UseCase(id = "UC-002", scenario = "A5: La inscripción del taller ya no está abierta",
+            businessRules = {"BR-005"})
+    void debeAvisarCuandoLaInscripcionDelTallerYaEstaCerrada() {
+        // El taller se ofrece abierto al elegirlo; la fecha límite vence antes de
+        // confirmar, que es justo el disparador de A5.
+        long tallerId = sembrarTaller("Programación", "20", LocalDate.now(clock));
+        irAInscribir();
+        pagina.getByLabel("Taller").selectOption(String.valueOf(tallerId));
+        pagina.getByLabel("Nombre").fill("Juan Perez");
+        pagina.getByLabel("Documento").fill("12345678");
+
+        // Simula que transcurrió un día desde que el bedel eligió el taller.
+        org.mockito.Mockito.doReturn(clock.instant().plusSeconds(86400))
+                .when(clock).instant();
+
+        confirmarLaInscripcion();
+
+        assertThat(pagina.getByText(
+                "La inscripción del taller ya está cerrada.")).isVisible();
+        assertThat(pagina.getByLabel("Nombre")).hasValue("Juan Perez");
+        assertEquals(0, contarInscripciones(), "No se crea ninguna inscripción");
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A6: El taller cambió durante la confirmación",
             businessRules = {"BR-001"})
     void debeAvisarCuandoElTallerCambioDuranteLaConfirmacion() {
         crearTallerPorLaPantalla("Programación", "20");
@@ -206,7 +251,7 @@ class UC002InscribirUnParticipanteIT {
     }
 
     @Test
-    @UseCase(id = "UC-002", scenario = "A5: El bedel abandona la inscripción")
+    @UseCase(id = "UC-002", scenario = "A7: El bedel abandona la inscripción")
     void debeDescartarLosDatosCuandoElBedelAbandonaLaInscripcion() {
         crearTallerPorLaPantalla("Programación", "20");
         irAInscribir();
@@ -228,12 +273,23 @@ class UC002InscribirUnParticipanteIT {
 
     private void crearTallerPorLaPantalla(String nombre, String cupo) {
         pagina.navigate(url("/talleres/nuevo"));
+        LocalDate fechaInicio = LocalDate.now(clock).plusDays(10);
         pagina.getByLabel("Nombre").fill(nombre);
-        pagina.getByLabel("Fecha").fill(LocalDate.now().plusDays(10).format(FORMATO_FECHA));
+        pagina.getByLabel("Fecha de inicio").fill(fechaInicio.format(FORMATO_FECHA));
+        pagina.getByLabel("Fecha límite de inscripción")
+                .fill(fechaInicio.minusDays(1).format(FORMATO_FECHA));
         pagina.getByLabel("Cupo").fill(cupo);
         pagina.getByRole(AriaRole.BUTTON,
                 new Page.GetByRoleOptions().setName("Dar de alta")).click();
         assertThat(pagina.getByText("Taller dado de alta.")).isVisible();
+    }
+
+    private long sembrarTaller(String nombre, String cupo, LocalDate fechaLimiteInscripcion) {
+        jdbc.update("insert into taller (nombre, fecha, fecha_limite_inscripcion, cupo, version) "
+                        + "values (?, ?, ?, ?, 0)",
+                nombre, fechaLimiteInscripcion.plusDays(10), fechaLimiteInscripcion,
+                Integer.parseInt(cupo));
+        return idDelTaller(nombre);
     }
 
     private void irAInscribir() {

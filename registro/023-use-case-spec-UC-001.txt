@@ -1,0 +1,48 @@
+Comando: /use-case-spec UC-001
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-07 22:52:07
+Fin: 2026-12-07 22:55:33  código de salida: 0
+
+I'll load the use-case-spec skill and start by reading the project sources.
+
+[skill]  -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/use_cases.puml -> completed
+[bash] ls -R docs | head -80 -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/requirements.md -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/glossary.md -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/use_cases/UC-001-dar-de-alta-un-taller.md -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/.opencode/skills/use-case-spec/references/use-case.md -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/.opencode/skills/use-case-spec/references/example.md -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/entity_model.md -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/.opencode/skills/use-case-spec/references/clarify-checklist.md -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/.opencode/skills/use-case-spec/references/format-spec.md -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/pantalla.md -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/vision.md -> completed
+[bash] for f in docs/adr/*.md; do echo "=== $f ==="; cat "$f"; done -> completed
+[bash] git status --short && echo "---LOG---" && git log --oneline -8 && echo "---TREE---" && find src -type f | sort -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/registro/023-use-case-spec-UC-001.txt -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/src/main/java/edu/unam/talleres/modelo/Taller.java -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/src/main/jte/alta/formulario.jte -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/src/main/java/edu/unam/talleres/dto/FormularioAltaTaller.java -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/src/main/java/edu/unam/talleres/controlador/TallerController.java -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/src/main/java/edu/unam/talleres/servicio/TallerService.java -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/src/test/java/edu/unam/talleres/controlador/UC001DarDeAltaUnTallerTest.java -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/src/test/java/edu/unam/talleres/controlador/UC001DarDeAltaUnTallerIT.java -> completed
+[bash] for f in docs/use_cases/UC-002-inscribir-un-participante.md docs/use_cases/UC-003-cancelar-una-inscripcion.md docs/use_cases/UC-004-consultar-inscriptos.md; do echo "=== $f ==="; cat "$f"; done -> completed
+Now I'll update UC-001 to incorporate the accepted ADR-009 (inscription deadline) and tighten the alternative flows.
+
+[edit] /home/sebarodgz/Proyectos/integrador-talleres/docs/use_cases/UC-001-dar-de-alta-un-taller.md -> completed
+[edit] /home/sebarodgz/Proyectos/integrador-talleres/docs/use_cases/UC-001-dar-de-alta-un-taller.md -> completed
+[edit] /home/sebarodgz/Proyectos/integrador-talleres/docs/use_cases/UC-001-dar-de-alta-un-taller.md -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/use_cases/UC-001-dar-de-alta-un-taller.md -> completed
+[bash] python3 .opencode/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-001-dar-de-alta-un-taller.md; echo "exit=$?" -> completed
+[bash] git diff -- docs/use_cases/UC-001-dar-de-alta-un-taller.md && echo "---FILES---" && ls docs/use_cases -> completed
+Updated `docs/use_cases/UC-001-dar-de-alta-un-taller.md` to incorporate ADR-009: the form now includes **fecha límite de inscripción**, with new alternative flow A2, business rule BR-004, and updated postconditions. Validator: 0 errors, 0 warnings.
+
+- **Clarified:** none (no questions asked).
+- **Assumed:** ADR-009's "fecha de alta" means the current date; inscription is allowed through the deadline inclusive.
+- **Open:** `docs/entity_model.md` and UC-002 still lack the deadline required by ADR-009, and the glossary lacks the term "fecha límite de inscripción" — hand off to `/entity-model`, `/use-case-spec UC-002`, and `/requirements`.
+
+Offer `/spec-review UC-001` before moving it to Reviewed.
+
+Sesión: ses_daca61208ffe3nmCWuJqQEBwoZ

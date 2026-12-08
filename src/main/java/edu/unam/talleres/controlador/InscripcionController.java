@@ -25,8 +25,11 @@ public class InscripcionController {
     @GetMapping("/nueva")
     public String formulario(Model model) {
         Object mensaje = model.getAttribute("mensaje");
-        model.addAttribute("formulario", new FormularioInscripcion(inscripciones.talleres(), "", "", "",
-                null, mensaje == null ? null : mensaje.toString()));
+        var talleres = inscripciones.talleres();
+        // UC-002 A2: avisa cuando ningún taller tiene la inscripción abierta.
+        String error = talleres.isEmpty() ? "No hay talleres con inscripción abierta." : null;
+        model.addAttribute("formulario", new FormularioInscripcion(talleres, "", "", "",
+                error, mensaje == null ? null : mensaje.toString()));
         return "inscribir/formulario";
     }
 

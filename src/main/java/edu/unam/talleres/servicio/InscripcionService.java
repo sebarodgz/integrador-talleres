@@ -1,5 +1,7 @@
 package edu.unam.talleres.servicio;
 
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.List;
 
 import edu.unam.talleres.dto.TallerOpcion;
@@ -22,23 +24,32 @@ public class InscripcionService {
 
     private final InscripcionRepository inscripciones;
 
+    private final Clock clock;
+
     private final TransactionTemplate transactionTemplate;
 
     public InscripcionService(TallerRepository talleres, InscripcionRepository inscripciones,
-            TransactionTemplate transactionTemplate) {
+            Clock clock, TransactionTemplate transactionTemplate) {
         this.talleres = talleres;
         this.inscripciones = inscripciones;
+        this.clock = clock;
         this.transactionTemplate = transactionTemplate;
     }
 
     @Transactional(readOnly = true)
     public List<TallerOpcion> talleres() {
+        // ADR-009: la fecha actual sale del reloj inyectado de la aplicación.
+        LocalDate hoy = LocalDate.now(clock);
+        // UC-002 BR-005: solo se ofrecen los talleres con inscripción abierta.
         return talleres.findAllByOrderByIdAsc().stream()
+                .filter(taller -> taller.inscripcionAbierta(hoy))
                 .map(taller -> new TallerOpcion(taller.getId(), taller.getNombre()))
                 .toList();
     }
 
     public void inscribir(Long tallerId, String nombre, String documento) {
+        // ADR-009: la fecha actual sale del reloj inyectado de la aplicación.
+        LocalDate hoy = LocalDate.now(clock);
         try {
             transactionTemplate.executeWithoutResult(status -> {
                 // UC-002 BR-001: el taller es obligatorio.
@@ -51,10 +62,10 @@ public class InscripcionService {
                 long vigentes = inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE);
                 boolean duplicado = !documentoLimpio.isEmpty() && inscripciones
                         .existsByTallerAndDocumentoAndEstado(taller, documentoLimpio, EstadoInscripcion.VIGENTE);
-                inscripciones.save(taller.inscribir(nombre, documentoLimpio, vigentes, duplicado));
+                inscripciones.save(taller.inscribir(nombre, documentoLimpio, vigentes, duplicado, hoy));
             });
         } catch (OptimisticLockingFailureException ex) {
-            // UC-002 A4: el taller cambió durante la confirmación y la inscripción no quedó hecha.
+            // UC-002 A6: el taller cambió durante la confirmación y la inscripción no quedó hecha.
             throw new ConflictoDeConcurrenciaException(
                     "El taller cambió y la inscripción no quedó hecha.", ex);
         }

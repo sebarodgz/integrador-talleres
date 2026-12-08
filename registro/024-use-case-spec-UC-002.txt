@@ -1,0 +1,52 @@
+Comando: /use-case-spec UC-002
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-07 22:58:56
+Fin: 2026-12-07 23:02:43  código de salida: 0
+
+I'll start by loading the use-case-spec skill and reading the source documents.
+
+[skill]  -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/use_cases.puml -> completed
+[bash] ls docs/ docs/use_cases/ 2>/dev/null -> completed
+Now let me read the source documents and references.
+
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/requirements.md -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/.opencode/skills/use-case-spec/references/example.md -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/.opencode/skills/use-case-spec/references/use-case.md -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/.opencode/skills/use-case-spec/references/clarify-checklist.md -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/use_cases/UC-002-inscribir-un-participante.md -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/glossary.md -> completed
+UC-002 already exists. Let me read it along with the glossary, entity model, and sibling specs.
+
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/entity_model.md -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/use_cases/UC-004-consultar-inscriptos.md -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/use_cases/UC-001-dar-de-alta-un-taller.md -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/use_cases/UC-003-cancelar-una-inscripcion.md -> completed
+[bash] ls docs/adr/ -> completed
+Let me check the ADRs and validator before reconciling UC-002.
+
+[read] /home/sebarodgz/Proyectos/integrador-talleres/.opencode/skills/use-case-spec/references/format-spec.md -> completed
+[bash] grep -rIl "UC-002\|inscrip" docs/adr/ 2>/dev/null; echo "---"; ls docs/adr/*.md 2>/dev/null | wc -l -> completed
+[bash] for f in docs/adr/ADR-00{1,2,3,4,5,6,7,8,9}.md; do echo "===== $f ====="; cat "$f"; echo; done -> completed
+[bash] sed -n '1,200p' .opencode/skills/use-case-spec/scripts/validate_use_case.py -> completed
+[bash] sed -n '200,520p' .opencode/skills/use-case-spec/scripts/validate_use_case.py -> completed
+[bash] sed -n '520,760p' .opencode/skills/use-case-spec/scripts/validate_use_case.py -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/pantalla.md -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/vision.md -> completed
+[todowrite]  -> completed
+I have the full picture. UC-002 is stale relative to ADR-009 (registration deadline), and its precondition violates the skill's rule (it's evaluated by step 2). Let me reconcile it.
+
+[write] /home/sebarodgz/Proyectos/integrador-talleres/docs/use_cases/UC-002-inscribir-un-participante.md -> completed
+[bash] python3 .opencode/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-002-inscribir-un-participante.md; echo "exit=$?" -> completed
+[bash] ls docs/use_cases/ -> completed
+[bash] git diff --stat -- docs/use_cases/UC-002-inscribir-un-participante.md -> completed
+[todowrite]  -> completed
+Actualicé `docs/use_cases/UC-002-inscribir-un-participante.md`; el validador pasa con **0 errores y 0 warnings** (`--strict`).
+
+- **Aclarado:** nada nuevo; ADR-009 ya fija la fecha límite de inscripción.
+- **Asumido:** el paso 2 solo ofrece talleres con inscripción abierta; A5 revalida la fecha límite al confirmar (puede vencer entre pasos); se quitó la precondición "existe al menos un taller abierto" porque el paso 2/A2 la evalúa; BR-005 admite inscripción hasta la fecha límite inclusive.
+- **Abierto:** `docs/glossary.md` no define "fecha límite de inscripción" (→ `/requirements`) y `docs/entity_model.md` aún no tiene `fecha_limite_inscripcion` (→ `/entity-model`), como exige ADR-009.
+
+Podés correr `/spec-review UC-002` para la revisión semántica.
+
+Sesión: ses_dac9fd891ffeCeOrSFzt0Z00CB

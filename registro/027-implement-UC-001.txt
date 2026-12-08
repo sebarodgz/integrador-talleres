@@ -1,0 +1,358 @@
+Comando: /implement UC-001
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-07 23:32:43
+Fin: 2026-12-07 23:41:46  código de salida: 0
+
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/use_cases/UC-001-*.md -> error
+[bash] ls -la docs/ docs/use_cases/ docs/adr/ 2>/dev/null; echo "---"; ls docs/**/adr/*.md 2>/dev/null -> completed
+I'll start by reading the use case specification and project context.
+
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/use_cases/UC-001-dar-de-alta-un-taller.md -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/requirements.md -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/entity_model.md -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/glossary.md -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/pantalla.md -> completed
+[bash] for f in docs/adr/ADR-00{1,2,3,4,5,6,7,8,9}.md; do echo "=== $f ==="; cat "$f"; echo; done -> completed
+[bash] find . -type f \( -name "*.java" -o -name "*.jte" -o -name "*.sql" -o -name "pom.xml" -o -name "application*.properties" -o -name "application*.yml" \) -not -path "./target/*" -not -path "./.git/*" | sort -> completed
+[bash] for f in src/main/java/edu/unam/talleres/modelo/Taller.java src/main/java/edu/unam/talleres/modelo/TallerException.java src/main/java/edu/unam/talleres/modelo/ConflictoDeConcurrenciaException.java src/main/java/edu/unam/talleres/repositorio/TallerRepository.java src/main/java/edu/unam/talleres/servicio/TallerService.java src/main/java/edu/unam/talleres/controlador/TallerController.java src/main/java/edu/unam/talleres/dto/FormularioAltaTaller.java src/main/jte/alta/formulario.jte; do echo "=== $f ==="; cat -n "$f"; echo; done -> completed
+[bash] for f in src/main/resources/db/migration/*.sql src/main/resources/application.properties pom.xml; do echo "=== $f ==="; cat -n "$f"; echo; done -> completed
+[bash] for f in src/main/java/edu/unam/talleres/TalleresApplication.java src/main/java/edu/unam/talleres/UseCase.java src/main/java/edu/unam/talleres/servicio/InscripcionService.java src/main/java/edu/unam/talleres/servicio/ConsultaService.java src/main/java/edu/unam/talleres/servicio/CancelacionService.java src/main/java/edu/unam/talleres/modelo/Inscripcion.java src/main/java/edu/unam/talleres/modelo/EstadoInscripcion.java; do echo "=== $f ==="; cat -n "$f"; echo; done -> completed
+[bash] for f in src/main/jte/layout/marco.jte .opencode/skills/implement/references/formulario.jte src/main/java/edu/unam/talleres/controlador/InicioController.java src/test/java/edu/unam/talleres/controlador/UC001DarDeAltaUnTallerTest.java src/test/java/edu/unam/talleres/controlador/UC001DarDeAltaUnTallerIT.java src/test/java/edu/unam/talleres/modelo/TallerTest.java; do echo "=== $f ==="; cat -n "$f"; echo; done -> completed
+[bash] cat -n src/test/java/edu/unam/talleres/ArquitecturaTest.java; echo "=== repo ==="; git -C . log --oneline -5; echo "=== status ==="; git -C . status --short -> completed
+[bash] cat -n src/main/jte/inscribir/formulario.jte; echo "=== dto ==="; cat -n src/main/java/edu/unam/talleres/dto/FormularioInscripcion.java; echo "=== controller ==="; cat -n src/main/java/edu/unam/talleres/controlador/InscripcionController.java -> completed
+[bash] ls -la registro/ 2>/dev/null; echo ---; cat -n registro/027-implement-UC-001.txt 2>/dev/null | head -100 -> completed
+[bash] grep -rn "darDeAlta\|new Taller(\|FormularioAltaTaller\|new Taller(" src/main src/test --include=*.java --include=*.jte | grep -v "class Taller" -> completed
+[bash] cat > src/main/java/edu/unam/talleres/modelo/Taller.java <<'EOF'
+package edu.unam.talleres.modelo;
+
+import java.time.LocalDate;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.SequenceGenerator;
+import jakarta.persistence.Version;
+
+@Entity
+public class Taller {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "taller_seq")
+    @SequenceGenerator(name = "taller_seq", sequenceName = "taller_seq", allocationSize = 1)
+    private Long id;
+
+    @Column(length = 100, nullable = false)
+    private String nombre;
+
+    private LocalDate fecha;
+
+    @Column(name = "fecha_limite_inscripcion", nullable = false)
+    private LocalDate fechaLimiteInscripcion;
+
+    private int cupo;
+
+    @Version
+    private long version;
+
+    protected Taller() {
+    }
+
+    // UC-001 BR-003: el taller nace abierto; no existe otro estado.
+    public Taller(String nombre, LocalDate fecha, LocalDate fechaLimiteInscripcion, int cupo,
+            LocalDate fechaActual) {
+        // UC-001 BR-001: el nombre, la fecha, la fecha límite de inscripción y el cupo
+        // son obligatorios.
+        if (nombre == null || nombre.isBlank()) {
+            throw new TallerException("El nombre es obligatorio.");
+        }
+        if (fecha == null) {
+            throw new TallerException("La fecha es obligatoria.");
+        }
+        if (fechaLimiteInscripcion == null) {
+            throw new TallerException("La fecha límite de inscripción es obligatoria.");
+        }
+        // UC-001 BR-004: la fecha límite es estrictamente posterior a la fecha actual
+        // y no posterior a la fecha de inicio del taller.
+        if (!fechaLimiteInscripcion.isAfter(fechaActual) || fechaLimiteInscripcion.isAfter(fecha)) {
+            throw new TallerException("La fecha límite de inscripción debe ser posterior a la "
+                    + "fecha actual y no posterior a la fecha de inicio del taller.");
+        }
+        // UC-001 BR-002: el cupo es un entero mayor que cero y menor o igual a cien.
+        if (cupo < 1 || cupo > 100) {
+            throw new TallerException("El cupo debe ser un número entero mayor que cero y menor o igual a cien.");
+        }
+        this.nombre = nombre.strip();
+        this.fecha = fecha;
+        this.fechaLimiteInscripcion = fechaLimiteInscripcion;
+        this.cupo = cupo;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
+
+    public Inscripcion inscribir(String nombre, String documento, long vigentes, boolean duplicado) {
+        // UC-002 BR-002: no se inscribe si las inscripciones vigentes ya cubren el cupo.
+        if (vigentes >= this.cupo) {
+            throw new InscripcionException("El taller ya no tiene lugar.");
+        }
+        // UC-002 BR-003: la misma persona no queda dos veces vigente en el mismo taller.
+        if (duplicado) {
+            throw new InscripcionException("La persona ya está inscripta en el taller.");
+        }
+        return new Inscripcion(this, nombre, documento);
+    }
+}
+EOF
+
+cat > src/main/java/edu/unam/talleres/servicio/TallerService.java <<'EOF'
+package edu.unam.talleres.servicio;
+
+import java.time.Clock;
+import java.time.LocalDate;
+
+import edu.unam.talleres.modelo.Taller;
+import edu.unam.talleres.repositorio.TallerRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class TallerService {
+
+    private final TallerRepository talleres;
+
+    private final Clock clock;
+
+    public TallerService(TallerRepository talleres, Clock clock) {
+        this.talleres = talleres;
+        this.clock = clock;
+    }
+
+    @Transactional
+    public void darDeAlta(String nombre, LocalDate fecha, LocalDate fechaLimiteInscripcion, int cupo) {
+        // ADR-009: la fecha actual sale del reloj inyectado de la aplicación.
+        talleres.save(new Taller(nombre, fecha, fechaLimiteInscripcion, cupo, LocalDate.now(clock)));
+    }
+}
+EOF
+
+cat > src/main/java/edu/unam/talleres/dto/FormularioAltaTaller.java <<'EOF'
+package edu.unam.talleres.dto;
+
+public record FormularioAltaTaller(String nombre, String fecha, String fechaLimiteInscripcion,
+        String cupo, String error, String mensaje) {
+
+    public static FormularioAltaTaller vacio() {
+        return new FormularioAltaTaller("", "", "", "", null, null);
+    }
+
+    public static FormularioAltaTaller conError(String nombre, String fecha,
+            String fechaLimiteInscripcion, String cupo, String error) {
+        return new FormularioAltaTaller(nombre, fecha, fechaLimiteInscripcion, cupo, error, null);
+    }
+}
+EOF -> completed
+Now I'll reconcile the implementation with the new `fecha límite de inscripción` rule (ADR-009) and the Clock bean.
+
+[bash] cat > src/main/java/edu/unam/talleres/controlador/TallerController.java <<'EOF'
+package edu.unam.talleres.controlador;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
+
+import edu.unam.talleres.dto.FormularioAltaTaller;
+import edu.unam.talleres.modelo.TallerException;
+import edu.unam.talleres.servicio.TallerService;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+@Controller
+@RequestMapping("/talleres")
+public class TallerController {
+
+    private static final DateTimeFormatter FORMATO_FECHA =
+            DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
+
+    private final TallerService talleres;
+
+    public TallerController(TallerService talleres) {
+        this.talleres = talleres;
+    }
+
+    @GetMapping("/nuevo")
+    public String formulario(Model model) {
+        Object mensaje = model.getAttribute("mensaje");
+        FormularioAltaTaller formulario = FormularioAltaTaller.vacio();
+        if (mensaje != null) {
+            formulario = new FormularioAltaTaller("", "", "", "", null, mensaje.toString());
+        }
+        model.addAttribute("formulario", formulario);
+        return "alta/formulario";
+    }
+
+    @PostMapping
+    public String confirmar(@RequestParam String nombre, @RequestParam String fecha,
+            @RequestParam String fechaLimiteInscripcion, @RequestParam String cupo,
+            Model model, RedirectAttributes redirect) {
+        try {
+            talleres.darDeAlta(nombre, fecha(fecha), fechaLimite(fechaLimiteInscripcion), cupo(cupo));
+            redirect.addFlashAttribute("mensaje", "Taller dado de alta.");
+            return "redirect:/talleres/nuevo";
+        } catch (TallerException ex) {
+            model.addAttribute("formulario",
+                    FormularioAltaTaller.conError(nombre, fecha, fechaLimiteInscripcion, cupo, ex.getMessage()));
+            return "alta/formulario";
+        }
+    }
+
+    private LocalDate fecha(String texto) {
+        return fecha(texto, "La fecha se carga con formato dd/mm/aaaa.");
+    }
+
+    private LocalDate fechaLimite(String texto) {
+        return fecha(texto, "La fecha límite de inscripción se carga con formato dd/mm/aaaa.");
+    }
+
+    private LocalDate fecha(String texto, String mensaje) {
+        try {
+            return LocalDate.parse(texto.strip(), FORMATO_FECHA);
+        } catch (DateTimeParseException ex) {
+            throw new TallerException(mensaje);
+        }
+    }
+
+    private int cupo(String texto) {
+        try {
+            return Integer.parseInt(texto.strip());
+        } catch (NumberFormatException ex) {
+            throw new TallerException("El cupo debe ser un número entero mayor que cero y menor o igual a cien.");
+        }
+    }
+}
+EOF
+
+cat > src/main/jte/alta/formulario.jte <<'EOF'
+@param edu.unam.talleres.dto.FormularioAltaTaller formulario
+
+@template.layout.marco(
+        contenido = @`
+        <h1>Dar de alta un taller</h1>
+
+        @if(formulario.mensaje() != null)
+        <p class="alert alert-success">${formulario.mensaje()}</p>
+        @endif
+        @if(formulario.error() != null)
+        <p class="alert alert-danger">${formulario.error()}</p>
+        @endif
+
+        <form method="post" action="/talleres">
+            <div class="mb-3">
+                <label class="form-label" for="nombre">Nombre</label>
+                <input class="form-control" id="nombre" name="nombre" type="text" value="${formulario.nombre()}"/>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="fecha">Fecha</label>
+                <input class="form-control" id="fecha" name="fecha" type="text" placeholder="dd/mm/aaaa" value="${formulario.fecha()}"/>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="fechaLimiteInscripcion">Fecha límite de inscripción</label>
+                <input class="form-control" id="fechaLimiteInscripcion" name="fechaLimiteInscripcion" type="text" placeholder="dd/mm/aaaa" value="${formulario.fechaLimiteInscripcion()}"/>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="cupo">Cupo</label>
+                <input class="form-control" id="cupo" name="cupo" type="text" value="${formulario.cupo()}"/>
+            </div>
+            <button class="btn btn-primary" type="submit">Dar de alta</button>
+        </form>
+        `,
+        activo = "alta"
+)
+EOF -> completed
+[edit] /home/sebarodgz/Proyectos/integrador-talleres/src/main/java/edu/unam/talleres/TalleresApplication.java -> completed
+[bash] mvn -q compile 2>&1 | tail -60 -> completed
+[bash] cd /home/sebarodgz/Proyectos/integrador-talleres && python3 - <<'PY'
+from pathlib import Path
+p = Path('src/main/java/edu/unam/talleres/modelo/Taller.java')
+s = p.read_text()
+s = s.replace('throw new TallerException("La fecha es obligatoria.");', 'throw new TallerException("La fecha de inicio es obligatoria.");')
+p.write_text(s)
+
+p = Path('src/main/java/edu/unam/talleres/controlador/TallerController.java')
+s = p.read_text()
+s = s.replace('"La fecha se carga con formato dd/mm/aaaa."', '"La fecha de inicio se carga con formato dd/mm/aaaa."')
+p.write_text(s)
+
+p = Path('src/main/jte/alta/formulario.jte')
+s = p.read_text()
+s = s.replace('<label class="form-label" for="fecha">Fecha</label>', '<label class="form-label" for="fecha">Fecha de inicio</label>')
+p.write_text(s)
+PY
+grep -n "fecha" src/main/java/edu/unam/talleres/modelo/Taller.java src/main/java/edu/unam/talleres/controlador/TallerController.java src/main/jte/alta/formulario.jte -> completed
+[bash] mvn -q compile 2>&1 | tail -40 && echo "COMPILE_OK" -> completed
+[bash] mvn -q test-compile 2>&1 | grep -E "ERROR|constructor Taller|FormularioAltaTaller" | head -30 -> completed
+[bash] echo "=== Taller ==="; cat -n src/main/java/edu/unam/talleres/modelo/Taller.java; echo "=== App ==="; cat -n src/main/java/edu/unam/talleres/TalleresApplication.java; echo "=== Service ==="; cat -n src/main/java/edu/unam/talleres/servicio/TallerService.java; echo "=== DTO ==="; cat -n src/main/java/edu/unam/talleres/dto/FormularioAltaTaller.java -> completed
+Main code compiles. Let me smoke-test the running app (Flyway + Hibernate validate + JTE render) since the existing test sources are pre-change.
+
+[bash] mvn -q spring-boot:run > /tmp/opencode/talleres-run.log 2>&1 &
+echo $! > /tmp/opencode/talleres-run.pid
+for i in $(seq 1 60); do
+  if curl -s -o /tmp/opencode/form.html -w "%{http_code}" http://localhost:8080/talleres/nuevo 2>/dev/null | grep -q 200; then echo "UP after ${i}s"; break; fi
+  sleep 1
+done
+echo "--- form markers ---"
+grep -o 'name="[a-zA-Z]*"' /tmp/opencode/form.html | sort -u
+grep -o 'Fecha de inicio\|Fecha límite de inscripción\|Dar de alta' /tmp/opencode/form.html | sort -u
+echo "--- log tail ---"
+tail -5 /tmp/opencode/talleres-run.log -> completed
+[bash] sed -n '1,120p' /tmp/opencode/talleres-run.log -> completed
+[bash] rm -f /tmp/opencode/talleres-run.log /tmp/opencode/form.html
+mvn -q -Dmaven.test.skip=true spring-boot:run > /tmp/opencode/talleres-run.log 2>&1 &
+echo $! > /tmp/opencode/talleres-run.pid
+ok=0
+for i in $(seq 1 90); do
+  code=$(curl -s -o /tmp/opencode/form.html -w "%{http_code}" http://localhost:8080/talleres/nuevo 2>/dev/null)
+  if [ "$code" = "200" ]; then echo "UP after ${i}s"; ok=1; break; fi
+  sleep 1
+done
+if [ "$ok" = "1" ]; then
+  echo "--- form markers ---"
+  grep -o 'name="[a-zA-Z]*"' /tmp/opencode/form.html | sort -u
+  grep -o 'Fecha de inicio\|Fecha límite de inscripción\|Dar de alta' /tmp/opencode/form.html | sort -u
+  echo "--- POST valid ---"
+  curl -s -o /dev/null -w "POST valid -> %{http_code} %{redirect_url}\n" -X POST http://localhost:8080/talleres \
+    --data-urlencode "nombre=Programación" --data-urlencode "fecha=20/12/2026" \
+    --data-urlencode "fechaLimiteInscripcion=15/12/2026" --data-urlencode "cupo=20"
+  echo "--- POST invalid date ---"
+  curl -s -X POST http://localhost:8080/talleres \
+    --data-urlencode "nombre=Programación" --data-urlencode "fecha=20/12/2026" \
+    --data-urlencode "fechaLimiteInscripcion=25/12/2026" --data-urlencode "cupo=20" \
+    | grep -o 'La fecha límite de inscripción[^<]*'
+else
+  echo "NOT UP"; tail -30 /tmp/opencode/talleres-run.log
+fi
+kill $(cat /tmp/opencode/talleres-run.pid) 2>/dev/null; pkill -f "spring-boot:run" 2>/dev/null; pkill -f "edu.unam.talleres.TalleresApplication" 2>/dev/null; true -> completed
+[bash] pkill -f "spring-boot:run" 2>/dev/null; pkill -f "TalleresApplication" 2>/dev/null; sleep 1; (curl -s -o /dev/null -w "%{http_code}\n" --max-time 2 http://localhost:8080/talleres/nuevo || echo "down") 2>/dev/null; git status --short -> completed
+[bash] echo alive; ps -ef | grep -E "spring-boot|TalleresApplication" | grep -v grep | head -> completed
+[bash] git status --short; echo "---"; git diff --stat -> completed
+Implementado UC-001 según ADR-009: `Taller` ahora incluye `fechaLimiteInscripcion` con la regla BR-004, `Clock` inyectado (zona Argentina), y el formulario/DTO/controlador/plantilla propagan el nuevo campo. `mvn compile` pasa y el smoke test verificó Flyway, `ddl:validate`, render, alta válida y rechazo A2.
+
+Nota: `mvn test-compile` sigue fallando porque las pruebas existentes usan constructores anteriores; quedan para el siguiente skill.
+
+Sin preguntas abiertas.
+
+Siguiente: `/spring-boot-test UC-001`
+
+Sesión: ses_dac80e79fffetDUemcsVVB0hzD

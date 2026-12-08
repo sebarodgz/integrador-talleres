@@ -17,8 +17,12 @@
                 <input class="form-control" id="nombre" name="nombre" type="text" value="${formulario.nombre()}"/>
             </div>
             <div class="mb-3">
-                <label class="form-label" for="fecha">Fecha</label>
+                <label class="form-label" for="fecha">Fecha de inicio</label>
                 <input class="form-control" id="fecha" name="fecha" type="text" placeholder="dd/mm/aaaa" value="${formulario.fecha()}"/>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="fechaLimiteInscripcion">Fecha límite de inscripción</label>
+                <input class="form-control" id="fechaLimiteInscripcion" name="fechaLimiteInscripcion" type="text" placeholder="dd/mm/aaaa" value="${formulario.fechaLimiteInscripcion()}"/>
             </div>
             <div class="mb-3">
                 <label class="form-label" for="cupo">Cupo</label>

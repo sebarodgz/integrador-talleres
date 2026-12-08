@@ -17,8 +17,14 @@ class InscripcionTest {
 
     @BeforeEach
     void prepararTaller() {
+        LocalDate fechaActual = LocalDate.of(2026, 12, 1);
+
         taller = new Taller(
-                "Programación", LocalDate.now().plusDays(1), 10);
+            "Programación",
+            fechaActual.plusDays(20),
+            fechaActual.plusDays(10),
+            10,
+            fechaActual);
     }
 
     // UC-002 BR-001 y BR-004

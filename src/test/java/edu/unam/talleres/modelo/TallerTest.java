@@ -11,12 +11,16 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class TallerTest {
 
+    private static final LocalDate FECHA_ACTUAL = LocalDate.of(2026, 12, 1);
+    private static final LocalDate FECHA_LIMITE = LocalDate.of(2026, 12, 10);
+    private static final LocalDate FECHA_INICIO = LocalDate.of(2026, 12, 20);
+
     // UC-001 BR-001 y BR-002
     @ParameterizedTest
     @ValueSource(ints = {1, 50, 100})
     void debeCrearTallerConDatosValidos(int cupo) {
         Taller taller = new Taller(
-                "Programación", LocalDate.now().plusDays(1), cupo);
+                "Programación", FECHA_INICIO, FECHA_LIMITE, cupo, FECHA_ACTUAL);
 
         assertEquals("Programación", taller.getNombre());
     }
@@ -24,7 +28,7 @@ class TallerTest {
     @Test
     void debeEliminarEspaciosDelNombre() {
         Taller taller = new Taller(
-                "  Programación  ", LocalDate.now().plusDays(1), 20);
+                "  Programación  ", FECHA_INICIO, FECHA_LIMITE, 20, FECHA_ACTUAL);
 
         assertEquals("Programación", taller.getNombre());
     }
@@ -36,7 +40,8 @@ class TallerTest {
     void debeRechazarNombreInvalido(String nombre) {
         TallerException excepcion = assertThrows(
                 TallerException.class,
-                () -> new Taller(nombre, LocalDate.now().plusDays(1), 20));
+                () -> new Taller(nombre, FECHA_INICIO, FECHA_LIMITE,
+                        20, FECHA_ACTUAL));
 
         assertEquals("El nombre es obligatorio.", excepcion.getMessage());
     }
@@ -45,21 +50,54 @@ class TallerTest {
     void debeRechazarFechaNula() {
         TallerException excepcion = assertThrows(
                 TallerException.class,
-                () -> new Taller("Programación", null, 20));
+                () -> new Taller("Programación", null, FECHA_LIMITE,
+                        20, FECHA_ACTUAL));
 
-        assertEquals("La fecha es obligatoria.", excepcion.getMessage());
+        assertEquals("La fecha de inicio es obligatoria.", excepcion.getMessage());
+    }
+
+    @Test
+    void debeRechazarFechaLimiteNula() {
+        TallerException excepcion = assertThrows(
+                TallerException.class,
+                () -> new Taller("Programación", FECHA_INICIO, null,
+                        20, FECHA_ACTUAL));
+
+        assertEquals("La fecha límite de inscripción es obligatoria.",
+                excepcion.getMessage());
+    }
+
+    // UC-001 BR-004
+    @ParameterizedTest
+    @ValueSource(ints = {-1, 0})
+    void debeRechazarFechaNoFutura(int dias) {
+        LocalDate fecha = FECHA_ACTUAL.plusDays(dias);
+
+        assertThrows(TallerException.class,
+                () -> new Taller("Programación", fecha, fecha,
+                        20, FECHA_ACTUAL));
     }
 
     @ParameterizedTest
     @ValueSource(ints = {-1, 0})
-    void debeRechazarFechaNoFutura(int dias) {
-        TallerException excepcion = assertThrows(
-                TallerException.class,
-                () -> new Taller("Programación",
-                        LocalDate.now().plusDays(dias), 20));
+    void debeRechazarFechaLimiteNoPosteriorAlAlta(int dias) {
+        assertThrows(TallerException.class,
+                () -> new Taller("Programación", FECHA_INICIO,
+                        FECHA_ACTUAL.plusDays(dias), 20, FECHA_ACTUAL));
+    }
 
-        assertEquals("La fecha debe ser posterior a la fecha actual.",
-                excepcion.getMessage());
+    @Test
+    void debeRechazarFechaLimitePosteriorAlInicio() {
+        assertThrows(TallerException.class,
+                () -> new Taller("Programación", FECHA_INICIO,
+                        FECHA_INICIO.plusDays(1), 20, FECHA_ACTUAL));
+    }
+
+    @Test
+    void debePermitirFechaLimiteIgualAlInicio() {
+        assertDoesNotThrow(
+                () -> new Taller("Programación", FECHA_INICIO,
+                        FECHA_INICIO, 20, FECHA_ACTUAL));
     }
 
     // UC-001 BR-002
@@ -67,8 +105,8 @@ class TallerTest {
     @ValueSource(ints = {-1, 0, 101})
     void debeRechazarCupoInvalido(int cupo) {
         assertThrows(TallerException.class,
-                () -> new Taller("Programación",
-                        LocalDate.now().plusDays(1), cupo));
+                () -> new Taller("Programación", FECHA_INICIO,
+                        FECHA_LIMITE, cupo, FECHA_ACTUAL));
     }
 
     // UC-001 BR-003 y UC-002 BR-002
@@ -78,7 +116,7 @@ class TallerTest {
         Taller taller = crearTaller();
 
         Inscripcion inscripcion = taller.inscribir(
-                "Juan Perez", "12345678", vigentes, false);
+                "Juan Perez", "12345678", vigentes, false, FECHA_ACTUAL);
 
         assertNotNull(inscripcion);
         assertSame(taller, inscripcion.getTaller());
@@ -94,11 +132,10 @@ class TallerTest {
 
         InscripcionException excepcion = assertThrows(
                 InscripcionException.class,
-                () -> taller.inscribir(
-                        "Juan Perez", "12345678", vigentes, false));
+                () -> taller.inscribir("Juan Perez", "12345678",
+                        vigentes, false, FECHA_ACTUAL));
 
-        assertEquals("El taller ya no tiene lugar.",
-                excepcion.getMessage());
+        assertEquals("El taller ya no tiene lugar.", excepcion.getMessage());
     }
 
     // UC-002 BR-003
@@ -108,8 +145,8 @@ class TallerTest {
 
         InscripcionException excepcion = assertThrows(
                 InscripcionException.class,
-                () -> taller.inscribir(
-                        "Juan Perez", "12345678", 1, true));
+                () -> taller.inscribir("Juan Perez", "12345678",
+                        1, true, FECHA_ACTUAL));
 
         assertEquals("La persona ya está inscripta en el taller.",
                 excepcion.getMessage());
@@ -121,7 +158,8 @@ class TallerTest {
         Taller taller = crearTaller();
 
         assertThrows(InscripcionException.class,
-                () -> taller.inscribir("", "12345678", 0, false));
+                () -> taller.inscribir("", "12345678",
+                        0, false, FECHA_ACTUAL));
     }
 
     @Test
@@ -129,11 +167,43 @@ class TallerTest {
         Taller taller = crearTaller();
 
         assertThrows(InscripcionException.class,
-                () -> taller.inscribir("Juan Perez", "", 0, false));
+                () -> taller.inscribir("Juan Perez", "",
+                        0, false, FECHA_ACTUAL));
+    }
+
+    // UC-002 BR-005
+    @ParameterizedTest
+    @ValueSource(ints = {-1, 0})
+    void debePermitirInscripcionHastaFechaLimiteInclusive(int dias) {
+        Taller taller = crearTaller();
+        LocalDate fecha = FECHA_LIMITE.plusDays(dias);
+
+        assertTrue(taller.inscripcionAbierta(fecha));
+
+        Inscripcion inscripcion = taller.inscribir(
+                "Juan Perez", "12345678", 0, false, fecha);
+
+        assertNotNull(inscripcion);
+    }
+
+    @Test
+    void debeRechazarInscripcionDespuesDeFechaLimite() {
+        Taller taller = crearTaller();
+        LocalDate fecha = FECHA_LIMITE.plusDays(1);
+
+        assertFalse(taller.inscripcionAbierta(fecha));
+
+        InscripcionException excepcion = assertThrows(
+                InscripcionException.class,
+                () -> taller.inscribir("Juan Perez", "12345678",
+                        0, false, fecha));
+
+        assertEquals("La inscripción del taller ya está cerrada.",
+                excepcion.getMessage());
     }
 
     private Taller crearTaller() {
-        return new Taller(
-                "Programación", LocalDate.now().plusDays(1), 10);
+        return new Taller("Programación", FECHA_INICIO,
+                FECHA_LIMITE, 10, FECHA_ACTUAL);
     }
 }

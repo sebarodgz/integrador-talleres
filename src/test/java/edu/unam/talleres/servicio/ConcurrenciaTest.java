@@ -8,6 +8,10 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
+import java.time.Clock;
+import edu.unam.talleres.RelojTestConfig;
+import org.springframework.context.annotation.Import;
+
 import edu.unam.talleres.modelo.ConflictoDeConcurrenciaException;
 import edu.unam.talleres.modelo.EstadoInscripcion;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.fail;
 
 @SpringBootTest
+@Import(RelojTestConfig.class)
 class ConcurrenciaTest {
 
     private static final int MAX_INTENTOS = 30;
@@ -35,6 +40,9 @@ class ConcurrenciaTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private Clock clock;
 
     @BeforeEach
     void limpiarBase() {
@@ -174,9 +182,13 @@ class ConcurrenciaTest {
                 "La cancelación que falló no debe haber modificado la inscripción");
     }
 
-    private long crearTaller(String nombre, int cupo) {
-        jdbc.update("insert into taller (nombre, fecha, cupo, version) values (?, ?, ?, 0)",
-                nombre, LocalDate.now().plusDays(10), cupo);
+   private long crearTaller(String nombre, int cupo) {
+        LocalDate hoy = LocalDate.now(clock);
+
+        jdbc.update("insert into taller (nombre, fecha, fecha_limite_inscripcion, cupo, version) "
+                        + "values (?, ?, ?, ?, 0)",
+                nombre, hoy.plusDays(10), hoy.plusDays(5), cupo);
+
         return jdbc.queryForObject("select id from taller where nombre = ?", Long.class, nombre);
     }
 

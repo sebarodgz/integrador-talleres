@@ -1,7 +1,11 @@
 package edu.unam.talleres.controlador;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
+
+import edu.unam.talleres.RelojTestConfig;
+import org.springframework.context.annotation.Import;
 
 import edu.unam.talleres.UseCase;
 import edu.unam.talleres.dto.FormularioInscripcion;
@@ -25,7 +29,9 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.doThrow;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -38,6 +44,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Import(RelojTestConfig.class)
 class UC002InscribirUnParticipanteTest {
 
     @Autowired
@@ -45,6 +52,9 @@ class UC002InscribirUnParticipanteTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private Clock clock;
 
     @MockitoSpyBean
     private TallerRepository talleres;
@@ -56,9 +66,10 @@ class UC002InscribirUnParticipanteTest {
     }
 
     @Test
-    @UseCase(id = "UC-002")
+    @UseCase(id = "UC-002", businessRules = {"BR-005"})
     void debeMostrarElFormularioConLosTalleresAbiertos() throws Exception {
         long tallerId = crearTaller("Programación", 20);
+        crearTallerCerrado("Robótica", 20);
 
         MvcResult result = mockMvc.perform(get("/inscripciones/nueva"))
                 .andExpect(status().isOk())
@@ -68,6 +79,7 @@ class UC002InscribirUnParticipanteTest {
                 .andExpect(content().string(containsString("name=\"nombre\"")))
                 .andExpect(content().string(containsString("name=\"documento\"")))
                 .andExpect(content().string(containsString("Programación")))
+                .andExpect(content().string(not(containsString("Robótica"))))
                 .andReturn();
 
         FormularioInscripcion formulario = formularioDe(result);
@@ -78,7 +90,7 @@ class UC002InscribirUnParticipanteTest {
     }
 
     @Test
-    @UseCase(id = "UC-002", businessRules = {"BR-001", "BR-002", "BR-003", "BR-004"})
+    @UseCase(id = "UC-002", businessRules = {"BR-001", "BR-002", "BR-003", "BR-004", "BR-005"})
     void debeInscribirAlParticipanteYMostrarLaConfirmacion() throws Exception {
         long tallerId = crearTaller("Programación", 2);
 
@@ -104,6 +116,34 @@ class UC002InscribirUnParticipanteTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("inscribir/formulario"))
                 .andExpect(content().string(containsString("Participante inscripto.")));
+    }
+
+
+    @Test
+    @UseCase(id = "UC-002", businessRules = {"BR-005"})
+    void debePermitirLaInscripcionElDiaDeLaFechaLimite() throws Exception {
+        LocalDate hoy = LocalDate.now(clock);
+
+        long tallerId = crearTallerConFechaLimite(
+            "Programación", 20, hoy);
+
+        mockMvc.perform(get("/inscripciones/nueva"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("Programación")));
+
+        mockMvc.perform(post("/inscripciones")
+                    .param("tallerId", String.valueOf(tallerId))
+                    .param("nombre", "Juan Perez")
+                    .param("documento", "12345678"))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrl("/inscripciones/nueva"))
+            .andExpect(flash().attribute(
+                    "mensaje", "Participante inscripto."));
+
+        assertEquals(1, contarInscripciones());
+        assertEquals(EstadoInscripcion.VIGENTE.name(),
+            jdbc.queryForObject(
+                    "select estado from inscripcion", String.class));
     }
 
     @Test
@@ -175,7 +215,26 @@ class UC002InscribirUnParticipanteTest {
     }
 
     @Test
-    @UseCase(id = "UC-002", scenario = "A2: Cupo completo",
+    @UseCase(id = "UC-002", scenario = "A2: No hay talleres con inscripción abierta",
+            businessRules = {"BR-005"})
+    void debeAvisarCuandoNoHayTalleresConInscripcionAbierta() throws Exception {
+        crearTallerCerrado("Programación", 20);
+
+        MvcResult result = mockMvc.perform(get("/inscripciones/nueva"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("inscribir/formulario"))
+                .andExpect(content().string(containsString(
+                        "No hay talleres con inscripción abierta.")))
+                .andReturn();
+
+        FormularioInscripcion formulario = formularioDe(result);
+        assertEquals("No hay talleres con inscripción abierta.", formulario.error());
+        assertTrue(formulario.talleres().isEmpty(), "No se ofrecen talleres cerrados");
+        assertEquals(0, contarInscripciones(), "No se crea ninguna inscripción");
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A3: Cupo completo",
             businessRules = {"BR-002"})
     void debeRechazarLaInscripcionCuandoElCupoEstaCompleto() throws Exception {
         long tallerId = crearTaller("Programación", 1);
@@ -206,7 +265,7 @@ class UC002InscribirUnParticipanteTest {
     }
 
     @Test
-    @UseCase(id = "UC-002", scenario = "A3: Documento ya inscripto",
+    @UseCase(id = "UC-002", scenario = "A4: Documento ya inscripto",
             businessRules = {"BR-003"})
     void debeRechazarLaInscripcionDuplicada() throws Exception {
         long tallerId = crearTaller("Programación", 5);
@@ -217,6 +276,20 @@ class UC002InscribirUnParticipanteTest {
                 "La persona ya está inscripta en el taller.");
 
         assertEquals(1, contarInscripciones(), "No se crea una segunda inscripción");
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A5: La inscripción del taller ya no está abierta",
+            businessRules = {"BR-005"})
+    void debeRechazarLaInscripcionCuandoLaDelTallerYaEstaCerrada() throws Exception {
+        long tallerId = crearTallerCerrado("Programación", 20);
+
+        FormularioInscripcion formulario = debeVolverAlFormularioConError(
+                String.valueOf(tallerId), "Juan Perez", "12345678",
+                "La inscripción del taller ya está cerrada.");
+
+        assertEquals("Juan Perez", formulario.nombre(), "Conserva los datos ingresados");
+        assertEquals(0, contarInscripciones(), "No se crea ninguna inscripción");
     }
 
     @Test
@@ -238,7 +311,7 @@ class UC002InscribirUnParticipanteTest {
     }
 
     @Test
-    @UseCase(id = "UC-002", scenario = "A4: El taller cambió durante la confirmación",
+    @UseCase(id = "UC-002", scenario = "A6: El taller cambió durante la confirmación",
             businessRules = {"BR-001"})
     void debeAvisarCuandoElTallerCambioDuranteLaConfirmacion() throws Exception {
         long tallerId = crearTaller("Programación", 20);
@@ -254,7 +327,7 @@ class UC002InscribirUnParticipanteTest {
     }
 
     @Test
-    @UseCase(id = "UC-002", scenario = "A5: El bedel abandona la inscripción")
+    @UseCase(id = "UC-002", scenario = "A7: El bedel abandona la inscripción")
     void debeDescartarLosDatosCuandoElBedelAbandonaLaInscripcion() throws Exception {
         crearTaller("Programación", 20);
 
@@ -299,8 +372,17 @@ class UC002InscribirUnParticipanteTest {
     }
 
     private long crearTaller(String nombre, int cupo) {
-        jdbc.update("insert into taller (nombre, fecha, cupo, version) values (?, ?, ?, 0)",
-                nombre, LocalDate.now().plusDays(10), cupo);
+        return crearTallerConFechaLimite(nombre, cupo, LocalDate.now(clock).plusDays(5));
+    }
+
+    private long crearTallerCerrado(String nombre, int cupo) {
+        return crearTallerConFechaLimite(nombre, cupo, LocalDate.now(clock).minusDays(1));
+    }
+
+    private long crearTallerConFechaLimite(String nombre, int cupo, LocalDate fechaLimite) {
+        jdbc.update("insert into taller (nombre, fecha, fecha_limite_inscripcion, cupo, version) "
+                        + "values (?, ?, ?, ?, 0)",
+                nombre, LocalDate.now(clock).plusDays(10), fechaLimite, cupo);
         return jdbc.queryForObject("select id from taller where nombre = ?", Long.class, nombre);
     }
 
