@@ -3,4 +3,62 @@ Modelo: opencode/deepseek-v4.1-flash-free
 Inicio: 2026-12-08 13:37:54
 Fin: 2026-12-08 13:39:31  código de salida: 0
 
+[Registro reconstruido desde la exportación JSON original]
+
+I'll start by reading the source documents to understand UC-006 and the project context.
+
+[bash] ls docs/ && ls docs/use_cases/ && ls docs/adr/ 2>/dev/null -> completed
+
+[read] docs\use_cases.puml -> completed
+
+[read] docs\requirements.md -> completed
+
+[read] docs\glossary.md -> completed
+
+[read] docs\use_cases\UC-005-cerrar-las-inscripciones-de-un-taller.md -> completed
+
+[read] docs\entity_model.md -> completed
+
+[read] docs\use_cases\UC-001-dar-de-alta-un-taller.md -> completed
+
+[read] docs\vision.md -> completed
+
+[read] docs\use_cases\UC-002-inscribir-un-participante.md -> completed
+
+[read] docs\use_cases\UC-004-consultar-inscriptos.md -> completed
+
+[read] .opencode\skills\use-case-spec\references\use-case.md -> completed
+
+[read] .opencode\skills\use-case-spec\references\clarify-checklist.md -> completed
+
+[read] docs\use_cases\UC-003-cancelar-una-inscripcion.md -> completed
+
+[bash] for f in docs/adr/ADR-*.md; do echo "===== $f ====="; cat "$f"; done -> completed
+
+[read] .opencode\skills\use-case-spec\references\example.md -> completed
+
+[read] .opencode\skills\use-case-spec\scripts\validate_use_case.py -> completed
+
+[todowrite] 2 todos -> completed
+
+[write] docs\use_cases\UC-006-editar-un-taller.md -> completed
+
+[bash] python3 .opencode/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-006-editar-un-taller.md -> completed
+
+[bash] python .opencode/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-006-editar-un-taller.md || py .opencode/skills/use-case-spec/scripts/validate_use_case.py --strict docs/use_cases/UC-006-editar-un-taller.md -> completed
+
+[bash] ls docs/use_cases/ -> completed
+
+[todowrite] 0 todos -> completed
+
+Wrote `docs/use_cases/UC-006-editar-un-taller.md` (FR-006). Validator: 0 errors, 0 warnings.
+
+**Clarified/Assumed** (from `vision.md` §La edición de talleres and `entity_model.md`):
+- Edit reuses UC-001's date/capacity rules: deadline strictly after today and not after start date; capacity 1–100.
+- New capacity cannot be below current **vigente** inscriptions.
+- Edit preserves inscriptions and does **not** reopen manually closed inscriptions.
+- Optimistic-concurrency conflict handled as a failed edit (per ADR-003/008).
+
+**Hand-off:** `docs/use_cases.puml` only draws UC-001…UC-004; neither UC-005 nor UC-006 appears. Add UC-005 and UC-006 via `/use-case-diagram`. Also, UC-006 is **Draft** — offer `/spec-review UC-006` before promoting to Reviewed.
+
 Sesión: ses_da97b287cffeTg5Pi4pM85kEn9
