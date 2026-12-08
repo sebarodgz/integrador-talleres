@@ -7,7 +7,7 @@
 **Primary Actor:** Bedel  
 **Goal:** Cerrar manualmente las inscripciones de un taller para que no se admitan nuevas inscripciones aunque siga vigente su fecha límite  
 **Trigger:** El bedel solicita cerrar las inscripciones de un taller de extensión  
-**Status:** Draft  
+**Status:** Approved
 
 **Requirements:** [FR-005, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)
 
