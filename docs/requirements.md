@@ -13,13 +13,14 @@ Project convention: user stories in Spanish as
 | FR-003 | Cancelar una inscripción | Como bedel, quiero cancelar una inscripción vigente para que el lugar vuelva al cupo y se conserve constancia de que existió. | High | Open |
 | FR-004 | Consultar inscriptos | Como bedel, quiero consultar los inscriptos vigentes de un taller para que sepa quién sigue inscripto. | High | Open |
 | FR-005 | Cerrar las inscripciones de un taller | Como bedel, quiero cerrar manualmente las inscripciones de un taller antes de su fecha límite para que no se admitan nuevas inscripciones aunque el plazo siga vigente. | High | Open |
+| FR-006 | Editar un taller | Como bedel, quiero editar el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo de un taller existente para que sus datos queden corregidos sin cancelar ni modificar las inscripciones. | High | Open |
 
 ## Non-Functional Requirements
 
 | ID | Title | Requirement | Category | Priority | Status |
 |----|-------|-------------|----------|----------|--------|
 | NFR-001 | Tiempo de respuesta | Cada página de la aplicación debe responder en menos de 2 segundos en la máquina de bedelía. | Performance | High | Open |
-| NFR-002 | Mensajes comprensibles | Todo rechazo de una regla de negocio debe mostrar un mensaje en español en la misma pantalla, sin perder los datos ingresados. | Usability | High | Open |
+| NFR-002 | Mensajes comprensibles | El 100% de los rechazos de una regla de negocio debe mostrar un mensaje en español en la misma pantalla y conservar el 100% de los datos ingresados. | Usability | High | Open |
 
 ## Constraints
 

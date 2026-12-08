@@ -40,8 +40,20 @@ public class Taller {
     // UC-001 BR-003: el taller nace con la inscripción abierta.
     public Taller(String nombre, LocalDate fecha, LocalDate fechaLimiteInscripcion, int cupo,
             LocalDate fechaActual) {
-        // UC-001 BR-001: el nombre, la fecha, la fecha límite de inscripción y el cupo
-        // son obligatorios.
+        validarDatos(nombre, fecha, fechaLimiteInscripcion, cupo, fechaActual);
+        this.nombre = nombre.strip();
+        this.fecha = fecha;
+        this.fechaLimiteInscripcion = fechaLimiteInscripcion;
+        this.cupo = cupo;
+    }
+
+    // UC-001 BR-001 / UC-006 BR-001: el nombre, la fecha de inicio, la fecha límite de
+    // inscripción y el cupo son obligatorios.
+    // UC-001 BR-004 / UC-006 BR-003: la fecha límite de inscripción es estrictamente posterior
+    // a la fecha actual y no posterior a la fecha de inicio del taller.
+    // UC-001 BR-002 / UC-006 BR-002: el cupo es un entero mayor que cero y menor o igual a cien.
+    private static void validarDatos(String nombre, LocalDate fecha, LocalDate fechaLimiteInscripcion,
+            int cupo, LocalDate fechaActual) {
         if (nombre == null || nombre.isBlank()) {
             throw new TallerException("El nombre es obligatorio.");
         }
@@ -51,15 +63,25 @@ public class Taller {
         if (fechaLimiteInscripcion == null) {
             throw new TallerException("La fecha límite de inscripción es obligatoria.");
         }
-        // UC-001 BR-004: la fecha límite es estrictamente posterior a la fecha actual
-        // y no posterior a la fecha de inicio del taller.
         if (!fechaLimiteInscripcion.isAfter(fechaActual) || fechaLimiteInscripcion.isAfter(fecha)) {
             throw new TallerException("La fecha límite de inscripción debe ser posterior a la "
                     + "fecha actual y no posterior a la fecha de inicio del taller.");
         }
-        // UC-001 BR-002: el cupo es un entero mayor que cero y menor o igual a cien.
         if (cupo < 1 || cupo > 100) {
             throw new TallerException("El cupo debe ser un número entero mayor que cero y menor o igual a cien.");
+        }
+    }
+
+    // UC-006 BR-004: el nuevo cupo no puede ser inferior a la cantidad de inscripciones
+    // vigentes del taller.
+    // UC-006 BR-005: la edición no cancela ni modifica las inscripciones existentes.
+    // UC-006 BR-006: la edición no reabre las inscripciones cerradas manualmente.
+    public void editar(String nombre, LocalDate fecha, LocalDate fechaLimiteInscripcion, int cupo,
+            long vigentes, LocalDate fechaActual) {
+        validarDatos(nombre, fecha, fechaLimiteInscripcion, cupo, fechaActual);
+        if (cupo < vigentes) {
+            throw new TallerException(
+                    "El nuevo cupo no puede ser inferior a la cantidad de inscriptos vigentes del taller.");
         }
         this.nombre = nombre.strip();
         this.fecha = fecha;
@@ -73,6 +95,22 @@ public class Taller {
 
     public String getNombre() {
         return nombre;
+    }
+
+    public LocalDate getFecha() {
+        return fecha;
+    }
+
+    public LocalDate getFechaLimiteInscripcion() {
+        return fechaLimiteInscripcion;
+    }
+
+    public int getCupo() {
+        return cupo;
+    }
+
+    public long getVersion() {
+        return version;
     }
 
     // UC-002 BR-005: el taller se ofrece solo hasta la fecha límite de inscripción inclusive.

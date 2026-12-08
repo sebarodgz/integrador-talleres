@@ -12,6 +12,9 @@ import java.time.Clock;
 import edu.unam.talleres.RelojTestConfig;
 import org.springframework.context.annotation.Import;
 
+import edu.unam.talleres.modelo.InscripcionException;
+import edu.unam.talleres.modelo.TallerException;
+
 import edu.unam.talleres.modelo.ConflictoDeConcurrenciaException;
 import edu.unam.talleres.modelo.EstadoInscripcion;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,6 +40,9 @@ class ConcurrenciaTest {
 
     @Autowired
     private CancelacionService cancelaciones;
+
+    @Autowired
+    private TallerService talleres;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -180,6 +186,106 @@ class ConcurrenciaTest {
         assertInstanceOf(OptimisticLockingFailureException.class, conflicto.getCause());
         assertEquals(1, contarVigentes(tallerDeColision),
                 "La cancelación que falló no debe haber modificado la inscripción");
+    }
+
+    // UC-006 A4 y BR-004
+    @Test
+    void edicionEInscripcionSimultaneasNoDebenSuperarElCupo()
+            throws Exception {
+
+        LocalDate hoy = LocalDate.now(clock);
+
+        try (ExecutorService pool = Executors.newFixedThreadPool(2)) {
+            for (int intento = 0; intento < MAX_INTENTOS; intento++) {
+
+                long tallerId = crearTaller(
+                        "Taller Edición " + intento, 2);
+
+                crearInscripcion(tallerId, "Ana Gomez", "11111111");
+
+                long version = jdbc.queryForObject(
+                        "select version from taller where id = ?",
+                        Long.class, tallerId);
+
+                CyclicBarrier barrera = new CyclicBarrier(2);
+
+                Callable<Throwable> edicion = () -> {
+                    barrera.await(5, TimeUnit.SECONDS);
+                    try {
+                        talleres.editar(tallerId, version,
+                                "Taller editado",
+                                hoy.plusDays(10),
+                                hoy.plusDays(5), 1);
+                        return null;
+                    } catch (Throwable ex) {
+                        return ex;
+                    }
+                };
+
+                Callable<Throwable> inscripcion = () -> {
+                    barrera.await(5, TimeUnit.SECONDS);
+                    try {
+                        inscripciones.inscribir(tallerId,
+                                "Juan Perez", "22222222");
+                        return null;
+                    } catch (Throwable ex) {
+                        return ex;
+                    }
+                };
+
+                Future<Throwable> f1 = pool.submit(edicion);
+                Future<Throwable> f2 = pool.submit(inscripcion);
+
+                Throwable errorEdicion =
+                        f1.get(10, TimeUnit.SECONDS);
+
+                Throwable errorInscripcion =
+                        f2.get(10, TimeUnit.SECONDS);
+
+                int exitos = (errorEdicion == null ? 1 : 0)
+                        + (errorInscripcion == null ? 1 : 0);
+
+                assertEquals(1, exitos,
+                        "Solo una operación debe confirmar");
+
+                int cupo = jdbc.queryForObject(
+                        "select cupo from taller where id = ?",
+                        Integer.class, tallerId);
+
+                int vigentes = contarVigentes(tallerId);
+
+                if (errorEdicion == null) {
+                    assertEquals(1, cupo);
+                    assertEquals(1, vigentes);
+
+                    if (!(errorInscripcion
+                            instanceof ConflictoDeConcurrenciaException)) {
+                        assertInstanceOf(InscripcionException.class,
+                                errorInscripcion);
+                    }
+                } else {
+                    assertEquals(2, cupo);
+                    assertEquals(2, vigentes);
+
+                    if (!(errorEdicion
+                            instanceof ConflictoDeConcurrenciaException)) {
+                        assertInstanceOf(TallerException.class,
+                                errorEdicion);
+                    }
+                }
+
+                Throwable conflicto = errorEdicion != null
+                        ? errorEdicion : errorInscripcion;
+
+                if (conflicto instanceof ConflictoDeConcurrenciaException
+                        && conflicto.getCause()
+                            instanceof OptimisticLockingFailureException) {
+                    return;
+                }
+            }
+        }
+
+        fail("No se provocó un conflicto real de concurrencia optimista");
     }
 
    private long crearTaller(String nombre, int cupo) {

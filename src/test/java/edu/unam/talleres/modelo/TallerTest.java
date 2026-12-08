@@ -202,6 +202,152 @@ class TallerTest {
                 excepcion.getMessage());
     }
 
+
+    // UC-006 BR-001, BR-002 y BR-003
+    @Test
+    void debeEditarTallerConDatosValidos() {
+        Taller taller = crearTaller();
+
+        LocalDate nuevaFecha = FECHA_INICIO.plusDays(5);
+        LocalDate nuevaFechaLimite = FECHA_LIMITE.plusDays(5);
+
+        taller.editar("  Programación Avanzada  ",
+                nuevaFecha, nuevaFechaLimite, 20, 5, FECHA_ACTUAL);
+
+        assertEquals("Programación Avanzada", taller.getNombre());
+        assertEquals(nuevaFecha, taller.getFecha());
+        assertEquals(nuevaFechaLimite,
+                taller.getFechaLimiteInscripcion());
+        assertEquals(20, taller.getCupo());
+    }
+
+    // UC-006 BR-001
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {" ", "   "})
+    void debeRechazarEdicionConNombreInvalido(String nombre) {
+        Taller taller = crearTaller();
+
+        assertThrows(TallerException.class,
+                () -> taller.editar(nombre, FECHA_INICIO,
+                        FECHA_LIMITE, 10, 0, FECHA_ACTUAL));
+
+        assertEquals("Programación", taller.getNombre());
+    }
+
+    // UC-006 BR-001
+    @Test
+    void debeRechazarEdicionConFechasNulas() {
+        Taller taller = crearTaller();
+
+        assertThrows(TallerException.class,
+                () -> taller.editar("Programación", null,
+                        FECHA_LIMITE, 10, 0, FECHA_ACTUAL));
+
+        assertThrows(TallerException.class,
+                () -> taller.editar("Programación", FECHA_INICIO,
+                        null, 10, 0, FECHA_ACTUAL));
+    }
+
+    // UC-006 BR-002
+    @ParameterizedTest
+    @ValueSource(ints = {1, 100})
+    void debePermitirEditarCupoEnLosLimites(int cupo) {
+        Taller taller = crearTaller();
+
+        taller.editar("Programación", FECHA_INICIO,
+                FECHA_LIMITE, cupo, 0, FECHA_ACTUAL);
+
+        assertEquals(cupo, taller.getCupo());
+    }
+
+    // UC-006 BR-002
+    @ParameterizedTest
+    @ValueSource(ints = {-1, 0, 101})
+    void debeRechazarEdicionConCupoInvalido(int cupo) {
+        Taller taller = crearTaller();
+
+        assertThrows(TallerException.class,
+                () -> taller.editar("Programación", FECHA_INICIO,
+                        FECHA_LIMITE, cupo, 0, FECHA_ACTUAL));
+
+        assertEquals(10, taller.getCupo());
+    }
+
+    // UC-006 BR-003
+    @ParameterizedTest
+    @ValueSource(ints = {-1, 0})
+    void debeRechazarEdicionConFechaLimiteNoFutura(int dias) {
+        Taller taller = crearTaller();
+
+        assertThrows(TallerException.class,
+                () -> taller.editar("Programación", FECHA_INICIO,
+                        FECHA_ACTUAL.plusDays(dias),
+                        10, 0, FECHA_ACTUAL));
+
+        assertEquals(FECHA_LIMITE,
+                taller.getFechaLimiteInscripcion());
+    }
+
+    // UC-006 BR-003
+    @Test
+    void debeRechazarEdicionConFechaLimitePosteriorAlInicio() {
+        Taller taller = crearTaller();
+
+        assertThrows(TallerException.class,
+                () -> taller.editar("Programación", FECHA_INICIO,
+                        FECHA_INICIO.plusDays(1),
+                        10, 0, FECHA_ACTUAL));
+    }
+
+    // UC-006 BR-003
+    @Test
+    void debePermitirEditarFechaLimiteIgualAlInicio() {
+        Taller taller = crearTaller();
+
+        taller.editar("Programación", FECHA_INICIO,
+                FECHA_INICIO, 10, 0, FECHA_ACTUAL);
+
+        assertEquals(FECHA_INICIO,
+                taller.getFechaLimiteInscripcion());
+    }
+
+    // UC-006 BR-004
+    @Test
+    void debePermitirEditarCupoIgualALosInscriptosVigentes() {
+        Taller taller = crearTaller();
+
+        taller.editar("Programación", FECHA_INICIO,
+                FECHA_LIMITE, 5, 5, FECHA_ACTUAL);
+
+        assertEquals(5, taller.getCupo());
+    }
+
+    // UC-006 BR-004
+    @Test
+    void debeRechazarEdicionConCupoMenorALosInscriptos() {
+        Taller taller = crearTaller();
+
+        TallerException excepcion = assertThrows(
+                TallerException.class,
+                () -> taller.editar("Programación Avanzada",
+                        FECHA_INICIO.plusDays(5),
+                        FECHA_LIMITE.plusDays(5),
+                        4, 5, FECHA_ACTUAL));
+
+        assertEquals(
+                "El nuevo cupo no puede ser inferior a la cantidad de inscriptos vigentes del taller.",
+                excepcion.getMessage());
+
+        // Ningún atributo debe cambiar si la edición falla.
+        assertEquals("Programación", taller.getNombre());
+        assertEquals(FECHA_INICIO, taller.getFecha());
+        assertEquals(FECHA_LIMITE,
+                taller.getFechaLimiteInscripcion());
+        assertEquals(10, taller.getCupo());
+    }
+
+
     private Taller crearTaller() {
         return new Taller("Programación", FECHA_INICIO,
                 FECHA_LIMITE, 10, FECHA_ACTUAL);

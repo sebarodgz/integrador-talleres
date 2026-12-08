@@ -26,6 +26,11 @@
         @else
         <a class="btn btn-outline-primary mb-2" href="/talleres/nuevo">Dar de alta un taller</a>
         @endif
+        @if(activo.equals("editar"))
+        <a class="btn btn-primary mb-2" href="/talleres/editar">Editar un taller</a>
+        @else
+        <a class="btn btn-outline-primary mb-2" href="/talleres/editar">Editar un taller</a>
+        @endif
         @if(activo.equals("inscribir"))
         <a class="btn btn-primary mb-2" href="/inscripciones/nueva">Inscribir un participante</a>
         @else
