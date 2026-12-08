@@ -7,7 +7,7 @@
 **Primary Actor:** Bedel  
 **Goal:** Conocer los inscriptos vigentes que cumplen los filtros de taller y de rango de fecha de inicio, para saber quién sigue inscripto  
 **Trigger:** El bedel solicita consultar los inscriptos  
-**Status:** Draft  
+**Status:** Approved  
 
 **Requirements:** [FR-004, FR-007, FR-008, FR-009, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)
 
