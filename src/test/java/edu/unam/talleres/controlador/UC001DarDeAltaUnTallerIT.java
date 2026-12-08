@@ -4,6 +4,10 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.regex.Pattern;
 
+import edu.unam.talleres.RelojTestConfig;
+import org.springframework.context.annotation.Import;
+import java.time.Clock;
+
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Locator;
@@ -25,6 +29,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Import(RelojTestConfig.class)
 class UC001DarDeAltaUnTallerIT {
 
     private static final DateTimeFormatter FORMATO_FECHA =
@@ -39,6 +44,9 @@ class UC001DarDeAltaUnTallerIT {
 
     @LocalServerPort
     private int puerto;
+
+    @Autowired
+    private Clock clock;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -92,7 +100,7 @@ class UC001DarDeAltaUnTallerIT {
     @Test
     @UseCase(id = "UC-001", businessRules = {"BR-001", "BR-002", "BR-003", "BR-004"})
     void debeDarDeAltaElTallerYMostrarLaConfirmacion() {
-        LocalDate fecha = LocalDate.now().plusDays(10);
+        LocalDate fecha = LocalDate.now(clock).plusDays(10);
 
         completarFormulario("Programación", fecha, "20");
         confirmarElAlta();
@@ -125,7 +133,7 @@ class UC001DarDeAltaUnTallerIT {
     @UseCase(id = "UC-001", scenario = "A1: Datos faltantes o inválidos",
             businessRules = {"BR-001", "BR-002"})
     void debeMostrarElErrorSinPerderLosDatosYContinuarElAlta() {
-        LocalDate fecha = LocalDate.now().plusDays(10);
+        LocalDate fecha = LocalDate.now(clock).plusDays(10);
 
         completarFormulario("Programación", fecha, "0");
         confirmarElAlta();
@@ -151,17 +159,17 @@ class UC001DarDeAltaUnTallerIT {
     @UseCase(id = "UC-001", scenario = "A2: Fecha límite de inscripción inválida",
             businessRules = {"BR-004"})
     void debeMostrarElErrorCuandoLaFechaLimiteEsInvalida() {
-        LocalDate fecha = LocalDate.now().plusDays(10);
+        LocalDate fecha = LocalDate.now(clock).plusDays(10);
 
         // No es posterior a la fecha actual.
-        completarFormulario("Programación", fecha, "20", LocalDate.now());
+        completarFormulario("Programación", fecha, "20", LocalDate.now(clock));
         confirmarElAlta();
 
         assertThat(pagina.getByText(MENSAJE_FECHA_LIMITE_INVALIDA)).isVisible();
         assertThat(pagina.getByLabel("Nombre")).hasValue("Programación");
         assertThat(pagina.getByLabel("Fecha de inicio")).hasValue(fecha.format(FORMATO_FECHA));
         assertThat(pagina.getByLabel("Fecha límite de inscripción"))
-                .hasValue(LocalDate.now().format(FORMATO_FECHA));
+                .hasValue(LocalDate.now(clock).format(FORMATO_FECHA));
         assertThat(pagina.getByLabel("Cupo")).hasValue("20");
         assertEquals(0, contarTalleres(), "No se crea ningún taller");
 
@@ -185,7 +193,7 @@ class UC001DarDeAltaUnTallerIT {
     @Test
     @UseCase(id = "UC-001", scenario = "A3: El bedel abandona el alta")
     void debeDescartarLosDatosCuandoElBedelAbandonaElAlta() {
-        LocalDate fecha = LocalDate.now().plusDays(10);
+        LocalDate fecha = LocalDate.now(clock).plusDays(10);
         completarFormulario("Programación", fecha, "20");
 
         menu().getByRole(AriaRole.LINK,

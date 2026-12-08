@@ -4,6 +4,9 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
+import edu.unam.talleres.RelojTestConfig;
+import org.springframework.context.annotation.Import;
+
 import edu.unam.talleres.UseCase;
 import edu.unam.talleres.dto.FormularioAltaTaller;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,6 +33,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Import(RelojTestConfig.class)
 class UC001DarDeAltaUnTallerTest {
 
     private static final DateTimeFormatter FORMATO_FECHA =

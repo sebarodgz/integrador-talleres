@@ -5,6 +5,9 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.regex.Pattern;
 
+import edu.unam.talleres.RelojTestConfig;
+import org.springframework.context.annotation.Import;
+
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Locator;
@@ -34,6 +37,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Import(RelojTestConfig.class)
 class UC002InscribirUnParticipanteIT {
 
     private static final DateTimeFormatter FORMATO_FECHA =
@@ -48,7 +52,7 @@ class UC002InscribirUnParticipanteIT {
     @Autowired
     private JdbcTemplate jdbc;
 
-    @Autowired
+    @MockitoSpyBean(name = "relojDePrueba")
     private Clock clock;
 
     @MockitoSpyBean
@@ -216,8 +220,9 @@ class UC002InscribirUnParticipanteIT {
         pagina.getByLabel("Nombre").fill("Juan Perez");
         pagina.getByLabel("Documento").fill("12345678");
 
-        jdbc.update("update taller set fecha_limite_inscripcion = ? where id = ?",
-                LocalDate.now(clock).minusDays(1), tallerId);
+        // Simula que transcurrió un día desde que el bedel eligió el taller.
+        org.mockito.Mockito.doReturn(clock.instant().plusSeconds(86400))
+                .when(clock).instant();
 
         confirmarLaInscripcion();
 

@@ -4,6 +4,9 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 
+import edu.unam.talleres.RelojTestConfig;
+import org.springframework.context.annotation.Import;
+
 import edu.unam.talleres.UseCase;
 import edu.unam.talleres.dto.FormularioInscripcion;
 import edu.unam.talleres.dto.TallerOpcion;
@@ -41,6 +44,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Import(RelojTestConfig.class)
 class UC002InscribirUnParticipanteTest {
 
     @Autowired
@@ -112,6 +116,34 @@ class UC002InscribirUnParticipanteTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("inscribir/formulario"))
                 .andExpect(content().string(containsString("Participante inscripto.")));
+    }
+
+
+    @Test
+    @UseCase(id = "UC-002", businessRules = {"BR-005"})
+    void debePermitirLaInscripcionElDiaDeLaFechaLimite() throws Exception {
+        LocalDate hoy = LocalDate.now(clock);
+
+        long tallerId = crearTallerConFechaLimite(
+            "Programación", 20, hoy);
+
+        mockMvc.perform(get("/inscripciones/nueva"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("Programación")));
+
+        mockMvc.perform(post("/inscripciones")
+                    .param("tallerId", String.valueOf(tallerId))
+                    .param("nombre", "Juan Perez")
+                    .param("documento", "12345678"))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrl("/inscripciones/nueva"))
+            .andExpect(flash().attribute(
+                    "mensaje", "Participante inscripto."));
+
+        assertEquals(1, contarInscripciones());
+        assertEquals(EstadoInscripcion.VIGENTE.name(),
+            jdbc.queryForObject(
+                    "select estado from inscripcion", String.class));
     }
 
     @Test
