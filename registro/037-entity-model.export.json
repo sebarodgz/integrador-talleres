@@ -1,0 +1,1515 @@
+{
+  "info": {
+    "id": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+    "slug": "jolly-eagle",
+    "projectID": "51c020180f78f86e7c7603928f41741914110165",
+    "directory": "/home/sebarodgz/Proyectos/integrador-talleres",
+    "path": "",
+    "title": "Entity model creation in docs/entity_model.md",
+    "agent": "build",
+    "model": {
+      "id": "deepseek-v4.1-flash-free",
+      "providerID": "opencode",
+      "variant": "default"
+    },
+    "version": "1.18.2",
+    "summary": {
+      "additions": 0,
+      "deletions": 0,
+      "files": 0
+    },
+    "cost": 0,
+    "tokens": {
+      "input": 30049,
+      "output": 1852,
+      "reasoning": 1332,
+      "cache": {
+        "read": 269568,
+        "write": 0
+      }
+    },
+    "permission": [
+      {
+        "permission": "question",
+        "pattern": "*",
+        "action": "deny"
+      },
+      {
+        "permission": "plan_enter",
+        "pattern": "*",
+        "action": "deny"
+      },
+      {
+        "permission": "plan_exit",
+        "pattern": "*",
+        "action": "deny"
+      }
+    ],
+    "time": {
+      "created": 1796739629796,
+      "updated": 1796739714329
+    }
+  },
+  "messages": [
+    {
+      "info": {
+        "role": "user",
+        "time": {
+          "created": 1796739632928
+        },
+        "agent": "build",
+        "model": {
+          "providerID": "opencode",
+          "modelID": "deepseek-v4.1-flash-free"
+        },
+        "summary": {
+          "diffs": [
+            {
+              "file": "docs/entity_model.md",
+              "patch": "Index: docs/entity_model.md\n===================================================================\n--- docs/entity_model.md\t\n+++ docs/entity_model.md\t\n@@ -1,37 +1,38 @@\n # Entity Model\n \n ## Entity Relationship Diagram\n \n ```mermaid\n erDiagram\n     TALLER ||--o{ INSCRIPCION : \"recibe\"\n ```\n \n ### TALLER\n \n-Actividad de extensión con nombre, fecha de inicio, fecha límite de inscripción y cupo que recibe inscripciones.\n+Actividad de extensión con nombre, fecha de inicio, fecha límite de inscripción y cupo que recibe inscripciones y puede cerrarlas manualmente.\n \n | Attribute | Description | Data Type | Length/Precision | Validation Rules |\n |-----------|-------------|-----------|------------------|------------------|\n | id | Identificador único del taller | Long | 19 | Primary Key, Sequence |\n | nombre | Nombre del taller | String | 100 | Not Null |\n | fecha | Fecha de inicio del taller | Date | - | Not Null |\n | fecha_limite_inscripcion | Última fecha en que el taller admite inscripciones | Date | - | Not Null |\n | cupo | Cantidad máxima de inscripciones vigentes | Integer | 10 | Not Null, Min: 1, Max: 100 |\n+| inscripciones_cerradas | Indica si el bedel cerró manualmente las inscripciones | Boolean | 1 | Not Null |\n | version | Versión para bloqueo optimista | Long | 19 | Not Null |\n \n-**Constraints:** La fecha límite de inscripción es estrictamente posterior a la fecha de alta (fecha actual) y no posterior a la fecha de inicio del taller. El taller admite inscripciones hasta su fecha límite de inscripción inclusive.\n+**Constraints:** La fecha límite de inscripción es estrictamente posterior a la fecha de alta (fecha actual) y no posterior a la fecha de inicio del taller. La inscripción está abierta cuando no fue cerrada manualmente y la fecha actual no es posterior a la fecha límite de inscripción. El cierre manual solo se admite mientras la inscripción siga abierta y la fecha actual sea estrictamente anterior a la fecha límite de inscripción; no cancela ni modifica las inscripciones existentes.\n \n ### INSCRIPCION\n \n Vínculo entre un participante y un taller, vigente hasta su cancelación.\n \n | Attribute | Description | Data Type | Length/Precision | Validation Rules |\n |-----------|-------------|-----------|------------------|------------------|\n | id | Identificador único de la inscripción | Long | 19 | Primary Key, Sequence |\n | taller_id | Taller al que pertenece la inscripción | Long | 19 | Not Null, Foreign Key (TALLER.id) |\n | nombre | Nombre del participante | String | 100 | Not Null |\n | documento | Documento que identifica al participante | String | 9 | Not Null |\n | estado | Vigencia de la inscripción | String | 20 | Not Null, Values: VIGENTE, CANCELADA |\n \n **Constraints:** La cantidad de inscripciones en estado VIGENTE de un taller no supera su cupo. El par taller y documento es único entre inscripciones en estado VIGENTE. Solo una inscripción en estado VIGENTE puede pasar a CANCELADA.\n",
+              "additions": 3,
+              "deletions": 2,
+              "status": "modified"
+            }
+          ]
+        },
+        "id": "msg_256070f200011G4J0ojWbqzzFl",
+        "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe"
+      },
+      "parts": [
+        {
+          "type": "text",
+          "text": "<!--\nCopyright 2025-2026 Simon Martinelli and the AI Unified Process contributors.\nPart of the AI Unified Process — https://unifiedprocess.ai\nLicensed under the Apache License, Version 2.0. See LICENSE and NOTICE.\n-->\n\n# Entity Model\n\n## Instructions\n\nCreate or update the entity model at `docs/entity_model.md` based on `docs/requirements.md`.\nThe document contains an ER diagram and attribute tables.\n\n## DO NOT\n\n- Add attributes/columns to the Mermaid diagram\n- Write prose descriptions like \"Key attributes: name, email...\"\n- Create a \"Relationships\" table\n\n## Document Structure\n\n```markdown\n# Entity Model\n\n## Entity Relationship Diagram\n\n```mermaid\nerDiagram\n    ROOM_TYPE ||--o{ ROOM : \"categorizes\"\n    GUEST ||--o{ RESERVATION : \"makes\"\n```\n\n### ENTITY_NAME\n\nOne sentence describing the entity.\n\n| Attribute | Description | Data Type | Length/Precision | Validation Rules      |\n|-----------|-------------|-----------|------------------|-----------------------|\n| id        | ...         | Long      | 19               | Primary Key, Sequence |\n| ...       | ...         | ...       | ...              | ...                   |\n\n## Required Format for Each Entity\n\nEvery entity MUST have:\n\n1. A ### heading with the entity name in UPPERCASE (UPPER_SNAKE_CASE, e.g. `### ROOM_TYPE` — never `### Room Type` or `## Entity: Room Type`)\n2. One sentence description\n3. An attribute table with exactly these 5 columns in this order: Attribute, Description, Data Type, Length/Precision, Validation Rules\n\n### Example Entity\n\n### ROOM_TYPE\n\nDefines categories of rooms with shared characteristics.\n\n| Attribute   | Description              | Data Type | Length/Precision | Validation Rules          |\n|-------------|--------------------------|-----------|------------------|---------------------------|\n| id          | Unique identifier        | Long      | 19               | Primary Key, Sequence     |\n| name        | Name of the room type    | String    | 50               | Not Null, Unique          |\n| description | Detailed description     | String    | 500              | Optional                  |\n| capacity    | Maximum number of guests | Integer   | 10               | Not Null, Min: 1, Max: 10 |\n| price       | Price per night in CHF   | Decimal   | 10,2             | Not Null, Min: 0          |\n\n## Mermaid Diagram Rules\n\n- Show entity names and relationships ONLY\n- NO attributes inside entity blocks\n- Use relationship syntax: `ENTITY_A ||--o{ ENTITY_B : \"relationship\"`\n\n## Data Types (use only these)\n\nThe Data Type column must use exactly these values — never SQL or ORM types such as\nVARCHAR, TEXT, CHAR, bigint, numeric, serial, smallint, UUID, Timestamp, or Enum:\n\n| Data Type | Length/Precision | Usage                 |\n|-----------|------------------|-----------------------|\n| Long      | 19               | IDs, foreign keys     |\n| String    | varies (50-500)  | Text fields           |\n| Integer   | 10               | Whole numbers         |\n| Decimal   | 10,2             | Currency, percentages |\n| Boolean   | 1                | True/false flags      |\n| Date      | -                | Date only             |\n| DateTime  | -                | Date and time         |\n\nThe Length/Precision column holds the bare value (e.g. `10,2`) — never a type\nexpression like `DECIMAL(10,2)`.\n\n## Validation Rules (use only these values)\n\nCompose every Validation Rules cell from this vocabulary, using the exact wording —\nnever a prose description, and never an empty cell, dash, or \"N/A\":\n\n| Attribute Type                | Validation Rules Value              |\n|-------------------------------|-------------------------------------|\n| Primary key                   | Primary Key, Sequence               |\n| Natural or composite key      | Primary Key                         |\n| Composite key and foreign key | Primary Key, Foreign Key (TABLE.id) |\n| Required field                | Not Null                            |\n| Unique field                  | Not Null, Unique                    |\n| Foreign key                   | Not Null, Foreign Key (TABLE.id)    |\n| Optional field                | Optional                            |\n| With range                    | Not Null, Min: X, Max: Y            |\n| With values                   | Not Null, Values: A, B, C           |\n| Email                         | Not Null, Format: Email             |\n\nExamples: an email attribute is `Not Null, Format: Email` — never \"must be a valid\nemail address\". A status attribute with a fixed set of states is\n`Not Null, Values: Pending, Active, Completed, Cancelled` — never \"must be one of\nPending, Active, Completed, Cancelled\".\n\nThis table is a **closed set**: every Validation Rules cell is exactly one row\nfrom it. Do not combine rows into new patterns (`Not Null, Unique, Format: Email`\nis invalid — pick the one rule that matters most, here `Not Null, Format: Email`),\nand never write `Min:` without its matching `Max:` (`Not Null, Min: 0` alone is\ninvalid — use `Not Null, Min: 0, Max: <upper bound>` or just `Not Null`).\n\nThe same tables are available in [references/REFERENCE.md](references/REFERENCE.md). The path is relative to the folder containing this SKILL.md, not to the project root.\n\n## Multi-Column Constraints\n\nIf validation spans multiple columns, add after the table:\n\n**Constraints:** Check-out date must be after check-in date.\n\n## Workflow\n\n1. Read the requirements document\n2. Use TodoWrite to create a task for each entity\n3. Write the document header and ER diagram (relationships only)\n4. For each entity:\n    - Write ### heading\n    - Write one sentence description\n    - Write attribute table with 5 columns\n    - Add constraints if needed\n    - Mark todo complete\n5. Validate the document:\n    - Every entity in the ER diagram has a corresponding attribute table section\n    - Every attribute table has exactly 5 columns\n    - No attributes appear inside the Mermaid diagram entity blocks\n    - All foreign keys reference existing entities\n    - Every foreign key has a relationship line in the ER diagram\n    - Every entity heading is `###` with the name in UPPERCASE\n    - All Data Type values come from the Data Types table above (no SQL types anywhere)\n    - All validation rules use values from the Validation Rules table above\n\n\nBase directory for this skill: /home/sebarodgz/Proyectos/integrador-talleres/.opencode/skills/entity-model\nRelative paths in this skill (e.g., scripts/, references/) are relative to this base directory.",
+          "id": "prt_256070f38001j3JyzTy0FBXtu4",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_256070f200011G4J0ojWbqzzFl"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_256070f200011G4J0ojWbqzzFl",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "/home/sebarodgz/Proyectos/integrador-talleres",
+          "root": "/home/sebarodgz/Proyectos/integrador-talleres"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 12739,
+          "input": 10784,
+          "output": 120,
+          "reasoning": 43,
+          "cache": {
+            "write": 0,
+            "read": 1792
+          }
+        },
+        "modelID": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "time": {
+          "created": 1796739633160,
+          "completed": 1796739641387
+        },
+        "finish": "tool-calls",
+        "id": "msg_2560710070018wO8TfHmIQaZyK",
+        "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe"
+      },
+      "parts": [
+        {
+          "snapshot": "5e08e3bc14949eb0e1f0093096abbea23bcd9ca7",
+          "type": "step-start",
+          "id": "prt_2560727470015hHUlzjhC2y39T",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_2560710070018wO8TfHmIQaZyK"
+        },
+        {
+          "type": "reasoning",
+          "text": "The user has pasted the entity-model skill instructions. I should execute it: read docs/requirements.md and docs/entity_model.md, then create/update the entity model. Let me look at the files.",
+          "time": {
+            "start": 1796739639180,
+            "end": 1796739639587
+          },
+          "id": "prt_25607278c001F7pLPA91wIwZvY",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_2560710070018wO8TfHmIQaZyK"
+        },
+        {
+          "type": "tool",
+          "tool": "bash",
+          "callID": "call_e4f44593996947689e834d8d",
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "ls docs/ && echo \"---\" && ls docs/adr 2>/dev/null && echo \"---\" && ls docs/use_cases 2>/dev/null"
+            },
+            "output": "adr\nentity_model.md\nglossary.md\npantalla.md\nrequirements.md\nuse_cases\nuse_cases.puml\nvision.md\n---\nADR-001.md\nADR-002.md\nADR-003.md\nADR-004.md\nADR-005.md\nADR-006.md\nADR-007.md\nADR-008.md\nADR-009.md\n---\nUC-001-dar-de-alta-un-taller.md\nUC-002-inscribir-un-participante.md\nUC-003-cancelar-una-inscripcion.md\nUC-004-consultar-inscriptos.md\nUC-005-cerrar-las-inscripciones-de-un-taller.md\n",
+            "metadata": {
+              "output": "adr\nentity_model.md\nglossary.md\npantalla.md\nrequirements.md\nuse_cases\nuse_cases.puml\nvision.md\n---\nADR-001.md\nADR-002.md\nADR-003.md\nADR-004.md\nADR-005.md\nADR-006.md\nADR-007.md\nADR-008.md\nADR-009.md\n---\nUC-001-dar-de-alta-un-taller.md\nUC-002-inscribir-un-participante.md\nUC-003-cancelar-una-inscripcion.md\nUC-004-consultar-inscriptos.md\nUC-005-cerrar-las-inscripciones-de-un-taller.md\n",
+              "exit": 0,
+              "truncated": false
+            },
+            "title": "ls docs/ && echo \"---\" && ls docs/adr 2>/dev/null && echo \"---\" && ls docs/use_cases 2>/dev/null",
+            "time": {
+              "start": 1796739640403,
+              "end": 1796739640542
+            }
+          },
+          "id": "prt_256072933001OIexYN5baZKXW4",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_2560710070018wO8TfHmIQaZyK"
+        },
+        {
+          "type": "tool",
+          "tool": "read",
+          "callID": "call_928805d727d146e9ac259684",
+          "state": {
+            "status": "completed",
+            "input": {
+              "filePath": "/home/sebarodgz/Proyectos/integrador-talleres/docs/requirements.md"
+            },
+            "output": "<path>/home/sebarodgz/Proyectos/integrador-talleres/docs/requirements.md</path>\n<type>file</type>\n<content>\n1: # Requirements — Talleres\n2: \n3: Source: `docs/vision.md`. Single actor (bedel), no login.\n4: Project convention: user stories in Spanish as\n5: `Como [rol], quiero [objetivo] para que [beneficio].`\n6: \n7: ## Functional Requirements\n8: \n9: | ID | Title | User Story | Priority | Status |\n10: |----|-------|------------|----------|--------|\n11: | FR-001 | Dar de alta un taller | Como bedel, quiero dar de alta un taller con nombre, fecha de inicio, fecha límite de inscripción y cupo para que los participantes puedan inscribirse hasta esa fecha. | High | Open |\n12: | FR-002 | Inscribir un participante | Como bedel, quiero inscribir a un participante con nombre y documento en un taller con inscripción abierta y con lugar para que quede como inscripto vigente. | High | Open |\n13: | FR-003 | Cancelar una inscripción | Como bedel, quiero cancelar una inscripción vigente para que el lugar vuelva al cupo y se conserve constancia de que existió. | High | Open |\n14: | FR-004 | Consultar inscriptos | Como bedel, quiero consultar los inscriptos vigentes de un taller para que sepa quién sigue inscripto. | High | Open |\n15: | FR-005 | Cerrar las inscripciones de un taller | Como bedel, quiero cerrar manualmente las inscripciones de un taller antes de su fecha límite para que no se admitan nuevas inscripciones aunque el plazo siga vigente. | High | Open |\n16: \n17: ## Non-Functional Requirements\n18: \n19: | ID | Title | Requirement | Category | Priority | Status |\n20: |----|-------|-------------|----------|----------|--------|\n21: | NFR-001 | Tiempo de respuesta | Cada página de la aplicación debe responder en menos de 2 segundos en la máquina de bedelía. | Performance | High | Open |\n22: | NFR-002 | Mensajes comprensibles | Todo rechazo de una regla de negocio debe mostrar un mensaje en español en la misma pantalla, sin perder los datos ingresados. | Usability | High | Open |\n23: \n24: ## Constraints\n25: \n26: | ID | Title | Constraint | Category | Source | Priority | Status |\n27: |----|-------|------------|----------|--------|----------|--------|\n28: | C-001 | Plataforma de ejecución | El backend debe ejecutarse en Java 21 con Spring Boot en un único módulo Maven. | Technical | | High | Open |\n29: | C-002 | Persistencia | La persistencia debe usar Spring Data JPA con H2 y migraciones Flyway, con `ddl-auto=validate` y `open-in-view=false`. | Technical | | High | Open |\n30: | C-003 | Presentación | La interfaz debe implementarse con Spring MVC y plantillas JTE con Bootstrap 5.3.3 dentro del marco `layout/marco.jte`. | Technical | | High | Open |\n31: | C-004 | Sin seguridad | La aplicación no debe tener usuarios, contraseñas, roles, sesión ni Spring Security. | Technical | | High | Open |\n\n(End of file - total 31 lines)\n</content>",
+            "metadata": {
+              "preview": "# Requirements — Talleres\n\nSource: `docs/vision.md`. Single actor (bedel), no login.\nProject convention: user stories in Spanish as\n`Como [rol], quiero [objetivo] para que [beneficio].`\n\n## Functional Requirements\n\n| ID | Title | User Story | Priority | Status |\n|----|-------|------------|----------|--------|\n| FR-001 | Dar de alta un taller | Como bedel, quiero dar de alta un taller con nombre, fecha de inicio, fecha límite de inscripción y cupo para que los participantes puedan inscribirse hasta esa fecha. | High | Open |\n| FR-002 | Inscribir un participante | Como bedel, quiero inscribir a un participante con nombre y documento en un taller con inscripción abierta y con lugar para que quede como inscripto vigente. | High | Open |\n| FR-003 | Cancelar una inscripción | Como bedel, quiero cancelar una inscripción vigente para que el lugar vuelva al cupo y se conserve constancia de que existió. | High | Open |\n| FR-004 | Consultar inscriptos | Como bedel, quiero consultar los inscriptos vigentes de un taller para que sepa quién sigue inscripto. | High | Open |\n| FR-005 | Cerrar las inscripciones de un taller | Como bedel, quiero cerrar manualmente las inscripciones de un taller antes de su fecha límite para que no se admitan nuevas inscripciones aunque el plazo siga vigente. | High | Open |\n\n## Non-Functional Requirements\n\n| ID | Title | Requirement | Category | Priority | Status |\n|----|-------|-------------|----------|----------|--------|",
+              "truncated": false,
+              "loaded": [],
+              "display": {
+                "type": "file",
+                "path": "/home/sebarodgz/Proyectos/integrador-talleres/docs/requirements.md",
+                "text": "# Requirements — Talleres\n\nSource: `docs/vision.md`. Single actor (bedel), no login.\nProject convention: user stories in Spanish as\n`Como [rol], quiero [objetivo] para que [beneficio].`\n\n## Functional Requirements\n\n| ID | Title | User Story | Priority | Status |\n|----|-------|------------|----------|--------|\n| FR-001 | Dar de alta un taller | Como bedel, quiero dar de alta un taller con nombre, fecha de inicio, fecha límite de inscripción y cupo para que los participantes puedan inscribirse hasta esa fecha. | High | Open |\n| FR-002 | Inscribir un participante | Como bedel, quiero inscribir a un participante con nombre y documento en un taller con inscripción abierta y con lugar para que quede como inscripto vigente. | High | Open |\n| FR-003 | Cancelar una inscripción | Como bedel, quiero cancelar una inscripción vigente para que el lugar vuelva al cupo y se conserve constancia de que existió. | High | Open |\n| FR-004 | Consultar inscriptos | Como bedel, quiero consultar los inscriptos vigentes de un taller para que sepa quién sigue inscripto. | High | Open |\n| FR-005 | Cerrar las inscripciones de un taller | Como bedel, quiero cerrar manualmente las inscripciones de un taller antes de su fecha límite para que no se admitan nuevas inscripciones aunque el plazo siga vigente. | High | Open |\n\n## Non-Functional Requirements\n\n| ID | Title | Requirement | Category | Priority | Status |\n|----|-------|-------------|----------|----------|--------|\n| NFR-001 | Tiempo de respuesta | Cada página de la aplicación debe responder en menos de 2 segundos en la máquina de bedelía. | Performance | High | Open |\n| NFR-002 | Mensajes comprensibles | Todo rechazo de una regla de negocio debe mostrar un mensaje en español en la misma pantalla, sin perder los datos ingresados. | Usability | High | Open |\n\n## Constraints\n\n| ID | Title | Constraint | Category | Source | Priority | Status |\n|----|-------|------------|----------|--------|----------|--------|\n| C-001 | Plataforma de ejecución | El backend debe ejecutarse en Java 21 con Spring Boot en un único módulo Maven. | Technical | | High | Open |\n| C-002 | Persistencia | La persistencia debe usar Spring Data JPA con H2 y migraciones Flyway, con `ddl-auto=validate` y `open-in-view=false`. | Technical | | High | Open |\n| C-003 | Presentación | La interfaz debe implementarse con Spring MVC y plantillas JTE con Bootstrap 5.3.3 dentro del marco `layout/marco.jte`. | Technical | | High | Open |\n| C-004 | Sin seguridad | La aplicación no debe tener usuarios, contraseñas, roles, sesión ni Spring Security. | Technical | | High | Open |",
+                "lineStart": 1,
+                "lineEnd": 31,
+                "totalLines": 31,
+                "truncated": false
+              }
+            },
+            "title": "docs/requirements.md",
+            "time": {
+              "start": 1796739640747,
+              "end": 1796739640878
+            }
+          },
+          "id": "prt_256072aae0013SEvn97K40FkY5",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_2560710070018wO8TfHmIQaZyK"
+        },
+        {
+          "reason": "tool-calls",
+          "snapshot": "5e08e3bc14949eb0e1f0093096abbea23bcd9ca7",
+          "type": "step-finish",
+          "tokens": {
+            "total": 12739,
+            "input": 10784,
+            "output": 120,
+            "reasoning": 43,
+            "cache": {
+              "write": 0,
+              "read": 1792
+            }
+          },
+          "cost": 0,
+          "id": "prt_256072f55001K89zRqQft1cMvE",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_2560710070018wO8TfHmIQaZyK"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_256070f200011G4J0ojWbqzzFl",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "/home/sebarodgz/Proyectos/integrador-talleres",
+          "root": "/home/sebarodgz/Proyectos/integrador-talleres"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 13856,
+          "input": 1155,
+          "output": 157,
+          "reasoning": 0,
+          "cache": {
+            "write": 0,
+            "read": 12544
+          }
+        },
+        "modelID": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "time": {
+          "created": 1796739641399,
+          "completed": 1796739644633
+        },
+        "finish": "tool-calls",
+        "id": "msg_256073037001PLchDFzo8BxqWi",
+        "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe"
+      },
+      "parts": [
+        {
+          "snapshot": "5e08e3bc14949eb0e1f0093096abbea23bcd9ca7",
+          "type": "step-start",
+          "id": "prt_25607366f001AFFM51QmHNuQoC",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_256073037001PLchDFzo8BxqWi"
+        },
+        {
+          "type": "tool",
+          "tool": "read",
+          "callID": "call_5fd77dc0315046b19cee741e",
+          "state": {
+            "status": "completed",
+            "input": {
+              "filePath": "/home/sebarodgz/Proyectos/integrador-talleres/docs/entity_model.md"
+            },
+            "output": "<path>/home/sebarodgz/Proyectos/integrador-talleres/docs/entity_model.md</path>\n<type>file</type>\n<content>\n1: # Entity Model\n2: \n3: ## Entity Relationship Diagram\n4: \n5: ```mermaid\n6: erDiagram\n7:     TALLER ||--o{ INSCRIPCION : \"recibe\"\n8: ```\n9: \n10: ### TALLER\n11: \n12: Actividad de extensión con nombre, fecha de inicio, fecha límite de inscripción y cupo que recibe inscripciones.\n13: \n14: | Attribute | Description | Data Type | Length/Precision | Validation Rules |\n15: |-----------|-------------|-----------|------------------|------------------|\n16: | id | Identificador único del taller | Long | 19 | Primary Key, Sequence |\n17: | nombre | Nombre del taller | String | 100 | Not Null |\n18: | fecha | Fecha de inicio del taller | Date | - | Not Null |\n19: | fecha_limite_inscripcion | Última fecha en que el taller admite inscripciones | Date | - | Not Null |\n20: | cupo | Cantidad máxima de inscripciones vigentes | Integer | 10 | Not Null, Min: 1, Max: 100 |\n21: | version | Versión para bloqueo optimista | Long | 19 | Not Null |\n22: \n23: **Constraints:** La fecha límite de inscripción es estrictamente posterior a la fecha de alta (fecha actual) y no posterior a la fecha de inicio del taller. El taller admite inscripciones hasta su fecha límite de inscripción inclusive.\n24: \n25: ### INSCRIPCION\n26: \n27: Vínculo entre un participante y un taller, vigente hasta su cancelación.\n28: \n29: | Attribute | Description | Data Type | Length/Precision | Validation Rules |\n30: |-----------|-------------|-----------|------------------|------------------|\n31: | id | Identificador único de la inscripción | Long | 19 | Primary Key, Sequence |\n32: | taller_id | Taller al que pertenece la inscripción | Long | 19 | Not Null, Foreign Key (TALLER.id) |\n33: | nombre | Nombre del participante | String | 100 | Not Null |\n34: | documento | Documento que identifica al participante | String | 9 | Not Null |\n35: | estado | Vigencia de la inscripción | String | 20 | Not Null, Values: VIGENTE, CANCELADA |\n36: \n37: **Constraints:** La cantidad de inscripciones en estado VIGENTE de un taller no supera su cupo. El par taller y documento es único entre inscripciones en estado VIGENTE. Solo una inscripción en estado VIGENTE puede pasar a CANCELADA.\n\n(End of file - total 37 lines)\n</content>",
+            "metadata": {
+              "preview": "# Entity Model\n\n## Entity Relationship Diagram\n\n```mermaid\nerDiagram\n    TALLER ||--o{ INSCRIPCION : \"recibe\"\n```\n\n### TALLER\n\nActividad de extensión con nombre, fecha de inicio, fecha límite de inscripción y cupo que recibe inscripciones.\n\n| Attribute | Description | Data Type | Length/Precision | Validation Rules |\n|-----------|-------------|-----------|------------------|------------------|\n| id | Identificador único del taller | Long | 19 | Primary Key, Sequence |\n| nombre | Nombre del taller | String | 100 | Not Null |\n| fecha | Fecha de inicio del taller | Date | - | Not Null |\n| fecha_limite_inscripcion | Última fecha en que el taller admite inscripciones | Date | - | Not Null |\n| cupo | Cantidad máxima de inscripciones vigentes | Integer | 10 | Not Null, Min: 1, Max: 100 |",
+              "truncated": false,
+              "loaded": [],
+              "display": {
+                "type": "file",
+                "path": "/home/sebarodgz/Proyectos/integrador-talleres/docs/entity_model.md",
+                "text": "# Entity Model\n\n## Entity Relationship Diagram\n\n```mermaid\nerDiagram\n    TALLER ||--o{ INSCRIPCION : \"recibe\"\n```\n\n### TALLER\n\nActividad de extensión con nombre, fecha de inicio, fecha límite de inscripción y cupo que recibe inscripciones.\n\n| Attribute | Description | Data Type | Length/Precision | Validation Rules |\n|-----------|-------------|-----------|------------------|------------------|\n| id | Identificador único del taller | Long | 19 | Primary Key, Sequence |\n| nombre | Nombre del taller | String | 100 | Not Null |\n| fecha | Fecha de inicio del taller | Date | - | Not Null |\n| fecha_limite_inscripcion | Última fecha en que el taller admite inscripciones | Date | - | Not Null |\n| cupo | Cantidad máxima de inscripciones vigentes | Integer | 10 | Not Null, Min: 1, Max: 100 |\n| version | Versión para bloqueo optimista | Long | 19 | Not Null |\n\n**Constraints:** La fecha límite de inscripción es estrictamente posterior a la fecha de alta (fecha actual) y no posterior a la fecha de inicio del taller. El taller admite inscripciones hasta su fecha límite de inscripción inclusive.\n\n### INSCRIPCION\n\nVínculo entre un participante y un taller, vigente hasta su cancelación.\n\n| Attribute | Description | Data Type | Length/Precision | Validation Rules |\n|-----------|-------------|-----------|------------------|------------------|\n| id | Identificador único de la inscripción | Long | 19 | Primary Key, Sequence |\n| taller_id | Taller al que pertenece la inscripción | Long | 19 | Not Null, Foreign Key (TALLER.id) |\n| nombre | Nombre del participante | String | 100 | Not Null |\n| documento | Documento que identifica al participante | String | 9 | Not Null |\n| estado | Vigencia de la inscripción | String | 20 | Not Null, Values: VIGENTE, CANCELADA |\n\n**Constraints:** La cantidad de inscripciones en estado VIGENTE de un taller no supera su cupo. El par taller y documento es único entre inscripciones en estado VIGENTE. Solo una inscripción en estado VIGENTE puede pasar a CANCELADA.",
+                "lineStart": 1,
+                "lineEnd": 37,
+                "totalLines": 37,
+                "truncated": false
+              }
+            },
+            "title": "docs/entity_model.md",
+            "time": {
+              "start": 1796739643431,
+              "end": 1796739643657
+            }
+          },
+          "id": "prt_2560736bf001jjjH5Jb6IXKDYu",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_256073037001PLchDFzo8BxqWi"
+        },
+        {
+          "type": "tool",
+          "tool": "read",
+          "callID": "call_3f94bea9d2b9432cbfdb155f",
+          "state": {
+            "status": "completed",
+            "input": {
+              "filePath": "/home/sebarodgz/Proyectos/integrador-talleres/docs/glossary.md"
+            },
+            "output": "<path>/home/sebarodgz/Proyectos/integrador-talleres/docs/glossary.md</path>\n<type>file</type>\n<content>\n1: # Glossary — Talleres\n2: \n3: | Term | Definition | Avoid |\n4: |------|------------|-------|\n5: | Bedel | Persona de bedelía que opera la aplicación. Es el único actor. | Usuario, Administrador |\n6: | Taller | Actividad de extensión con nombre, fecha de inicio, fecha límite de inscripción y cupo que nace con la inscripción abierta y recibe inscripciones. | Curso |\n7: | Participante | Persona que se inscribe a un taller, identificada por nombre y documento. | Alumno, Cliente |\n8: | Inscripción | Vínculo entre un participante y un taller. Es vigente hasta que se cancela; cancelada queda como constancia sin vigencia. | Anotación, Registro, Reserva |\n9: | Inscripción vigente | Inscripción en estado VIGENTE que ocupa un lugar del cupo del taller mientras no se cancele. | Inscripción activa |\n10: | Fecha de inicio | Fecha en que comienza el taller. La fecha límite de inscripción no puede ser posterior a ella. | Fecha del taller |\n11: | Fecha límite de inscripción | Última fecha en que un taller admite inscripciones; se admite hasta esa fecha inclusive. | Fecha de cierre, Fecha tope |\n12: | Inscripción abierta | Condición del taller que admite nuevas inscripciones: no fue cerrado manualmente y no venció su fecha límite de inscripción. | Inscripción habilitada |\n13: | Cierre de inscripciones | Acción del bedel que impide nuevas inscripciones en un taller antes de su fecha límite, sin cancelar ni modificar las inscripciones existentes. | Clausura |\n14: | Cupo | Cantidad máxima de inscripciones vigentes que admite un taller. Entero mayor que cero y menor o igual que cien. | Capacidad, Vacante |\n15: | Documento | Dato que identifica a un participante y distingue si la misma persona ya está vigente en el taller. | DNI, Cédula |\n\n(End of file - total 15 lines)\n</content>",
+            "metadata": {
+              "preview": "# Glossary — Talleres\n\n| Term | Definition | Avoid |\n|------|------------|-------|\n| Bedel | Persona de bedelía que opera la aplicación. Es el único actor. | Usuario, Administrador |\n| Taller | Actividad de extensión con nombre, fecha de inicio, fecha límite de inscripción y cupo que nace con la inscripción abierta y recibe inscripciones. | Curso |\n| Participante | Persona que se inscribe a un taller, identificada por nombre y documento. | Alumno, Cliente |\n| Inscripción | Vínculo entre un participante y un taller. Es vigente hasta que se cancela; cancelada queda como constancia sin vigencia. | Anotación, Registro, Reserva |\n| Inscripción vigente | Inscripción en estado VIGENTE que ocupa un lugar del cupo del taller mientras no se cancele. | Inscripción activa |\n| Fecha de inicio | Fecha en que comienza el taller. La fecha límite de inscripción no puede ser posterior a ella. | Fecha del taller |\n| Fecha límite de inscripción | Última fecha en que un taller admite inscripciones; se admite hasta esa fecha inclusive. | Fecha de cierre, Fecha tope |\n| Inscripción abierta | Condición del taller que admite nuevas inscripciones: no fue cerrado manualmente y no venció su fecha límite de inscripción. | Inscripción habilitada |\n| Cierre de inscripciones | Acción del bedel que impide nuevas inscripciones en un taller antes de su fecha límite, sin cancelar ni modificar las inscripciones existentes. | Clausura |\n| Cupo | Cantidad máxima de inscripciones vigentes que admite un taller. Entero mayor que cero y menor o igual que cien. | Capacidad, Vacante |\n| Documento | Dato que identifica a un participante y distingue si la misma persona ya está vigente en el taller. | DNI, Cédula |",
+              "truncated": false,
+              "loaded": [],
+              "display": {
+                "type": "file",
+                "path": "/home/sebarodgz/Proyectos/integrador-talleres/docs/glossary.md",
+                "text": "# Glossary — Talleres\n\n| Term | Definition | Avoid |\n|------|------------|-------|\n| Bedel | Persona de bedelía que opera la aplicación. Es el único actor. | Usuario, Administrador |\n| Taller | Actividad de extensión con nombre, fecha de inicio, fecha límite de inscripción y cupo que nace con la inscripción abierta y recibe inscripciones. | Curso |\n| Participante | Persona que se inscribe a un taller, identificada por nombre y documento. | Alumno, Cliente |\n| Inscripción | Vínculo entre un participante y un taller. Es vigente hasta que se cancela; cancelada queda como constancia sin vigencia. | Anotación, Registro, Reserva |\n| Inscripción vigente | Inscripción en estado VIGENTE que ocupa un lugar del cupo del taller mientras no se cancele. | Inscripción activa |\n| Fecha de inicio | Fecha en que comienza el taller. La fecha límite de inscripción no puede ser posterior a ella. | Fecha del taller |\n| Fecha límite de inscripción | Última fecha en que un taller admite inscripciones; se admite hasta esa fecha inclusive. | Fecha de cierre, Fecha tope |\n| Inscripción abierta | Condición del taller que admite nuevas inscripciones: no fue cerrado manualmente y no venció su fecha límite de inscripción. | Inscripción habilitada |\n| Cierre de inscripciones | Acción del bedel que impide nuevas inscripciones en un taller antes de su fecha límite, sin cancelar ni modificar las inscripciones existentes. | Clausura |\n| Cupo | Cantidad máxima de inscripciones vigentes que admite un taller. Entero mayor que cero y menor o igual que cien. | Capacidad, Vacante |\n| Documento | Dato que identifica a un participante y distingue si la misma persona ya está vigente en el taller. | DNI, Cédula |",
+                "lineStart": 1,
+                "lineEnd": 15,
+                "totalLines": 15,
+                "truncated": false
+              }
+            },
+            "title": "docs/glossary.md",
+            "time": {
+              "start": 1796739643871,
+              "end": 1796739643902
+            }
+          },
+          "id": "prt_256073833001LEVuD0ZCmM3lMf",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_256073037001PLchDFzo8BxqWi"
+        },
+        {
+          "type": "tool",
+          "tool": "read",
+          "callID": "call_e8037a9bffed4c868308d3cc",
+          "state": {
+            "status": "completed",
+            "input": {
+              "filePath": "/home/sebarodgz/Proyectos/integrador-talleres/docs/vision.md"
+            },
+            "output": "<path>/home/sebarodgz/Proyectos/integrador-talleres/docs/vision.md</path>\n<type>file</type>\n<content>\n1: # El problema\n2: \n3: En la facultad, la inscripción a los talleres de extensión se anota en papel o en planillas sueltas. Se supera el cupo, la misma persona queda anotada dos veces y nadie sabe con certeza quién sigue inscripto. El resultado es tiempo perdido en la bedelía y talleres que arrancan con la lista mal armada.\n4: \n5: # La visión\n6: \n7: Se propone una aplicación web simple que registre cada taller y cada inscripción, y que impida superar el cupo o anotar dos veces a la misma persona. Dar de alta un taller, inscribir, cancelar y consultar la lista debe poder hacerse desde la bedelía, sin planillas.\n8: \n9: # Quiénes participan\n10: \n11: La aplicación la usa la bedelía, abierta en esa máquina. Hay un solo actor, el bedel. No hay usuarios, contraseñas, roles ni inicio de sesión.\n12: \n13: - **Bedel**: da de alta un taller, inscribe a un participante, cancela una inscripción vigente, consulta los inscriptos de un taller y puede cerrar las inscripciones de un taller.\n14: \n15: # Los talleres\n16: \n17: Cada taller tiene nombre, fecha de inicio, fecha límite de inscripción y cupo. El cupo es un entero mayor que cero. Al darlo de alta, la inscripción queda abierta y se pueden recibir inscripciones hasta la fecha límite inclusive, salvo que el bedel la cierre manualmente antes.\n18: \n19: # La inscripción\n20: \n21: El bedel inscribe a un participante, con nombre y documento, en un taller cuya inscripción esté abierta y que todavía tenga lugar.\n22: \n23: Reglas:\n24: \n25: - No se inscribe si las inscripciones vigentes ya cubren el cupo.\n26: - La misma persona no queda dos veces vigente en el mismo taller. La persona se reconoce por el documento.\n27: - Solo se admiten inscripciones hasta la fecha límite inclusive y mientras la inscripción no haya sido cerrada manualmente.\n28: \n29: # El cierre de inscripciones\n30: \n31: El bedel puede cerrar manualmente las inscripciones de un taller antes de su fecha límite. Una vez cerradas, el taller no admite nuevas inscripciones, aunque todavía no haya llegado la fecha límite.\n32: \n33: El cierre no cancela ni modifica las inscripciones existentes.\n34: \n35: # La cancelación\n36: \n37: El bedel cancela una inscripción vigente. El lugar vuelve al cupo. La inscripción no se borra: queda registro de que existió y deja de estar vigente. Solo se puede cancelar una inscripción vigente.\n38: \n39: # La consulta\n40: \n41: El bedel consulta los inscriptos de un taller para saber quién sigue vigente.\n\n(End of file - total 41 lines)\n</content>",
+            "metadata": {
+              "preview": "# El problema\n\nEn la facultad, la inscripción a los talleres de extensión se anota en papel o en planillas sueltas. Se supera el cupo, la misma persona queda anotada dos veces y nadie sabe con certeza quién sigue inscripto. El resultado es tiempo perdido en la bedelía y talleres que arrancan con la lista mal armada.\n\n# La visión\n\nSe propone una aplicación web simple que registre cada taller y cada inscripción, y que impida superar el cupo o anotar dos veces a la misma persona. Dar de alta un taller, inscribir, cancelar y consultar la lista debe poder hacerse desde la bedelía, sin planillas.\n\n# Quiénes participan\n\nLa aplicación la usa la bedelía, abierta en esa máquina. Hay un solo actor, el bedel. No hay usuarios, contraseñas, roles ni inicio de sesión.\n\n- **Bedel**: da de alta un taller, inscribe a un participante, cancela una inscripción vigente, consulta los inscriptos de un taller y puede cerrar las inscripciones de un taller.\n\n# Los talleres\n\nCada taller tiene nombre, fecha de inicio, fecha límite de inscripción y cupo. El cupo es un entero mayor que cero. Al darlo de alta, la inscripción queda abierta y se pueden recibir inscripciones hasta la fecha límite inclusive, salvo que el bedel la cierre manualmente antes.\n\n# La inscripción\n",
+              "truncated": false,
+              "loaded": [],
+              "display": {
+                "type": "file",
+                "path": "/home/sebarodgz/Proyectos/integrador-talleres/docs/vision.md",
+                "text": "# El problema\n\nEn la facultad, la inscripción a los talleres de extensión se anota en papel o en planillas sueltas. Se supera el cupo, la misma persona queda anotada dos veces y nadie sabe con certeza quién sigue inscripto. El resultado es tiempo perdido en la bedelía y talleres que arrancan con la lista mal armada.\n\n# La visión\n\nSe propone una aplicación web simple que registre cada taller y cada inscripción, y que impida superar el cupo o anotar dos veces a la misma persona. Dar de alta un taller, inscribir, cancelar y consultar la lista debe poder hacerse desde la bedelía, sin planillas.\n\n# Quiénes participan\n\nLa aplicación la usa la bedelía, abierta en esa máquina. Hay un solo actor, el bedel. No hay usuarios, contraseñas, roles ni inicio de sesión.\n\n- **Bedel**: da de alta un taller, inscribe a un participante, cancela una inscripción vigente, consulta los inscriptos de un taller y puede cerrar las inscripciones de un taller.\n\n# Los talleres\n\nCada taller tiene nombre, fecha de inicio, fecha límite de inscripción y cupo. El cupo es un entero mayor que cero. Al darlo de alta, la inscripción queda abierta y se pueden recibir inscripciones hasta la fecha límite inclusive, salvo que el bedel la cierre manualmente antes.\n\n# La inscripción\n\nEl bedel inscribe a un participante, con nombre y documento, en un taller cuya inscripción esté abierta y que todavía tenga lugar.\n\nReglas:\n\n- No se inscribe si las inscripciones vigentes ya cubren el cupo.\n- La misma persona no queda dos veces vigente en el mismo taller. La persona se reconoce por el documento.\n- Solo se admiten inscripciones hasta la fecha límite inclusive y mientras la inscripción no haya sido cerrada manualmente.\n\n# El cierre de inscripciones\n\nEl bedel puede cerrar manualmente las inscripciones de un taller antes de su fecha límite. Una vez cerradas, el taller no admite nuevas inscripciones, aunque todavía no haya llegado la fecha límite.\n\nEl cierre no cancela ni modifica las inscripciones existentes.\n\n# La cancelación\n\nEl bedel cancela una inscripción vigente. El lugar vuelve al cupo. La inscripción no se borra: queda registro de que existió y deja de estar vigente. Solo se puede cancelar una inscripción vigente.\n\n# La consulta\n\nEl bedel consulta los inscriptos de un taller para saber quién sigue vigente.",
+                "lineStart": 1,
+                "lineEnd": 41,
+                "totalLines": 41,
+                "truncated": false
+              }
+            },
+            "title": "docs/vision.md",
+            "time": {
+              "start": 1796739644178,
+              "end": 1796739644280
+            }
+          },
+          "id": "prt_2560739e9001nJb4p35b2s4Gxo",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_256073037001PLchDFzo8BxqWi"
+        },
+        {
+          "reason": "tool-calls",
+          "snapshot": "5e08e3bc14949eb0e1f0093096abbea23bcd9ca7",
+          "type": "step-finish",
+          "tokens": {
+            "total": 13856,
+            "input": 1155,
+            "output": 157,
+            "reasoning": 0,
+            "cache": {
+              "write": 0,
+              "read": 12544
+            }
+          },
+          "cost": 0,
+          "id": "prt_256073c48001zroKlWy6T6nGct",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_256073037001PLchDFzo8BxqWi"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_256070f200011G4J0ojWbqzzFl",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "/home/sebarodgz/Proyectos/integrador-talleres",
+          "root": "/home/sebarodgz/Proyectos/integrador-talleres"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 15967,
+          "input": 2110,
+          "output": 113,
+          "reasoning": 48,
+          "cache": {
+            "write": 0,
+            "read": 13696
+          }
+        },
+        "modelID": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "time": {
+          "created": 1796739644650,
+          "completed": 1796739648652
+        },
+        "finish": "tool-calls",
+        "id": "msg_256073cea001u24uAnHixIhK6S",
+        "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe"
+      },
+      "parts": [
+        {
+          "snapshot": "5e08e3bc14949eb0e1f0093096abbea23bcd9ca7",
+          "type": "step-start",
+          "id": "prt_25607443f001nsBP6g7GyuwrEG",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_256073cea001u24uAnHixIhK6S"
+        },
+        {
+          "type": "reasoning",
+          "text": "The current entity model may be out of date relative to UC-005 (close inscriptions) — TALLER needs an \"inscripciones_cerradas\" boolean flag likely. Let me read use cases and ADRs to reconcile.",
+          "time": {
+            "start": 1796739646535,
+            "end": 1796739647397
+          },
+          "id": "prt_256074447001lhf9sMnlAKAU4t",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_256073cea001u24uAnHixIhK6S"
+        },
+        {
+          "type": "tool",
+          "tool": "bash",
+          "callID": "call_3d41877b9e7e4296a1828a71",
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "for f in docs/use_cases/*.md; do echo \"=== $f ===\"; cat \"$f\"; done"
+            },
+            "output": "=== docs/use_cases/UC-001-dar-de-alta-un-taller.md ===\n# Use Case: Dar de alta un taller\n\n## Overview\n\n**Use Case ID:** UC-001  \n**Use Case Name:** Dar de alta un taller  \n**Primary Actor:** Bedel  \n**Goal:** Dar de alta un taller abierto para que pueda recibir inscripciones hasta su fecha límite de inscripción  \n**Trigger:** El bedel solicita registrar un nuevo taller de extensión  \n**Status:** Approved  \n\n**Requirements:** [FR-001, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\n\n## Preconditions\n\n_Ninguna — el bedel puede dar de alta un taller en cualquier momento._\n\n## Main Success Scenario\n\n1. El bedel solicita dar de alta un taller.\n2. El sistema muestra el formulario de alta con nombre, fecha de inicio, fecha límite de inscripción y cupo.\n3. El bedel ingresa el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo del taller.\n4. El bedel confirma el alta.\n5. El sistema valida los datos ingresados.\n6. El sistema da de alta el taller en estado abierto, lo deja disponible para recibir inscripciones y muestra la confirmación.\n\n## Alternative Flows\n\n### A1: Datos faltantes o con formato inválido\n\n**Trigger:** Faltan datos o algún dato tiene formato inválido (step 5)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica qué dato falta o es inválido, sin perder los datos ingresados.\n2. Use case continues at step 3.\n\n### A2: Fecha límite de inscripción inválida\n\n**Trigger:** La fecha límite de inscripción no es posterior a la fecha actual o es posterior a la fecha de inicio del taller (step 5)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que la fecha límite de inscripción debe ser posterior a la fecha actual y no posterior a la fecha de inicio del taller, sin perder los datos ingresados.\n2. Use case continues at step 3.\n\n### A3: El bedel abandona el alta\n\n**Trigger:** El bedel decide no dar de alta el taller (step 3)  \n**Flow:**\n\n1. El sistema descarta los datos ingresados.\n2. Use case ends.\n\n## Postconditions\n\n### Success Postconditions\n\n- El taller queda dado de alta en estado abierto con su nombre, fecha de inicio, fecha límite de inscripción y cupo.\n- El taller puede recibir inscripciones hasta su fecha límite de inscripción inclusive.\n\n### Failure Postconditions\n\n- No se crea ningún taller.\n- Los talleres ya existentes y sus datos no se modifican.\n\n## Business Rules\n\n### BR-001: Datos obligatorios\n\nEl nombre, la fecha de inicio, la fecha límite de inscripción y el cupo son obligatorios para dar de alta un taller. Las fechas se cargan con formato dd/mm/aaaa.\n\n### BR-002: Cupo mayor que cero\n\nEl cupo es un entero mayor que cero y menor o igual a cien.\n\n### BR-003: El taller nace abierto\n\nTodo taller dado de alta queda en estado abierto y puede recibir inscripciones hasta su fecha límite de inscripción inclusive.\n\n### BR-004: Fecha límite de inscripción\n\nLa fecha límite de inscripción debe ser estrictamente posterior a la fecha de alta (la fecha actual) y no posterior a la fecha de inicio del taller.\n=== docs/use_cases/UC-002-inscribir-un-participante.md ===\n# Use Case: Inscribir un participante\n\n## Overview\n\n**Use Case ID:** UC-002  \n**Use Case Name:** Inscribir un participante  \n**Primary Actor:** Bedel  \n**Goal:** Inscribir a un participante en un taller para que quede como inscripto vigente  \n**Trigger:** Un participante pide inscribirse en un taller de extensión  \n**Status:** Approved  \n\n**Requirements:** [FR-002, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\n\n## Preconditions\n\n_Ninguna — el bedel puede solicitar una inscripción en cualquier momento._\n\n## Main Success Scenario\n\n1. El bedel solicita inscribir un participante.\n2. El sistema muestra los talleres con inscripción abierta.\n3. El bedel elige el taller e ingresa el nombre y el documento del participante.\n4. El bedel confirma la inscripción.\n5. El sistema valida los datos ingresados y comprueba que la inscripción del taller siga abierta —no cerrada manualmente y con la fecha límite de inscripción no vencida—, que el documento no tenga otra inscripción vigente en el taller y que quede lugar en el cupo.\n6. El sistema deja la inscripción en estado vigente y muestra la confirmación.\n\n## Alternative Flows\n\n### A1: Datos faltantes o inválidos\n\n**Trigger:** Faltan datos o algún dato es inválido (step 5)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica qué dato falta o es inválido, sin perder los datos ingresados.\n2. Use case continues at step 3.\n\n### A2: No hay talleres con inscripción abierta\n\n**Trigger:** Ningún taller tiene la inscripción abierta (step 2)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que no hay talleres con inscripción abierta.\n2. Use case ends.\n\n### A3: Cupo completo\n\n**Trigger:** Las inscripciones vigentes ya cubren el cupo del taller (step 5)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que el taller ya no tiene lugar.\n2. Use case ends.\n\n### A4: Documento ya inscripto\n\n**Trigger:** El documento ya tiene una inscripción vigente en el taller (step 5)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que el participante ya está inscripto en el taller.\n2. Use case ends.\n\n### A5: La inscripción del taller ya no está abierta\n\n**Trigger:** La inscripción del taller dejó de estar abierta entre la elección y la confirmación, porque se cerró manualmente o venció su fecha límite de inscripción (step 5)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que la inscripción del taller ya está cerrada.\n2. Use case ends.\n\n### A6: El taller cambió durante la confirmación\n\n**Trigger:** El taller cambió entre la elección y la confirmación y la inscripción no puede decidirse sobre los datos mostrados (step 5)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que el taller cambió y la inscripción no quedó hecha.\n2. Use case ends.\n\n### A7: El bedel abandona la inscripción\n\n**Trigger:** El bedel decide no inscribir al participante (step 3)  \n**Flow:**\n\n1. El sistema descarta los datos ingresados.\n2. Use case ends.\n\n## Postconditions\n\n### Success Postconditions\n\n- El participante queda como inscripto vigente en el taller elegido.\n- El taller tiene un lugar disponible menos.\n\n### Failure Postconditions\n\n- No se crea ninguna inscripción.\n- Las inscripciones vigentes existentes no se modifican.\n- La operación no consume ningún lugar del cupo del taller.\n\n## Business Rules\n\n### BR-001: Datos obligatorios\n\nEl taller, el nombre y el documento son obligatorios para inscribir un participante.\n\n### BR-002: Cupo\n\nNo se inscribe si las inscripciones vigentes ya cubren el cupo del taller.\n\n### BR-003: Sin duplicados\n\nLa misma persona no queda dos veces vigente en el mismo taller. La persona se reconoce por el documento.\n\n### BR-004: La inscripción nace vigente\n\nToda inscripción creada queda en estado vigente.\n\n### BR-005: Inscripción abierta\n\nSolo se ofrecen y se aceptan inscripciones en talleres con la inscripción abierta: no cerrados manualmente y con la fecha límite de inscripción no vencida. Se puede inscribir hasta la fecha límite inclusive.\n=== docs/use_cases/UC-003-cancelar-una-inscripcion.md ===\n# Use Case: Cancelar una inscripción\n\n## Overview\n\n**Use Case ID:** UC-003  \n**Use Case Name:** Cancelar una inscripción  \n**Primary Actor:** Bedel  \n**Goal:** Cancelar una inscripción vigente para que el lugar vuelva al cupo  \n**Trigger:** Un participante pide que se cancele su inscripción  \n**Status:** Approved  \n\n**Requirements:** [FR-003, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\n\n## Preconditions\n\n- Existe al menos una inscripción vigente dada de alta por UC-002.\n\n## Main Success Scenario\n\n1. El bedel solicita cancelar una inscripción.\n2. El sistema muestra las inscripciones vigentes con su taller, nombre y documento.\n3. El bedel elige la inscripción y confirma la cancelación.\n4. El sistema deja la inscripción en estado cancelada y muestra la confirmación.\n\n## Alternative Flows\n\n### A1: La inscripción ya no está vigente\n\n**Trigger:** La inscripción elegida ya no está vigente al confirmar (step 4)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que la inscripción ya no está vigente.\n2. Use case ends.\n\n### A2: El bedel abandona la cancelación\n\n**Trigger:** El bedel decide no cancelar ninguna inscripción (step 3)  \n**Flow:**\n\n1. El sistema descarta la cancelación.\n2. Use case ends.\n\n## Postconditions\n\n### Success Postconditions\n\n- La inscripción queda en estado cancelada y se conserva como constancia.\n- El taller tiene un lugar disponible más.\n\n### Failure Postconditions\n\n- Ninguna inscripción cambia de estado.\n- Las inscripciones vigentes siguen vigentes.\n\n## Business Rules\n\n### BR-001: Solo vigentes\n\nSolo una inscripción en estado vigente puede pasar a cancelada.\n\n### BR-002: No se borra\n\nLa inscripción cancelada se conserva como constancia sin vigencia.\n\n### BR-003: El lugar vuelve al cupo\n\nAl cancelar, el lugar de la inscripción vuelve a estar disponible en el cupo del taller.\n=== docs/use_cases/UC-004-consultar-inscriptos.md ===\n# Use Case: Consultar inscriptos\n\n## Overview\n\n**Use Case ID:** UC-004  \n**Use Case Name:** Consultar inscriptos  \n**Primary Actor:** Bedel  \n**Goal:** Consultar los inscriptos vigentes de un taller para saber quién sigue inscripto  \n**Trigger:** El bedel necesita saber quién sigue inscripto en un taller  \n**Status:** Approved  \n\n**Requirements:** [FR-004, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\n\n## Preconditions\n\n- Existe al menos un taller dado de alta por UC-001.\n\n## Main Success Scenario\n\n1. El bedel solicita consultar los inscriptos.\n2. El sistema muestra los talleres.\n3. El bedel elige el taller.\n4. El sistema muestra los inscriptos vigentes del taller con su nombre y documento.\n\n## Alternative Flows\n\n### A1: Taller sin inscriptos vigentes\n\n**Trigger:** El taller no tiene inscripciones vigentes (step 4)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que el taller no tiene inscriptos vigentes.\n2. Use case ends.\n\n### A2: El bedel abandona la consulta\n\n**Trigger:** El bedel decide no consultar ningún taller (step 3)  \n**Flow:**\n\n1. El sistema descarta la consulta.\n2. Use case ends.\n\n## Postconditions\n\n### Success Postconditions\n\n- El bedel conoce los inscriptos vigentes del taller elegido.\n\n### Failure Postconditions\n\n- No se crea, modifica ni elimina ningún dato.\n\n## Business Rules\n\n### BR-001: Solo vigentes\n\nLa consulta muestra únicamente las inscripciones en estado vigente. Las canceladas no aparecen.\n\n### BR-002: Datos mostrados\n\nDe cada inscripto vigente se muestran el nombre y el documento.\n=== docs/use_cases/UC-005-cerrar-las-inscripciones-de-un-taller.md ===\n# Use Case: Cerrar las inscripciones de un taller\n\n## Overview\n\n**Use Case ID:** UC-005  \n**Use Case Name:** Cerrar las inscripciones de un taller  \n**Primary Actor:** Bedel  \n**Goal:** Cerrar manualmente las inscripciones de un taller para que no se admitan nuevas inscripciones aunque siga vigente su fecha límite  \n**Trigger:** El bedel solicita cerrar las inscripciones de un taller de extensión  \n**Status:** Draft  \n\n**Requirements:** [FR-005, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\n\n## Preconditions\n\n- Existe al menos un taller dado de alta por UC-001.\n\n## Main Success Scenario\n\n1. El bedel solicita cerrar las inscripciones de un taller.\n2. El sistema muestra los talleres cuyas inscripciones siguen abiertas y cuya fecha límite de inscripción es posterior a la fecha actual.\n3. El bedel elige el taller y confirma el cierre de inscripciones.\n4. El sistema comprueba que la inscripción del taller siga abierta y que la fecha actual sea estrictamente anterior a la fecha límite de inscripción.\n5. El sistema cierra las inscripciones del taller y muestra la confirmación.\n\n## Alternative Flows\n\n### A1: No hay talleres que puedan cerrarse\n\n**Trigger:** Ningún taller tiene la inscripción abierta y una fecha límite de inscripción posterior a la fecha actual (step 2)\n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que no hay talleres cuyas inscripciones puedan cerrarse manualmente.\n2. Use case ends.\n\n### A2: El taller ya no puede cerrarse manualmente\n\n**Trigger:** El taller ya fue cerrado o su fecha límite de inscripción dejó de ser posterior a la fecha actual entre la elección y la confirmación (step 4)\n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que el taller ya fue cerrado o alcanzó su fecha límite de inscripción y no puede cerrarse manualmente.\n2. Use case ends.\n\n### A3: El taller cambió durante la confirmación\n\n**Trigger:** El taller cambió entre la elección y la confirmación y el cierre no puede decidirse sobre los datos mostrados (step 4)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que el taller cambió y el cierre no quedó hecho.\n2. Use case ends.\n\n### A4: El bedel abandona el cierre\n\n**Trigger:** El bedel decide no cerrar las inscripciones del taller (step 3)  \n**Flow:**\n\n1. El sistema descarta el cierre solicitado.\n2. Use case ends.\n\n## Postconditions\n\n### Success Postconditions\n\n- El taller queda con las inscripciones cerradas y no admite nuevas inscripciones aunque no haya vencido su fecha límite de inscripción.\n- Las inscripciones existentes se conservan sin cancelarse ni modificarse.\n- El taller sigue disponible para consultar sus inscriptos vigentes.\n\n### Failure Postconditions\n\n- Ningún taller cambia su estado de inscripción.\n- Las inscripciones existentes no se cancelan ni se modifican.\n- La fecha límite de inscripción de los talleres no se modifica.\n\n## Business Rules\n\n### BR-001: Cierre anticipado\n\nEl bedel puede cerrar manualmente las inscripciones de un taller antes de su fecha límite de inscripción.\n\n### BR-002: Efecto del cierre\n\nUna vez cerradas las inscripciones, el taller no admite nuevas inscripciones aunque no haya llegado su fecha límite de inscripción.\n\n### BR-003: El cierre no altera las inscripciones\n\nEl cierre no cancela ni modifica las inscripciones existentes, sean vigentes o canceladas.\n\n### BR-004: Solo talleres con inscripción abierta\n\nSolo puede cerrarse un taller cuya inscripción esté abierta. Un taller ya cerrado o con su fecha límite de inscripción vencida no admite un nuevo cierre.\n",
+            "metadata": {
+              "output": "=== docs/use_cases/UC-001-dar-de-alta-un-taller.md ===\n# Use Case: Dar de alta un taller\n\n## Overview\n\n**Use Case ID:** UC-001  \n**Use Case Name:** Dar de alta un taller  \n**Primary Actor:** Bedel  \n**Goal:** Dar de alta un taller abierto para que pueda recibir inscripciones hasta su fecha límite de inscripción  \n**Trigger:** El bedel solicita registrar un nuevo taller de extensión  \n**Status:** Approved  \n\n**Requirements:** [FR-001, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\n\n## Preconditions\n\n_Ninguna — el bedel puede dar de alta un taller en cualquier momento._\n\n## Main Success Scenario\n\n1. El bedel solicita dar de alta un taller.\n2. El sistema muestra el formulario de alta con nombre, fecha de inicio, fecha límite de inscripción y cupo.\n3. El bedel ingresa el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo del taller.\n4. El bedel confirma el alta.\n5. El sistema valida los datos ingresados.\n6. El sistema da de alta el taller en estado abierto, lo deja disponible para recibir inscripciones y muestra la confirmación.\n\n## Alternative Flows\n\n### A1: Datos faltantes o con formato inválido\n\n**Trigger:** Faltan datos o algún dato tiene formato inválido (step 5)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica qué dato falta o es inválido, sin perder los datos ingresados.\n2. Use case continues at step 3.\n\n### A2: Fecha límite de inscripción inválida\n\n**Trigger:** La fecha límite de inscripción no es posterior a la fecha actual o es posterior a la fecha de inicio del taller (step 5)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que la fecha límite de inscripción debe ser posterior a la fecha actual y no posterior a la fecha de inicio del taller, sin perder los datos ingresados.\n2. Use case continues at step 3.\n\n### A3: El bedel abandona el alta\n\n**Trigger:** El bedel decide no dar de alta el taller (step 3)  \n**Flow:**\n\n1. El sistema descarta los datos ingresados.\n2. Use case ends.\n\n## Postconditions\n\n### Success Postconditions\n\n- El taller queda dado de alta en estado abierto con su nombre, fecha de inicio, fecha límite de inscripción y cupo.\n- El taller puede recibir inscripciones hasta su fecha límite de inscripción inclusive.\n\n### Failure Postconditions\n\n- No se crea ningún taller.\n- Los talleres ya existentes y sus datos no se modifican.\n\n## Business Rules\n\n### BR-001: Datos obligatorios\n\nEl nombre, la fecha de inicio, la fecha límite de inscripción y el cupo son obligatorios para dar de alta un taller. Las fechas se cargan con formato dd/mm/aaaa.\n\n### BR-002: Cupo mayor que cero\n\nEl cupo es un entero mayor que cero y menor o igual a cien.\n\n### BR-003: El taller nace abierto\n\nTodo taller dado de alta queda en estado abierto y puede recibir inscripciones hasta su fecha límite de inscripción inclusive.\n\n### BR-004: Fecha límite de inscripción\n\nLa fecha límite de inscripción debe ser estrictamente posterior a la fecha de alta (la fecha actual) y no posterior a la fecha de inicio del taller.\n=== docs/use_cases/UC-002-inscribir-un-participante.md ===\n# Use Case: Inscribir un participante\n\n## Overview\n\n**Use Case ID:** UC-002  \n**Use Case Name:** Inscribir un participante  \n**Primary Actor:** Bedel  \n**Goal:** Inscribir a un participante en un taller para que quede como inscripto vigente  \n**Trigger:** Un participante pide inscribirse en un taller de extensión  \n**Status:** Approved  \n\n**Requirements:** [FR-002, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\n\n## Preconditions\n\n_Ninguna — el bedel puede solicitar una inscripción en cualquier momento._\n\n## Main Success Scenario\n\n1. El bedel solicita inscribir un participante.\n2. El sistema muestra los talleres con inscripción abierta.\n3. El bedel elige el taller e ingresa el nombre y el documento del participante.\n4. El bedel confirma la inscripción.\n5. El sistema valida los datos ingresados y comprueba que la inscripción del taller siga abierta —no cerrada manualmente y con la fecha límite de inscripción no vencida—, que el documento no tenga otra inscripción vigente en el taller y que quede lugar en el cupo.\n6. El sistema deja la inscripción en estado vigente y muestra la confirmación.\n\n## Alternative Flows\n\n### A1: Datos faltantes o inválidos\n\n**Trigger:** Faltan datos o algún dato es inválido (step 5)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica qué dato falta o es inválido, sin perder los datos ingresados.\n2. Use case continues at step 3.\n\n### A2: No hay talleres con inscripción abierta\n\n**Trigger:** Ningún taller tiene la inscripción abierta (step 2)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que no hay talleres con inscripción abierta.\n2. Use case ends.\n\n### A3: Cupo completo\n\n**Trigger:** Las inscripciones vigentes ya cubren el cupo del taller (step 5)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que el taller ya no tiene lugar.\n2. Use case ends.\n\n### A4: Documento ya inscripto\n\n**Trigger:** El documento ya tiene una inscripción vigente en el taller (step 5)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que el participante ya está inscripto en el taller.\n2. Use case ends.\n\n### A5: La inscripción del taller ya no está abierta\n\n**Trigger:** La inscripción del taller dejó de estar abierta entre la elección y la confirmación, porque se cerró manualmente o venció su fecha límite de inscripción (step 5)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que la inscripción del taller ya está cerrada.\n2. Use case ends.\n\n### A6: El taller cambió durante la confirmación\n\n**Trigger:** El taller cambió entre la elección y la confirmación y la inscripción no puede decidirse sobre los datos mostrados (step 5)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que el taller cambió y la inscripción no quedó hecha.\n2. Use case ends.\n\n### A7: El bedel abandona la inscripción\n\n**Trigger:** El bedel decide no inscribir al participante (step 3)  \n**Flow:**\n\n1. El sistema descarta los datos ingresados.\n2. Use case ends.\n\n## Postconditions\n\n### Success Postconditions\n\n- El participante queda como inscripto vigente en el taller elegido.\n- El taller tiene un lugar disponible menos.\n\n### Failure Postconditions\n\n- No se crea ninguna inscripción.\n- Las inscripciones vigentes existentes no se modifican.\n- La operación no consume ningún lugar del cupo del taller.\n\n## Business Rules\n\n### BR-001: Datos obligatorios\n\nEl taller, el nombre y el documento son obligatorios para inscribir un participante.\n\n### BR-002: Cupo\n\nNo se inscribe si las inscripciones vigentes ya cubren el cupo del taller.\n\n### BR-003: Sin duplicados\n\nLa misma persona no queda dos veces vigente en el mismo taller. La persona se reconoce por el documento.\n\n### BR-004: La inscripción nace vigente\n\nToda inscripción creada queda en estado vigente.\n\n### BR-005: Inscripción abierta\n\nSolo se ofrecen y se aceptan inscripciones en talleres con la inscripción abierta: no cerrados manualmente y con la fecha límite de inscripción no vencida. Se puede inscribir hasta la fecha límite inclusive.\n=== docs/use_cases/UC-003-cancelar-una-inscripcion.md ===\n# Use Case: Cancelar una inscripción\n\n## Overview\n\n**Use Case ID:** UC-003  \n**Use Case Name:** Cancelar una inscripción  \n**Primary Actor:** Bedel  \n**Goal:** Cancelar una inscripción vigente para que el lugar vuelva al cupo  \n**Trigger:** Un participante pide que se cancele su inscripción  \n**Status:** Approved  \n\n**Requirements:** [FR-003, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\n\n## Preconditions\n\n- Existe al menos una inscripción vigente dada de alta por UC-002.\n\n## Main Success Scenario\n\n1. El bedel solicita cancelar una inscripción.\n2. El sistema muestra las inscripciones vigentes con su taller, nombre y documento.\n3. El bedel elige la inscripción y confirma la cancelación.\n4. El sistema deja la inscripción en estado cancelada y muestra la confirmación.\n\n## Alternative Flows\n\n### A1: La inscripción ya no está vigente\n\n**Trigger:** La inscripción elegida ya no está vigente al confirmar (step 4)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que la inscripción ya no está vigente.\n2. Use case ends.\n\n### A2: El bedel abandona la cancelación\n\n**Trigger:** El bedel decide no cancelar ninguna inscripción (step 3)  \n**Flow:**\n\n1. El sistema descarta la cancelación.\n2. Use case ends.\n\n## Postconditions\n\n### Success Postconditions\n\n- La inscripción queda en estado cancelada y se conserva como constancia.\n- El taller tiene un lugar disponible más.\n\n### Failure Postconditions\n\n- Ninguna inscripción cambia de estado.\n- Las inscripciones vigentes siguen vigentes.\n\n## Business Rules\n\n### BR-001: Solo vigentes\n\nSolo una inscripción en estado vigente puede pasar a cancelada.\n\n### BR-002: No se borra\n\nLa inscripción cancelada se conserva como constancia sin vigencia.\n\n### BR-003: El lugar vuelve al cupo\n\nAl cancelar, el lugar de la inscripción vuelve a estar disponible en el cupo del taller.\n=== docs/use_cases/UC-004-consultar-inscriptos.md ===\n# Use Case: Consultar inscriptos\n\n## Overview\n\n**Use Case ID:** UC-004  \n**Use Case Name:** Consultar inscriptos  \n**Primary Actor:** Bedel  \n**Goal:** Consultar los inscriptos vigentes de un taller para saber quién sigue inscripto  \n**Trigger:** El bedel necesita saber quién sigue inscripto en un taller  \n**Status:** Approved  \n\n**Requirements:** [FR-004, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\n\n## Preconditions\n\n- Existe al menos un taller dado de alta por UC-001.\n\n## Main Success Scenario\n\n1. El bedel solicita consultar los inscriptos.\n2. El sistema muestra los talleres.\n3. El bedel elige el taller.\n4. El sistema muestra los inscriptos vigentes del taller con su nombre y documento.\n\n## Alternative Flows\n\n### A1: Taller sin inscriptos vigentes\n\n**Trigger:** El taller no tiene inscripciones vigentes (step 4)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que el taller no tiene inscriptos vigentes.\n2. Use case ends.\n\n### A2: El bedel abandona la consulta\n\n**Trigger:** El bedel decide no consultar ningún taller (step 3)  \n**Flow:**\n\n1. El sistema descarta la consulta.\n2. Use case ends.\n\n## Postconditions\n\n### Success Postconditions\n\n- El bedel conoce los inscriptos vigentes del taller elegido.\n\n### Failure Postconditions\n\n- No se crea, modifica ni elimina ningún dato.\n\n## Business Rules\n\n### BR-001: Solo vigentes\n\nLa consulta muestra únicamente las inscripciones en estado vigente. Las canceladas no aparecen.\n\n### BR-002: Datos mostrados\n\nDe cada inscripto vigente se muestran el nombre y el documento.\n=== docs/use_cases/UC-005-cerrar-las-inscripciones-de-un-taller.md ===\n# Use Case: Cerrar las inscripciones de un taller\n\n## Overview\n\n**Use Case ID:** UC-005  \n**Use Case Name:** Cerrar las inscripciones de un taller  \n**Primary Actor:** Bedel  \n**Goal:** Cerrar manualmente las inscripciones de un taller para que no se admitan nuevas inscripciones aunque siga vigente su fecha límite  \n**Trigger:** El bedel solicita cerrar las inscripciones de un taller de extensión  \n**Status:** Draft  \n\n**Requirements:** [FR-005, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\n\n## Preconditions\n\n- Existe al menos un taller dado de alta por UC-001.\n\n## Main Success Scenario\n\n1. El bedel solicita cerrar las inscripciones de un taller.\n2. El sistema muestra los talleres cuyas inscripciones siguen abiertas y cuya fecha límite de inscripción es posterior a la fecha actual.\n3. El bedel elige el taller y confirma el cierre de inscripciones.\n4. El sistema comprueba que la inscripción del taller siga abierta y que la fecha actual sea estrictamente anterior a la fecha límite de inscripción.\n5. El sistema cierra las inscripciones del taller y muestra la confirmación.\n\n## Alternative Flows\n\n### A1: No hay talleres que puedan cerrarse\n\n**Trigger:** Ningún taller tiene la inscripción abierta y una fecha límite de inscripción posterior a la fecha actual (step 2)\n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que no hay talleres cuyas inscripciones puedan cerrarse manualmente.\n2. Use case ends.\n\n### A2: El taller ya no puede cerrarse manualmente\n\n**Trigger:** El taller ya fue cerrado o su fecha límite de inscripción dejó de ser posterior a la fecha actual entre la elección y la confirmación (step 4)\n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que el taller ya fue cerrado o alcanzó su fecha límite de inscripción y no puede cerrarse manualmente.\n2. Use case ends.\n\n### A3: El taller cambió durante la confirmación\n\n**Trigger:** El taller cambió entre la elección y la confirmación y el cierre no puede decidirse sobre los datos mostrados (step 4)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que el taller cambió y el cierre no quedó hecho.\n2. Use case ends.\n\n### A4: El bedel abandona el cierre\n\n**Trigger:** El bedel decide no cerrar las inscripciones del taller (step 3)  \n**Flow:**\n\n1. El sistema descarta el cierre solicitado.\n2. Use case ends.\n\n## Postconditions\n\n### Success Postconditions\n\n- El taller queda con las inscripciones cerradas y no admite nuevas inscripciones aunque no haya vencido su fecha límite de inscripción.\n- Las inscripciones existentes se conservan sin cancelarse ni modificarse.\n- El taller sigue disponible para consultar sus inscriptos vigentes.\n\n### Failure Postconditions\n\n- Ningún taller cambia su estado de inscripción.\n- Las inscripciones existentes no se cancelan ni se modifican.\n- La fecha límite de inscripción de los talleres no se modifica.\n\n## Business Rules\n\n### BR-001: Cierre anticipado\n\nEl bedel puede cerrar manualmente las inscripciones de un taller antes de su fecha límite de inscripción.\n\n### BR-002: Efecto del cierre\n\nUna vez cerradas las inscripciones, el taller no admite nuevas inscripciones aunque no haya llegado su fecha límite de inscripción.\n\n### BR-003: El cierre no altera las inscripciones\n\nEl cierre no cancela ni modifica las inscripciones existentes, sean vigentes o canceladas.\n\n### BR-004: Solo talleres con inscripción abierta\n\nSolo puede cerrarse un taller cuya inscripción esté abierta. Un taller ya cerrado o con su fecha límite de inscripción vencida no admite un nuevo cierre.\n",
+              "exit": 0,
+              "truncated": false
+            },
+            "title": "for f in docs/use_cases/*.md; do echo \"=== $f ===\"; cat \"$f\"; done",
+            "time": {
+              "start": 1796739648161,
+              "end": 1796739648176
+            }
+          },
+          "id": "prt_2560747ab001WC66peZ34EXXTq",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_256073cea001u24uAnHixIhK6S"
+        },
+        {
+          "type": "tool",
+          "tool": "bash",
+          "callID": "call_3e49242b07db44f4bbd9223d",
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "for f in docs/adr/*.md; do echo \"=== $f ===\"; cat \"$f\"; done"
+            },
+            "output": "=== docs/adr/ADR-001.md ===\n# ADR-001: La transacción se declara en el servicio de aplicación\n\n**Estado:** Aceptada\n**Fecha:** 2026-10-07\n\n## Contexto\n\nLos casos de uso que escriben más de una entidad deben ser atómicos: inscribir crea la inscripción y deja constancia en el taller; cancelar cierra la vigencia y devuelve el lugar al cupo.\n\nCon JPA, las entidades modificadas dentro de una transacción se persisten automáticamente al confirmarla.\n\nDeclarar la transacción en el controlador o en la plantilla la mantendría abierta durante el renderizado y el tiempo del usuario.\n\n## Decisión\n\n- Cada caso de uso es un método de una clase de servicio, anotado con `@Transactional` (`readOnly = true` si solo consulta).\n- Nunca se usa `@Transactional` en controladores ni en plantillas JTE.\n- Los repositorios no declaran transacciones propias; participan de la del servicio.\n- Se desactiva `spring.jpa.open-in-view`.\n- Las plantillas reciben datos ya cargados (records o DTOs), nunca entidades con asociaciones lazy. Una plantilla no dispara consultas.\n\n## Consecuencias\n\n- El límite transaccional es visible: está en el servicio, donde está el caso de uso.\n- Un error de lazy loading en una vista indica que el servicio no preparó los datos; se corrige en el servicio, no activando open-in-view.\n- Las lecturas de varias pantallas son transacciones separadas, a propósito.\n- La atomicidad no resuelve la concurrencia entre usuarios; eso se decide aparte (ver ADR de control de concurrencia).\n=== docs/adr/ADR-002.md ===\n# ADR-002: El dominio es rico; las reglas de negocio viven en las entidades\n\n**Estado:** Aceptada\n**Fecha:** 2026-10-07\n\n## Contexto\n\nLas reglas del sistema pueden ubicarse en las entidades o en los servicios. Si viven en los servicios y las entidades son solo datos con getters y setters, cualquier código puede dejar un objeto en un estado inválido, y la misma regla tiende a repetirse o a olvidarse en distintos servicios.\n\n## Decisión\n\n- Las entidades contienen el comportamiento del dominio y protegen sus propias invariantes. Los cambios de estado se hacen mediante métodos con nombre de negocio (inscribir, cancelar), nunca asignando campos.\n- Las entidades no exponen setters públicos para los campos que forman parte de una regla. El constructor sin argumentos que exige JPA es protegido. Si no son necesarios los getters públicos también se omiten. \n- Una operación no permitida lanza una excepción de dominio con un mensaje comprensible. El dominio no depende de Spring, de JTE ni de clases de la capa web.\n- Los servicios de aplicación solo orquestan: cargan las entidades, invocan sus métodos, guardan y definen la transacción. No contienen reglas de negocio.\n- Cuando una regla necesita información externa a la entidad (por ejemplo, si el documento ya tiene una inscripción vigente en ese taller), el servicio la obtiene y se la pasa al método del dominio, que decide.\n- Los controladores validan solo formato y obligatoriedad de los datos de entrada. Capturan las excepciones de dominio y las muestran como mensajes en la vista, sin tomar decisiones de negocio.\n- Las restricciones de integridad se declaran también en la base de datos, como última defensa.\n\n## Consecuencias\n\n- Una regla tiene un único lugar donde vive y se prueba, y se puede probar con tests unitarios sin base de datos ni contexto de Spring.\n- Un agente que necesite cambiar un estado debe usar el método del dominio; si el método no existe, lo agrega en la entidad, no en el servicio.\n- Los servicios quedan finos y homogéneos.\n- Las entidades JPA son más grandes y conviene cuidar que no crezcan sin límite; si una regla involucra a varias entidades sin un dueño natural, se evalúa un servicio de dominio.\n=== docs/adr/ADR-003.md ===\n# ADR-003: El control de concurrencia es optimista\n\n**Estado:** Aceptada\n**Fecha:** 2026-10-07\n\n## Contexto\n\nADR-001 deja la atomicidad en la transacción del servicio y advierte que eso no resuelve la concurrencia entre usuarios. La visión exige que las inscripciones vigentes no superen el cupo del taller y que la misma persona no quede dos veces vigente. Dos operaciones que leen el mismo estado pueden cumplir esas reglas por separado y violarlas al confirmar.\n\n## Decisión\n\nEsta es la decisión que ADR-001 deja pendiente.\n\n- El taller lleva versión para bloqueo optimista.\n- Inscribir y cancelar ocurren en el método de dominio, dentro de la transacción del servicio (ADR-001 y ADR-002), y actualizan el taller en esa misma transacción.\n- El cupo se evalúa en esa transacción, sobre el taller versionado.\n- Si la versión cambió, la operación falla con una excepción de dominio y la transacción no confirma nada.\n- No se usa bloqueo pesimista ni aislamiento serializable.\n\n## Consecuencias\n\n- Dos inscripciones simultáneas que juntas superarían el cupo no confirman las dos.\n- El fallo de versión se trata como cualquier operación no permitida del dominio: mensaje comprensible y ningún dato persistido.\n=== docs/adr/ADR-004.md ===\n# ADR-004: Toda pantalla usa el marco compartido\n\n**Estado:** Aceptada\n**Fecha:** 2026-10-07\n\n## Contexto\n\nEl bedel pasa de una acción a otra. Hace falta una pantalla principal y botones laterales que estén en todas las pantallas. El aspecto (título, logo y estilo) ya está en `docs/pantalla.md` y no describe el marco.\n\n## Decisión\n\n- Toda pantalla se dibuja dentro de `src/main/jte/layout/marco.jte`.\n- El encabezado muestra el título y el logo de `docs/pantalla.md`. El estilo es el de ese mismo archivo.\n- La barra lateral tiene estos destinos, y ningún caso de uso ocupa `/`:\n\n| Botón | Ruta | `activo` |\n|-------|------|----------|\n| Inicio | `/` | `inicio` |\n| Dar de alta un taller | `/talleres/nuevo` | `alta` |\n| Inscribir un participante | `/inscripciones/nueva` | `inscribir` |\n| Cancelar una inscripción | `/inscripciones/cancelar` | `cancelar` |\n| Consultar inscriptos | `/talleres` | `consultar` |\n\n- Una plantilla de caso de uso no escribe su propio `<html>`. Llama al marco y pone ahí el cuerpo de la pantalla:\n\n```\n@template.layout.marco(\n        contenido = @`\n        ...cuerpo del caso...\n        `,\n        activo = \"alta\"\n)\n```\n\n- `activo` es el de la fila que corresponde a esa pantalla.\n- La pantalla principal en `/` ya está hecha. No es un caso de uso y no se reimplementa.\n\n## Consecuencias\n\n- El bedel cambia de pantalla con la barra lateral.\n- Un caso de uso nuevo no inventa otra ruta para estas acciones ni otro marco.\n- `docs/pantalla.md` sigue siendo solo título, logo y estilo.\n=== docs/adr/ADR-005.md ===\n# ADR-005: Los paquetes se organizan por capa\n\n**Estado:** Aceptada\n**Fecha:** 2026-11-28\n\n## Contexto\n\nEl proyecto está organizado en paquetes por caso de uso. Esta organización genera dependencias circulares entre los paquetes `alta` e `inscribir` y dificulta la reutilización de clases compartidas entre distintos casos de uso.\n\nSe necesita reorganizar el código para separar las responsabilidades y evitar dependencias circulares entre paquetes, sin modificar el comportamiento de la aplicación.\n\n## Decisión\n\n- El código Java se organiza en cinco paquetes bajo `edu.unam.talleres`:\n  - `controlador`: controladores Spring MVC.\n  - `servicio`: servicios de aplicación.\n  - `modelo`: entidades y excepciones de dominio.\n  - `repositorio`: interfaces de persistencia.\n  - `dto`: formularios y objetos de transferencia de datos.\n- Las dependencias entre capas se permiten únicamente en las siguientes direcciones:\n  - `controlador` → `servicio`, `dto` y `modelo`.\n  - `servicio` → `repositorio`, `modelo` y `dto`.\n  - `repositorio` → `modelo`.\n  - `modelo` y `dto` no dependen de otras capas.\n- `TalleresApplication` permanece en el paquete raíz.\n- Las clases existentes se trasladan sin modificar sus métodos, reglas de negocio ni comportamiento.\n- Se actualizan las declaraciones de paquetes, los imports y las referencias a tipos Java en las plantillas JTE. Se conservan las rutas y la estructura de las vistas.\n- Se mantienen las decisiones establecidas en las ADR anteriores.\n- Se agrega una prueba con ArchUnit que verifica la ausencia de ciclos entre paquetes y el cumplimiento de las dependencias permitidas.\n\n## Consecuencias\n\n- Las responsabilidades quedan separadas por capas.\n- Las clases compartidas dejan de pertenecer a un caso de uso específico.\n- Se elimina el ciclo entre los paquetes `alta` e `inscribir`.\n- La reorganización no modifica las funcionalidades, las reglas de negocio, las pantallas ni el esquema de la base de datos.\n- Las pruebas de arquitectura permiten detectar futuras violaciones de las dependencias entre capas.=== docs/adr/ADR-006.md ===\n# ADR-006: La consulta de taller devuelve Optional en lugar de null\n\n**Estado:** Aceptada\n**Fecha:** 2026-12-03\n\n## Contexto\nActualmente, el método de consulta de taller en `ConsultaService` devuelve `null` cuando el identificador del taller no existe (o no fue especificado), obligando a `ConsultaController` a realizar validaciones explícitas contra `null` y exponiendo el flujo a posibles `NullPointerException`.\n\n## Decisión\nEl método de consulta en `ConsultaService` (`<nombreDelMetodo>`) devolverá `Optional<Taller>` en lugar de `null` cuando el taller no exista. `ConsultaController` resolverá la ausencia del valor mediante la API de `Optional` (`map`, `orElse`, `ifPresent`, etc.), manteniendo intacto el comportamiento funcional, las rutas HTTP y la vista JTE para el usuario.\n\n## Consecuencias\n* Se elimina el retorno y la comprobación explícita de `null` en `ConsultaService` y `ConsultaController` dentro del caso de uso `UC-004`.\n* No se alteran otros servicios ni casos de uso del sistema.\n* Se deben revisar y actualizar las pruebas de `UC-004` que invoquen directamente al servicio en caso de verse afectadas por el cambio de firma.=== docs/adr/ADR-007.md ===\n# ADR-007: El estado de la inscripción se modela como enum con `@Enumerated(EnumType.STRING)`\n\n**Estado:** Aceptada\n**Fecha:** 2026-12-03\n\n## Contexto\n\nActualmente, el estado de una inscripción en la entidad `Inscripcion` se modela mediante un campo `String` (`estado`) acompañado de las constantes públicas `Inscripcion.VIGENTE` e `Inscripcion.CANCELADA`. Este diseño permite asignar cadenas arbitrarias fuera del dominio en tiempo de compilación, debilita el tipado en los métodos de consulta de `InscripcionRepository` y obliga a realizar comparaciones textuales manuales en las reglas de negocio.\n\n## Decisión\n\n- Se reemplaza el atributo `String estado` y las constantes textuales `VIGENTE` y `CANCELADA` de `Inscripcion` por un tipo enumerado `EstadoInscripcion` en el paquete `edu.unam.talleres.modelo` con los valores `VIGENTE` y `CANCELADA`.\n- El campo `estado` en `Inscripcion` se anota con `@Enumerated(EnumType.STRING)` y `@Column(length = 20, nullable = false)` para persistir los nombres literales (`\"VIGENTE\"`, `\"CANCELADA\"`) en la columna existente, manteniendo plena compatibilidad con la migración `V002__create_inscripcion_table.sql` y con `spring.jpa.hibernate.ddl-auto=validate`.\n- Se actualizan el constructor y el método `cancelar()` de `Inscripcion`, las consultas derivadas de `InscripcionRepository` y los servicios de los casos de uso afectados (`UC-002` inscripción, `UC-003` cancelación y `UC-004` consulta de inscriptos) para operar con `EstadoInscripcion`.\n- Se conservan sin cambios las reglas de negocio (`UC-002 BR-004`, `UC-003 BR-001`, `UC-003 BR-002`), los mensajes de excepción, las rutas HTTP y las plantillas JTE.\n\n## Consecuencias\n\n- Se garantiza seguridad de tipos (*type safety*) en tiempo de compilación para los estados de una inscripción en todo el modelo, repositorio y servicios.\n- No se requiere crear una nueva migración de Flyway ni modificar el esquema de la base de datos.\n- Se deben actualizar las pruebas unitarias (`InscripcionTest`) y las pruebas de integración de `UC-002`, `UC-003` y `UC-004` para utilizar `EstadoInscripcion` en lugar de las constantes `String` anteriores.=== docs/adr/ADR-008.md ===\n# ADR-008: Traducción de la excepción de concurrencia optimista a una excepción de dominio\n\n**Estado:** Aceptada\n**Fecha:** 2026-12-04\n\n## Contexto\n\n`ADR-003` establece que el control de concurrencia sobre `Taller` es optimista y que, si la versión cambia durante la operación, debe fallar con una excepción de dominio sin confirmar datos. Sin embargo, actualmente `InscripcionController` (`UC-002`) y `CancelacionController` (`UC-003`) capturan directamente `org.springframework.orm.ObjectOptimisticLockingFailureException`, acoplando la capa de presentación a una excepción de infraestructura de Spring.\n\nAdemás, el conflicto de bloqueo optimista se detecta al confirmar (*commit*) la transacción de JPA, es decir, después de que finaliza el cuerpo de un método anotado con `@Transactional`. Un bloque `try/catch` ubicado dentro del mismo método `@Transactional` no llega a interceptar la excepción.\n\n## Decisión\n\nEsta decisión complementa a `ADR-003`.\n\n- Se crea la excepción de dominio no verificada `ConflictoDeConcurrenciaException` (que extiende `RuntimeException`) en el paquete `edu.unam.talleres.modelo`.\n- En `InscripcionService` (`UC-002`) y `CancelacionService` (`UC-003`), los métodos públicos que modifican un taller versionado dejan de usar `@Transactional` en su firma y gestionan el límite transaccional de forma programática mediante `TransactionTemplate` inyectado por constructor.\n- La ejecución de `transactionTemplate.executeWithoutResult(...)` se envuelve en un bloque `try/catch` que intercepta `OptimisticLockingFailureException` (lo que incluye `ObjectOptimisticLockingFailureException`) al confirmarse la transacción y la traduce lanzando `ConflictoDeConcurrenciaException` preservando la causa original.\n- `InscripcionController` y `CancelacionController` dejan de importar y capturar excepciones de Spring (`ObjectOptimisticLockingFailureException`) y pasan a capturar únicamente `ConflictoDeConcurrenciaException`, manteniendo sin cambios el comportamiento funcional, las rutas HTTP, las vistas JTE y los mensajes mostrados al bedel.\n\n## Consecuencias\n\n- La capa de controladores queda desacoplada de las excepciones de persistencia de Spring y depende únicamente del servicio, los DTOs y el modelo, cumpliendo las reglas de `ArquitecturaTest`.\n- La traducción de la excepción se produce efectivamente en el borde de la transacción, garantizando que el conflicto real en base de datos llegue como `ConflictoDeConcurrenciaException`.\n- Se deben regenerar las pruebas de `UC-002` (y revisar las de `UC-003`) que simulaban el conflicto lanzando `ObjectOptimisticLockingFailureException` desde el servicio.\n- Se debe agregar una prueba de integración de concurrencia real (con dos operaciones simultáneas sobre el mismo taller y sin mocks) que verifique que la excepción recibida es `ConflictoDeConcurrenciaException`.=== docs/adr/ADR-009.md ===\n# ADR-009: Uso de `Clock` inyectado para la validación de fechas\n\n**Estado:** Aceptada\n**Fecha:** 2026-12-07\n\n## Contexto\n\nActualmente, la entidad `Taller` dispone de una fecha de inicio, sin establecer una fecha límite de inscripción independiente. Se requiere incorporar dicha fecha para controlar el período durante el cual un taller puede recibir inscripciones, afectando los casos de uso `UC-001` (alta de un taller) y `UC-002` (inscripción de un participante).\n\nEsta funcionalidad establece las siguientes reglas de negocio:\n\n- Al dar de alta un taller, la fecha de alta debe ser estrictamente anterior a la fecha límite de inscripción, y esta debe ser menor o igual a la fecha de inicio del taller.\n- Se permite la inscripción de participantes hasta la fecha límite de inscripción inclusive.\n- Al inscribir un participante, solo se ofrecen los talleres cuya inscripción se encuentra abierta.\n\nEl uso directo de `LocalDate.now()` en las entidades genera una dependencia del reloj del sistema, dificulta la ejecución de pruebas deterministas y puede producir comportamientos diferentes según la zona horaria del entorno de ejecución.\n\n## Decisión\n\n- Se configura un bean de Spring de tipo `java.time.Clock` mediante `Clock.system(ZoneId.of(\"America/Argentina/Buenos_Aires\"))` como fuente de tiempo de la aplicación.\n- Se inyecta `Clock` mediante constructor en los servicios que necesiten obtener la fecha actual, utilizando `LocalDate.now(clock)`.\n- Las entidades reciben la fecha actual como parámetro en los métodos y constructores que la requieran para validar las reglas de negocio, eliminando las llamadas directas a `LocalDate.now()` dentro del modelo de dominio.\n- Las validaciones de negocio dependientes de la fecha se mantienen en el modelo de dominio, respetando la arquitectura por capas establecida en `ADR-005`.\n- Se conservan las reglas de negocio existentes que no se ven afectadas por la incorporación de la fecha límite de inscripción.\n\n## Consecuencias\n\n- Las entidades quedan desacopladas del reloj del sistema y mantienen su independencia respecto de Spring.\n- La aplicación utiliza una zona horaria consistente, independientemente del entorno de ejecución.\n- Se deben actualizar las especificaciones de `UC-001` y `UC-002` y el modelo de entidades para incorporar la fecha límite de inscripción y sus reglas de negocio.\n- Se requiere una nueva migración de Flyway que incorpore la fecha límite de inscripción y asigne un valor válido a los talleres existentes, sin modificar las migraciones anteriores.\n- Se deben actualizar las pruebas afectadas y utilizar `Clock.fixed()` cuando corresponda para verificar de manera determinista las reglas de negocio y los casos límite de inscripción.",
+            "metadata": {
+              "output": "=== docs/adr/ADR-001.md ===\n# ADR-001: La transacción se declara en el servicio de aplicación\n\n**Estado:** Aceptada\n**Fecha:** 2026-10-07\n\n## Contexto\n\nLos casos de uso que escriben más de una entidad deben ser atómicos: inscribir crea la inscripción y deja constancia en el taller; cancelar cierra la vigencia y devuelve el lugar al cupo.\n\nCon JPA, las entidades modificadas dentro de una transacción se persisten automáticamente al confirmarla.\n\nDeclarar la transacción en el controlador o en la plantilla la mantendría abierta durante el renderizado y el tiempo del usuario.\n\n## Decisión\n\n- Cada caso de uso es un método de una clase de servicio, anotado con `@Transactional` (`readOnly = true` si solo consulta).\n- Nunca se usa `@Transactional` en controladores ni en plantillas JTE.\n- Los repositorios no declaran transacciones propias; participan de la del servicio.\n- Se desactiva `spring.jpa.open-in-view`.\n- Las plantillas reciben datos ya cargados (records o DTOs), nunca entidades con asociaciones lazy. Una plantilla no dispara consultas.\n\n## Consecuencias\n\n- El límite transaccional es visible: está en el servicio, donde está el caso de uso.\n- Un error de lazy loading en una vista indica que el servicio no preparó los datos; se corrige en el servicio, no activando open-in-view.\n- Las lecturas de varias pantallas son transacciones separadas, a propósito.\n- La atomicidad no resuelve la concurrencia entre usuarios; eso se decide aparte (ver ADR de control de concurrencia).\n=== docs/adr/ADR-002.md ===\n# ADR-002: El dominio es rico; las reglas de negocio viven en las entidades\n\n**Estado:** Aceptada\n**Fecha:** 2026-10-07\n\n## Contexto\n\nLas reglas del sistema pueden ubicarse en las entidades o en los servicios. Si viven en los servicios y las entidades son solo datos con getters y setters, cualquier código puede dejar un objeto en un estado inválido, y la misma regla tiende a repetirse o a olvidarse en distintos servicios.\n\n## Decisión\n\n- Las entidades contienen el comportamiento del dominio y protegen sus propias invariantes. Los cambios de estado se hacen mediante métodos con nombre de negocio (inscribir, cancelar), nunca asignando campos.\n- Las entidades no exponen setters públicos para los campos que forman parte de una regla. El constructor sin argumentos que exige JPA es protegido. Si no son necesarios los getters públicos también se omiten. \n- Una operación no permitida lanza una excepción de dominio con un mensaje comprensible. El dominio no depende de Spring, de JTE ni de clases de la capa web.\n- Los servicios de aplicación solo orquestan: cargan las entidades, invocan sus métodos, guardan y definen la transacción. No contienen reglas de negocio.\n- Cuando una regla necesita información externa a la entidad (por ejemplo, si el documento ya tiene una inscripción vigente en ese taller), el servicio la obtiene y se la pasa al método del dominio, que decide.\n- Los controladores validan solo formato y obligatoriedad de los datos de entrada. Capturan las excepciones de dominio y las muestran como mensajes en la vista, sin tomar decisiones de negocio.\n- Las restricciones de integridad se declaran también en la base de datos, como última defensa.\n\n## Consecuencias\n\n- Una regla tiene un único lugar donde vive y se prueba, y se puede probar con tests unitarios sin base de datos ni contexto de Spring.\n- Un agente que necesite cambiar un estado debe usar el método del dominio; si el método no existe, lo agrega en la entidad, no en el servicio.\n- Los servicios quedan finos y homogéneos.\n- Las entidades JPA son más grandes y conviene cuidar que no crezcan sin límite; si una regla involucra a varias entidades sin un dueño natural, se evalúa un servicio de dominio.\n=== docs/adr/ADR-003.md ===\n# ADR-003: El control de concurrencia es optimista\n\n**Estado:** Aceptada\n**Fecha:** 2026-10-07\n\n## Contexto\n\nADR-001 deja la atomicidad en la transacción del servicio y advierte que eso no resuelve la concurrencia entre usuarios. La visión exige que las inscripciones vigentes no superen el cupo del taller y que la misma persona no quede dos veces vigente. Dos operaciones que leen el mismo estado pueden cumplir esas reglas por separado y violarlas al confirmar.\n\n## Decisión\n\nEsta es la decisión que ADR-001 deja pendiente.\n\n- El taller lleva versión para bloqueo optimista.\n- Inscribir y cancelar ocurren en el método de dominio, dentro de la transacción del servicio (ADR-001 y ADR-002), y actualizan el taller en esa misma transacción.\n- El cupo se evalúa en esa transacción, sobre el taller versionado.\n- Si la versión cambió, la operación falla con una excepción de dominio y la transacción no confirma nada.\n- No se usa bloqueo pesimista ni aislamiento serializable.\n\n## Consecuencias\n\n- Dos inscripciones simultáneas que juntas superarían el cupo no confirman las dos.\n- El fallo de versión se trata como cualquier operación no permitida del dominio: mensaje comprensible y ningún dato persistido.\n=== docs/adr/ADR-004.md ===\n# ADR-004: Toda pantalla usa el marco compartido\n\n**Estado:** Aceptada\n**Fecha:** 2026-10-07\n\n## Contexto\n\nEl bedel pasa de una acción a otra. Hace falta una pantalla principal y botones laterales que estén en todas las pantallas. El aspecto (título, logo y estilo) ya está en `docs/pantalla.md` y no describe el marco.\n\n## Decisión\n\n- Toda pantalla se dibuja dentro de `src/main/jte/layout/marco.jte`.\n- El encabezado muestra el título y el logo de `docs/pantalla.md`. El estilo es el de ese mismo archivo.\n- La barra lateral tiene estos destinos, y ningún caso de uso ocupa `/`:\n\n| Botón | Ruta | `activo` |\n|-------|------|----------|\n| Inicio | `/` | `inicio` |\n| Dar de alta un taller | `/talleres/nuevo` | `alta` |\n| Inscribir un participante | `/inscripciones/nueva` | `inscribir` |\n| Cancelar una inscripción | `/inscripciones/cancelar` | `cancelar` |\n| Consultar inscriptos | `/talleres` | `consultar` |\n\n- Una plantilla de caso de uso no escribe su propio `<html>`. Llama al marco y pone ahí el cuerpo de la pantalla:\n\n```\n@template.layout.marco(\n        contenido = @`\n        ...cuerpo del caso...\n        `,\n        activo = \"alta\"\n)\n```\n\n- `activo` es el de la fila que corresponde a esa pantalla.\n- La pantalla principal en `/` ya está hecha. No es un caso de uso y no se reimplementa.\n\n## Consecuencias\n\n- El bedel cambia de pantalla con la barra lateral.\n- Un caso de uso nuevo no inventa otra ruta para estas acciones ni otro marco.\n- `docs/pantalla.md` sigue siendo solo título, logo y estilo.\n=== docs/adr/ADR-005.md ===\n# ADR-005: Los paquetes se organizan por capa\n\n**Estado:** Aceptada\n**Fecha:** 2026-11-28\n\n## Contexto\n\nEl proyecto está organizado en paquetes por caso de uso. Esta organización genera dependencias circulares entre los paquetes `alta` e `inscribir` y dificulta la reutilización de clases compartidas entre distintos casos de uso.\n\nSe necesita reorganizar el código para separar las responsabilidades y evitar dependencias circulares entre paquetes, sin modificar el comportamiento de la aplicación.\n\n## Decisión\n\n- El código Java se organiza en cinco paquetes bajo `edu.unam.talleres`:\n  - `controlador`: controladores Spring MVC.\n  - `servicio`: servicios de aplicación.\n  - `modelo`: entidades y excepciones de dominio.\n  - `repositorio`: interfaces de persistencia.\n  - `dto`: formularios y objetos de transferencia de datos.\n- Las dependencias entre capas se permiten únicamente en las siguientes direcciones:\n  - `controlador` → `servicio`, `dto` y `modelo`.\n  - `servicio` → `repositorio`, `modelo` y `dto`.\n  - `repositorio` → `modelo`.\n  - `modelo` y `dto` no dependen de otras capas.\n- `TalleresApplication` permanece en el paquete raíz.\n- Las clases existentes se trasladan sin modificar sus métodos, reglas de negocio ni comportamiento.\n- Se actualizan las declaraciones de paquetes, los imports y las referencias a tipos Java en las plantillas JTE. Se conservan las rutas y la estructura de las vistas.\n- Se mantienen las decisiones establecidas en las ADR anteriores.\n- Se agrega una prueba con ArchUnit que verifica la ausencia de ciclos entre paquetes y el cumplimiento de las dependencias permitidas.\n\n## Consecuencias\n\n- Las responsabilidades quedan separadas por capas.\n- Las clases compartidas dejan de pertenecer a un caso de uso específico.\n- Se elimina el ciclo entre los paquetes `alta` e `inscribir`.\n- La reorganización no modifica las funcionalidades, las reglas de negocio, las pantallas ni el esquema de la base de datos.\n- Las pruebas de arquitectura permiten detectar futuras violaciones de las dependencias entre capas.=== docs/adr/ADR-006.md ===\n# ADR-006: La consulta de taller devuelve Optional en lugar de null\n\n**Estado:** Aceptada\n**Fecha:** 2026-12-03\n\n## Contexto\nActualmente, el método de consulta de taller en `ConsultaService` devuelve `null` cuando el identificador del taller no existe (o no fue especificado), obligando a `ConsultaController` a realizar validaciones explícitas contra `null` y exponiendo el flujo a posibles `NullPointerException`.\n\n## Decisión\nEl método de consulta en `ConsultaService` (`<nombreDelMetodo>`) devolverá `Optional<Taller>` en lugar de `null` cuando el taller no exista. `ConsultaController` resolverá la ausencia del valor mediante la API de `Optional` (`map`, `orElse`, `ifPresent`, etc.), manteniendo intacto el comportamiento funcional, las rutas HTTP y la vista JTE para el usuario.\n\n## Consecuencias\n* Se elimina el retorno y la comprobación explícita de `null` en `ConsultaService` y `ConsultaController` dentro del caso de uso `UC-004`.\n* No se alteran otros servicios ni casos de uso del sistema.\n* Se deben revisar y actualizar las pruebas de `UC-004` que invoquen directamente al servicio en caso de verse afectadas por el cambio de firma.=== docs/adr/ADR-007.md ===\n# ADR-007: El estado de la inscripción se modela como enum con `@Enumerated(EnumType.STRING)`\n\n**Estado:** Aceptada\n**Fecha:** 2026-12-03\n\n## Contexto\n\nActualmente, el estado de una inscripción en la entidad `Inscripcion` se modela mediante un campo `String` (`estado`) acompañado de las constantes públicas `Inscripcion.VIGENTE` e `Inscripcion.CANCELADA`. Este diseño permite asignar cadenas arbitrarias fuera del dominio en tiempo de compilación, debilita el tipado en los métodos de consulta de `InscripcionRepository` y obliga a realizar comparaciones textuales manuales en las reglas de negocio.\n\n## Decisión\n\n- Se reemplaza el atributo `String estado` y las constantes textuales `VIGENTE` y `CANCELADA` de `Inscripcion` por un tipo enumerado `EstadoInscripcion` en el paquete `edu.unam.talleres.modelo` con los valores `VIGENTE` y `CANCELADA`.\n- El campo `estado` en `Inscripcion` se anota con `@Enumerated(EnumType.STRING)` y `@Column(length = 20, nullable = false)` para persistir los nombres literales (`\"VIGENTE\"`, `\"CANCELADA\"`) en la columna existente, manteniendo plena compatibilidad con la migración `V002__create_inscripcion_table.sql` y con `spring.jpa.hibernate.ddl-auto=validate`.\n- Se actualizan el constructor y el método `cancelar()` de `Inscripcion`, las consultas derivadas de `InscripcionRepository` y los servicios de los casos de uso afectados (`UC-002` inscripción, `UC-003` cancelación y `UC-004` consulta de inscriptos) para operar con `EstadoInscripcion`.\n- Se conservan sin cambios las reglas de negocio (`UC-002 BR-004`, `UC-003 BR-001`, `UC-003 BR-002`), los mensajes de excepción, las rutas HTTP y las plantillas JTE.\n\n## Consecuencias\n\n- Se garantiza seguridad de tipos (*type safety*) en tiempo de compilación para los estados de una inscripción en todo el modelo, repositorio y servicios.\n- No se requiere crear una nueva migración de Flyway ni modificar el esquema de la base de datos.\n- Se deben actualizar las pruebas unitarias (`InscripcionTest`) y las pruebas de integración de `UC-002`, `UC-003` y `UC-004` para utilizar `EstadoInscripcion` en lugar de las constantes `String` anteriores.=== docs/adr/ADR-008.md ===\n# ADR-008: Traducción de la excepción de concurrencia optimista a una excepción de dominio\n\n**Estado:** Aceptada\n**Fecha:** 2026-12-04\n\n## Contexto\n\n`ADR-003` establece que el control de concurrencia sobre `Taller` es optimista y que, si la versión cambia durante la operación, debe fallar con una excepción de dominio sin confirmar datos. Sin embargo, actualmente `InscripcionController` (`UC-002`) y `CancelacionController` (`UC-003`) capturan directamente `org.springframework.orm.ObjectOptimisticLockingFailureException`, acoplando la capa de presentación a una excepción de infraestructura de Spring.\n\nAdemás, el conflicto de bloqueo optimista se detecta al confirmar (*commit*) la transacción de JPA, es decir, después de que finaliza el cuerpo de un método anotado con `@Transactional`. Un bloque `try/catch` ubicado dentro del mismo método `@Transactional` no llega a interceptar la excepción.\n\n## Decisión\n\nEsta decisión complementa a `ADR-003`.\n\n- Se crea la excepción de dominio no verificada `ConflictoDeConcurrenciaException` (que extiende `RuntimeException`) en el paquete `edu.unam.talleres.modelo`.\n- En `InscripcionService` (`UC-002`) y `CancelacionService` (`UC-003`), los métodos públicos que modifican un taller versionado dejan de usar `@Transactional` en su firma y gestionan el límite transaccional de forma programática mediante `TransactionTemplate` inyectado por constructor.\n- La ejecución de `transactionTemplate.executeWithoutResult(...)` se envuelve en un bloque `try/catch` que intercepta `OptimisticLockingFailureException` (lo que incluye `ObjectOptimisticLockingFailureException`) al confirmarse la transacción y la traduce lanzando `ConflictoDeConcurrenciaException` preservando la causa original.\n- `InscripcionController` y `CancelacionController` dejan de importar y capturar excepciones de Spring (`ObjectOptimisticLockingFailureException`) y pasan a capturar únicamente `ConflictoDeConcurrenciaException`, manteniendo sin cambios el comportamiento funcional, las rutas HTTP, las vistas JTE y los mensajes mostrados al bedel.\n\n## Consecuencias\n\n- La capa de controladores queda desacoplada de las excepciones de persistencia de Spring y depende únicamente del servicio, los DTOs y el modelo, cumpliendo las reglas de `ArquitecturaTest`.\n- La traducción de la excepción se produce efectivamente en el borde de la transacción, garantizando que el conflicto real en base de datos llegue como `ConflictoDeConcurrenciaException`.\n- Se deben regenerar las pruebas de `UC-002` (y revisar las de `UC-003`) que simulaban el conflicto lanzando `ObjectOptimisticLockingFailureException` desde el servicio.\n- Se debe agregar una prueba de integración de concurrencia real (con dos operaciones simultáneas sobre el mismo taller y sin mocks) que verifique que la excepción recibida es `ConflictoDeConcurrenciaException`.=== docs/adr/ADR-009.md ===\n# ADR-009: Uso de `Clock` inyectado para la validación de fechas\n\n**Estado:** Aceptada\n**Fecha:** 2026-12-07\n\n## Contexto\n\nActualmente, la entidad `Taller` dispone de una fecha de inicio, sin establecer una fecha límite de inscripción independiente. Se requiere incorporar dicha fecha para controlar el período durante el cual un taller puede recibir inscripciones, afectando los casos de uso `UC-001` (alta de un taller) y `UC-002` (inscripción de un participante).\n\nEsta funcionalidad establece las siguientes reglas de negocio:\n\n- Al dar de alta un taller, la fecha de alta debe ser estrictamente anterior a la fecha límite de inscripción, y esta debe ser menor o igual a la fecha de inicio del taller.\n- Se permite la inscripción de participantes hasta la fecha límite de inscripción inclusive.\n- Al inscribir un participante, solo se ofrecen los talleres cuya inscripción se encuentra abierta.\n\nEl uso directo de `LocalDate.now()` en las entidades genera una dependencia del reloj del sistema, dificulta la ejecución de pruebas deterministas y puede producir comportamientos diferentes según la zona horaria del entorno de ejecución.\n\n## Decisión\n\n- Se configura un bean de Spring de tipo `java.time.Clock` mediante `Clock.system(ZoneId.of(\"America/Argentina/Buenos_Aires\"))` como fuente de tiempo de la aplicación.\n- Se inyecta `Clock` mediante constructor en los servicios que necesiten obtener la fecha actual, utilizando `LocalDate.now(clock)`.\n- Las entidades reciben la fecha actual como parámetro en los métodos y constructores que la requieran para validar las reglas de negocio, eliminando las llamadas directas a `LocalDate.now()` dentro del modelo de dominio.\n- Las validaciones de negocio dependientes de la fecha se mantienen en el modelo de dominio, respetando la arquitectura por capas establecida en `ADR-005`.\n- Se conservan las reglas de negocio existentes que no se ven afectadas por la incorporación de la fecha límite de inscripción.\n\n## Consecuencias\n\n- Las entidades quedan desacopladas del reloj del sistema y mantienen su independencia respecto de Spring.\n- La aplicación utiliza una zona horaria consistente, independientemente del entorno de ejecución.\n- Se deben actualizar las especificaciones de `UC-001` y `UC-002` y el modelo de entidades para incorporar la fecha límite de inscripción y sus reglas de negocio.\n- Se requiere una nueva migración de Flyway que incorpore la fecha límite de inscripción y asigne un valor válido a los talleres existentes, sin modificar las migraciones anteriores.\n- Se deben actualizar las pruebas afectadas y utilizar `Clock.fixed()` cuando corresponda para verificar de manera determinista las reglas de negocio y los casos límite de inscripción.",
+              "exit": 0,
+              "truncated": false
+            },
+            "title": "for f in docs/adr/*.md; do echo \"=== $f ===\"; cat \"$f\"; done",
+            "time": {
+              "start": 1796739648252,
+              "end": 1796739648266
+            }
+          },
+          "id": "prt_256074a52001lSw8CxVo0pHH0P",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_256073cea001u24uAnHixIhK6S"
+        },
+        {
+          "reason": "tool-calls",
+          "snapshot": "5e08e3bc14949eb0e1f0093096abbea23bcd9ca7",
+          "type": "step-finish",
+          "tokens": {
+            "total": 15967,
+            "input": 2110,
+            "output": 113,
+            "reasoning": 48,
+            "cache": {
+              "write": 0,
+              "read": 13696
+            }
+          },
+          "cost": 0,
+          "id": "prt_256074b790015Vfv8bAa8kPp5J",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_256073cea001u24uAnHixIhK6S"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_256070f200011G4J0ojWbqzzFl",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "/home/sebarodgz/Proyectos/integrador-talleres",
+          "root": "/home/sebarodgz/Proyectos/integrador-talleres"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 24677,
+          "input": 8702,
+          "output": 118,
+          "reasoning": 113,
+          "cache": {
+            "write": 0,
+            "read": 15744
+          }
+        },
+        "modelID": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "time": {
+          "created": 1796739648662,
+          "completed": 1796739654633
+        },
+        "finish": "tool-calls",
+        "id": "msg_256074c96001L0nhHMvaWZAAbk",
+        "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe"
+      },
+      "parts": [
+        {
+          "snapshot": "5e08e3bc14949eb0e1f0093096abbea23bcd9ca7",
+          "type": "step-start",
+          "id": "prt_2560757a9001WEkFI7be7Rcadg",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_256074c96001L0nhHMvaWZAAbk"
+        },
+        {
+          "type": "reasoning",
+          "text": "UC-005 is Draft status. It requires closing inscriptions manually. Entity model currently has TALLER without a \"closed\" flag. I need to update entity model to include the closure state. But is UC-005 draft? Entity model should reflect requirements + approved use cases. FR-005 is Open. The skill says base on requirements.md. But the existing model seems out of date regarding UC-005. Let me check code/migrations to see actual schema.\n\nAlso ADR-009 mentions fecha límite already added. Let me inspect migrations and entities.",
+          "time": {
+            "start": 1796739651502,
+            "end": 1796739653142
+          },
+          "id": "prt_2560757ae001DCwS4UzcAHUS6A",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_256074c96001L0nhHMvaWZAAbk"
+        },
+        {
+          "type": "tool",
+          "tool": "bash",
+          "callID": "call_229c193b2f8942d2923781fb",
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "ls src/main/resources/db/migration/ && echo \"---\" && for f in src/main/resources/db/migration/*.sql; do echo \"=== $f ===\"; cat \"$f\"; done"
+            },
+            "output": "V001__create_taller_table.sql\nV002__create_inscripcion_table.sql\nV003__add_fecha_limite_inscripcion_to_taller.sql\n---\n=== src/main/resources/db/migration/V001__create_taller_table.sql ===\nCREATE SEQUENCE taller_seq START WITH 1 INCREMENT BY 1;\n\nCREATE TABLE taller (\n    id BIGINT DEFAULT NEXT VALUE FOR taller_seq NOT NULL,\n    nombre VARCHAR(100) NOT NULL,\n    fecha DATE NOT NULL,\n    cupo INTEGER NOT NULL,\n    version BIGINT NOT NULL,\n    CONSTRAINT pk_taller PRIMARY KEY (id),\n    CONSTRAINT ck_taller_cupo CHECK (cupo BETWEEN 1 AND 100)\n);\n=== src/main/resources/db/migration/V002__create_inscripcion_table.sql ===\nCREATE SEQUENCE inscripcion_seq START WITH 1 INCREMENT BY 1;\n\nCREATE TABLE inscripcion (\n    id BIGINT DEFAULT NEXT VALUE FOR inscripcion_seq NOT NULL,\n    taller_id BIGINT NOT NULL,\n    nombre VARCHAR(100) NOT NULL,\n    documento VARCHAR(9) NOT NULL,\n    estado VARCHAR(20) NOT NULL,\n    CONSTRAINT pk_inscripcion PRIMARY KEY (id),\n    CONSTRAINT fk_inscripcion_taller FOREIGN KEY (taller_id) REFERENCES taller (id),\n    CONSTRAINT ck_inscripcion_estado CHECK (estado IN ('VIGENTE', 'CANCELADA'))\n);\n=== src/main/resources/db/migration/V003__add_fecha_limite_inscripcion_to_taller.sql ===\nALTER TABLE taller ADD COLUMN fecha_limite_inscripcion DATE;\n\nUPDATE taller SET fecha_limite_inscripcion = fecha WHERE fecha_limite_inscripcion IS NULL;\n\nALTER TABLE taller ALTER COLUMN fecha_limite_inscripcion SET DEFAULT (CURRENT_DATE + 1);\nALTER TABLE taller ALTER COLUMN fecha_limite_inscripcion SET NOT NULL;\n\nALTER TABLE taller ADD CONSTRAINT ck_taller_fecha_limite\n    CHECK (fecha_limite_inscripcion <= fecha);\n",
+            "metadata": {
+              "output": "V001__create_taller_table.sql\nV002__create_inscripcion_table.sql\nV003__add_fecha_limite_inscripcion_to_taller.sql\n---\n=== src/main/resources/db/migration/V001__create_taller_table.sql ===\nCREATE SEQUENCE taller_seq START WITH 1 INCREMENT BY 1;\n\nCREATE TABLE taller (\n    id BIGINT DEFAULT NEXT VALUE FOR taller_seq NOT NULL,\n    nombre VARCHAR(100) NOT NULL,\n    fecha DATE NOT NULL,\n    cupo INTEGER NOT NULL,\n    version BIGINT NOT NULL,\n    CONSTRAINT pk_taller PRIMARY KEY (id),\n    CONSTRAINT ck_taller_cupo CHECK (cupo BETWEEN 1 AND 100)\n);\n=== src/main/resources/db/migration/V002__create_inscripcion_table.sql ===\nCREATE SEQUENCE inscripcion_seq START WITH 1 INCREMENT BY 1;\n\nCREATE TABLE inscripcion (\n    id BIGINT DEFAULT NEXT VALUE FOR inscripcion_seq NOT NULL,\n    taller_id BIGINT NOT NULL,\n    nombre VARCHAR(100) NOT NULL,\n    documento VARCHAR(9) NOT NULL,\n    estado VARCHAR(20) NOT NULL,\n    CONSTRAINT pk_inscripcion PRIMARY KEY (id),\n    CONSTRAINT fk_inscripcion_taller FOREIGN KEY (taller_id) REFERENCES taller (id),\n    CONSTRAINT ck_inscripcion_estado CHECK (estado IN ('VIGENTE', 'CANCELADA'))\n);\n=== src/main/resources/db/migration/V003__add_fecha_limite_inscripcion_to_taller.sql ===\nALTER TABLE taller ADD COLUMN fecha_limite_inscripcion DATE;\n\nUPDATE taller SET fecha_limite_inscripcion = fecha WHERE fecha_limite_inscripcion IS NULL;\n\nALTER TABLE taller ALTER COLUMN fecha_limite_inscripcion SET DEFAULT (CURRENT_DATE + 1);\nALTER TABLE taller ALTER COLUMN fecha_limite_inscripcion SET NOT NULL;\n\nALTER TABLE taller ADD CONSTRAINT ck_taller_fecha_limite\n    CHECK (fecha_limite_inscripcion <= fecha);\n",
+              "exit": 0,
+              "truncated": false
+            },
+            "title": "ls src/main/resources/db/migration/ && echo \"---\" && for f in src/main/resources/db/migration/*.sql; do echo \"=== $f ===\"; cat \"$f\"; done",
+            "time": {
+              "start": 1796739653732,
+              "end": 1796739653740
+            }
+          },
+          "id": "prt_256075e1e0012mRWOgc26j5O5I",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_256074c96001L0nhHMvaWZAAbk"
+        },
+        {
+          "type": "tool",
+          "tool": "bash",
+          "callID": "call_8b9c499955e44cd8a8ade835",
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "find src/main/java -name '*.java' | sort"
+            },
+            "output": "src/main/java/edu/unam/talleres/controlador/CancelacionController.java\nsrc/main/java/edu/unam/talleres/controlador/ConsultaController.java\nsrc/main/java/edu/unam/talleres/controlador/InicioController.java\nsrc/main/java/edu/unam/talleres/controlador/InscripcionController.java\nsrc/main/java/edu/unam/talleres/controlador/TallerController.java\nsrc/main/java/edu/unam/talleres/dto/ConsultaFormulario.java\nsrc/main/java/edu/unam/talleres/dto/FormularioAltaTaller.java\nsrc/main/java/edu/unam/talleres/dto/FormularioCancelacion.java\nsrc/main/java/edu/unam/talleres/dto/FormularioInscripcion.java\nsrc/main/java/edu/unam/talleres/dto/InscripcionOpcion.java\nsrc/main/java/edu/unam/talleres/dto/InscriptoOpcion.java\nsrc/main/java/edu/unam/talleres/dto/TallerOpcion.java\nsrc/main/java/edu/unam/talleres/modelo/ConflictoDeConcurrenciaException.java\nsrc/main/java/edu/unam/talleres/modelo/EstadoInscripcion.java\nsrc/main/java/edu/unam/talleres/modelo/InscripcionException.java\nsrc/main/java/edu/unam/talleres/modelo/Inscripcion.java\nsrc/main/java/edu/unam/talleres/modelo/TallerException.java\nsrc/main/java/edu/unam/talleres/modelo/Taller.java\nsrc/main/java/edu/unam/talleres/repositorio/InscripcionRepository.java\nsrc/main/java/edu/unam/talleres/repositorio/TallerRepository.java\nsrc/main/java/edu/unam/talleres/servicio/CancelacionService.java\nsrc/main/java/edu/unam/talleres/servicio/ConsultaService.java\nsrc/main/java/edu/unam/talleres/servicio/InscripcionService.java\nsrc/main/java/edu/unam/talleres/servicio/TallerService.java\nsrc/main/java/edu/unam/talleres/TalleresApplication.java\nsrc/main/java/edu/unam/talleres/UseCase.java\n",
+            "metadata": {
+              "output": "src/main/java/edu/unam/talleres/controlador/CancelacionController.java\nsrc/main/java/edu/unam/talleres/controlador/ConsultaController.java\nsrc/main/java/edu/unam/talleres/controlador/InicioController.java\nsrc/main/java/edu/unam/talleres/controlador/InscripcionController.java\nsrc/main/java/edu/unam/talleres/controlador/TallerController.java\nsrc/main/java/edu/unam/talleres/dto/ConsultaFormulario.java\nsrc/main/java/edu/unam/talleres/dto/FormularioAltaTaller.java\nsrc/main/java/edu/unam/talleres/dto/FormularioCancelacion.java\nsrc/main/java/edu/unam/talleres/dto/FormularioInscripcion.java\nsrc/main/java/edu/unam/talleres/dto/InscripcionOpcion.java\nsrc/main/java/edu/unam/talleres/dto/InscriptoOpcion.java\nsrc/main/java/edu/unam/talleres/dto/TallerOpcion.java\nsrc/main/java/edu/unam/talleres/modelo/ConflictoDeConcurrenciaException.java\nsrc/main/java/edu/unam/talleres/modelo/EstadoInscripcion.java\nsrc/main/java/edu/unam/talleres/modelo/InscripcionException.java\nsrc/main/java/edu/unam/talleres/modelo/Inscripcion.java\nsrc/main/java/edu/unam/talleres/modelo/TallerException.java\nsrc/main/java/edu/unam/talleres/modelo/Taller.java\nsrc/main/java/edu/unam/talleres/repositorio/InscripcionRepository.java\nsrc/main/java/edu/unam/talleres/repositorio/TallerRepository.java\nsrc/main/java/edu/unam/talleres/servicio/CancelacionService.java\nsrc/main/java/edu/unam/talleres/servicio/ConsultaService.java\nsrc/main/java/edu/unam/talleres/servicio/InscripcionService.java\nsrc/main/java/edu/unam/talleres/servicio/TallerService.java\nsrc/main/java/edu/unam/talleres/TalleresApplication.java\nsrc/main/java/edu/unam/talleres/UseCase.java\n",
+              "exit": 0,
+              "truncated": false
+            },
+            "title": "find src/main/java -name '*.java' | sort",
+            "time": {
+              "start": 1796739654076,
+              "end": 1796739654180
+            }
+          },
+          "id": "prt_256076034001JW4oJTwpGCVv4t",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_256074c96001L0nhHMvaWZAAbk"
+        },
+        {
+          "reason": "tool-calls",
+          "snapshot": "5e08e3bc14949eb0e1f0093096abbea23bcd9ca7",
+          "type": "step-finish",
+          "tokens": {
+            "total": 24677,
+            "input": 8702,
+            "output": 118,
+            "reasoning": 113,
+            "cache": {
+              "write": 0,
+              "read": 15744
+            }
+          },
+          "cost": 0,
+          "id": "prt_256076322001wKAxHZxYR7buOO",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_256074c96001L0nhHMvaWZAAbk"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_256070f200011G4J0ojWbqzzFl",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "/home/sebarodgz/Proyectos/integrador-talleres",
+          "root": "/home/sebarodgz/Proyectos/integrador-talleres"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 25794,
+          "input": 1342,
+          "output": 132,
+          "reasoning": 0,
+          "cache": {
+            "write": 0,
+            "read": 24320
+          }
+        },
+        "modelID": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "time": {
+          "created": 1796739654648,
+          "completed": 1796739658044
+        },
+        "finish": "tool-calls",
+        "id": "msg_2560763f8001PDrl7mDxJxWDAS",
+        "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe"
+      },
+      "parts": [
+        {
+          "snapshot": "5e08e3bc14949eb0e1f0093096abbea23bcd9ca7",
+          "type": "step-start",
+          "id": "prt_256076bf7001v87YPgPSLcNRIS",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_2560763f8001PDrl7mDxJxWDAS"
+        },
+        {
+          "type": "tool",
+          "tool": "read",
+          "callID": "call_32527e0ae3eb422d8a34df33",
+          "state": {
+            "status": "completed",
+            "input": {
+              "filePath": "/home/sebarodgz/Proyectos/integrador-talleres/src/main/java/edu/unam/talleres/modelo/Taller.java"
+            },
+            "output": "<path>/home/sebarodgz/Proyectos/integrador-talleres/src/main/java/edu/unam/talleres/modelo/Taller.java</path>\n<type>file</type>\n<content>\n1: package edu.unam.talleres.modelo;\n2: \n3: import java.time.LocalDate;\n4: \n5: import jakarta.persistence.Column;\n6: import jakarta.persistence.Entity;\n7: import jakarta.persistence.GeneratedValue;\n8: import jakarta.persistence.GenerationType;\n9: import jakarta.persistence.Id;\n10: import jakarta.persistence.SequenceGenerator;\n11: import jakarta.persistence.Version;\n12: \n13: @Entity\n14: public class Taller {\n15: \n16:     @Id\n17:     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = \"taller_seq\")\n18:     @SequenceGenerator(name = \"taller_seq\", sequenceName = \"taller_seq\", allocationSize = 1)\n19:     private Long id;\n20: \n21:     @Column(length = 100, nullable = false)\n22:     private String nombre;\n23: \n24:     private LocalDate fecha;\n25: \n26:     @Column(name = \"fecha_limite_inscripcion\", nullable = false)\n27:     private LocalDate fechaLimiteInscripcion;\n28: \n29:     private int cupo;\n30: \n31:     @Version\n32:     private long version;\n33: \n34:     protected Taller() {\n35:     }\n36: \n37:     // UC-001 BR-003: el taller nace abierto; no existe otro estado.\n38:     public Taller(String nombre, LocalDate fecha, LocalDate fechaLimiteInscripcion, int cupo,\n39:             LocalDate fechaActual) {\n40:         // UC-001 BR-001: el nombre, la fecha, la fecha límite de inscripción y el cupo\n41:         // son obligatorios.\n42:         if (nombre == null || nombre.isBlank()) {\n43:             throw new TallerException(\"El nombre es obligatorio.\");\n44:         }\n45:         if (fecha == null) {\n46:             throw new TallerException(\"La fecha de inicio es obligatoria.\");\n47:         }\n48:         if (fechaLimiteInscripcion == null) {\n49:             throw new TallerException(\"La fecha límite de inscripción es obligatoria.\");\n50:         }\n51:         // UC-001 BR-004: la fecha límite es estrictamente posterior a la fecha actual\n52:         // y no posterior a la fecha de inicio del taller.\n53:         if (!fechaLimiteInscripcion.isAfter(fechaActual) || fechaLimiteInscripcion.isAfter(fecha)) {\n54:             throw new TallerException(\"La fecha límite de inscripción debe ser posterior a la \"\n55:                     + \"fecha actual y no posterior a la fecha de inicio del taller.\");\n56:         }\n57:         // UC-001 BR-002: el cupo es un entero mayor que cero y menor o igual a cien.\n58:         if (cupo < 1 || cupo > 100) {\n59:             throw new TallerException(\"El cupo debe ser un número entero mayor que cero y menor o igual a cien.\");\n60:         }\n61:         this.nombre = nombre.strip();\n62:         this.fecha = fecha;\n63:         this.fechaLimiteInscripcion = fechaLimiteInscripcion;\n64:         this.cupo = cupo;\n65:     }\n66: \n67:     public Long getId() {\n68:         return id;\n69:     }\n70: \n71:     public String getNombre() {\n72:         return nombre;\n73:     }\n74: \n75:     // UC-002 BR-005: el taller se ofrece solo hasta la fecha límite de inscripción inclusive.\n76:     public boolean inscripcionAbierta(LocalDate fechaActual) {\n77:         return !fechaActual.isAfter(this.fechaLimiteInscripcion);\n78:     }\n79: \n80:     public Inscripcion inscribir(String nombre, String documento, long vigentes, boolean duplicado,\n81:             LocalDate fechaActual) {\n82:         // UC-002 BR-005: solo se aceptan inscripciones hasta la fecha límite inclusive.\n83:         if (!inscripcionAbierta(fechaActual)) {\n84:             throw new InscripcionException(\"La inscripción del taller ya está cerrada.\");\n85:         }\n86:         // UC-002 BR-003: la misma persona no queda dos veces vigente en el mismo taller.\n87:         if (duplicado) {\n88:             throw new InscripcionException(\"La persona ya está inscripta en el taller.\");\n89:         }\n90:         // UC-002 BR-002: no se inscribe si las inscripciones vigentes ya cubren el cupo.\n91:         if (vigentes >= this.cupo) {\n92:             throw new InscripcionException(\"El taller ya no tiene lugar.\");\n93:         }\n94:         return new Inscripcion(this, nombre, documento);\n95:     }\n96: }\n\n(End of file - total 96 lines)\n</content>",
+            "metadata": {
+              "preview": "package edu.unam.talleres.modelo;\n\nimport java.time.LocalDate;\n\nimport jakarta.persistence.Column;\nimport jakarta.persistence.Entity;\nimport jakarta.persistence.GeneratedValue;\nimport jakarta.persistence.GenerationType;\nimport jakarta.persistence.Id;\nimport jakarta.persistence.SequenceGenerator;\nimport jakarta.persistence.Version;\n\n@Entity\npublic class Taller {\n\n    @Id\n    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = \"taller_seq\")\n    @SequenceGenerator(name = \"taller_seq\", sequenceName = \"taller_seq\", allocationSize = 1)\n    private Long id;\n",
+              "truncated": false,
+              "loaded": [],
+              "display": {
+                "type": "file",
+                "path": "/home/sebarodgz/Proyectos/integrador-talleres/src/main/java/edu/unam/talleres/modelo/Taller.java",
+                "text": "package edu.unam.talleres.modelo;\n\nimport java.time.LocalDate;\n\nimport jakarta.persistence.Column;\nimport jakarta.persistence.Entity;\nimport jakarta.persistence.GeneratedValue;\nimport jakarta.persistence.GenerationType;\nimport jakarta.persistence.Id;\nimport jakarta.persistence.SequenceGenerator;\nimport jakarta.persistence.Version;\n\n@Entity\npublic class Taller {\n\n    @Id\n    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = \"taller_seq\")\n    @SequenceGenerator(name = \"taller_seq\", sequenceName = \"taller_seq\", allocationSize = 1)\n    private Long id;\n\n    @Column(length = 100, nullable = false)\n    private String nombre;\n\n    private LocalDate fecha;\n\n    @Column(name = \"fecha_limite_inscripcion\", nullable = false)\n    private LocalDate fechaLimiteInscripcion;\n\n    private int cupo;\n\n    @Version\n    private long version;\n\n    protected Taller() {\n    }\n\n    // UC-001 BR-003: el taller nace abierto; no existe otro estado.\n    public Taller(String nombre, LocalDate fecha, LocalDate fechaLimiteInscripcion, int cupo,\n            LocalDate fechaActual) {\n        // UC-001 BR-001: el nombre, la fecha, la fecha límite de inscripción y el cupo\n        // son obligatorios.\n        if (nombre == null || nombre.isBlank()) {\n            throw new TallerException(\"El nombre es obligatorio.\");\n        }\n        if (fecha == null) {\n            throw new TallerException(\"La fecha de inicio es obligatoria.\");\n        }\n        if (fechaLimiteInscripcion == null) {\n            throw new TallerException(\"La fecha límite de inscripción es obligatoria.\");\n        }\n        // UC-001 BR-004: la fecha límite es estrictamente posterior a la fecha actual\n        // y no posterior a la fecha de inicio del taller.\n        if (!fechaLimiteInscripcion.isAfter(fechaActual) || fechaLimiteInscripcion.isAfter(fecha)) {\n            throw new TallerException(\"La fecha límite de inscripción debe ser posterior a la \"\n                    + \"fecha actual y no posterior a la fecha de inicio del taller.\");\n        }\n        // UC-001 BR-002: el cupo es un entero mayor que cero y menor o igual a cien.\n        if (cupo < 1 || cupo > 100) {\n            throw new TallerException(\"El cupo debe ser un número entero mayor que cero y menor o igual a cien.\");\n        }\n        this.nombre = nombre.strip();\n        this.fecha = fecha;\n        this.fechaLimiteInscripcion = fechaLimiteInscripcion;\n        this.cupo = cupo;\n    }\n\n    public Long getId() {\n        return id;\n    }\n\n    public String getNombre() {\n        return nombre;\n    }\n\n    // UC-002 BR-005: el taller se ofrece solo hasta la fecha límite de inscripción inclusive.\n    public boolean inscripcionAbierta(LocalDate fechaActual) {\n        return !fechaActual.isAfter(this.fechaLimiteInscripcion);\n    }\n\n    public Inscripcion inscribir(String nombre, String documento, long vigentes, boolean duplicado,\n            LocalDate fechaActual) {\n        // UC-002 BR-005: solo se aceptan inscripciones hasta la fecha límite inclusive.\n        if (!inscripcionAbierta(fechaActual)) {\n            throw new InscripcionException(\"La inscripción del taller ya está cerrada.\");\n        }\n        // UC-002 BR-003: la misma persona no queda dos veces vigente en el mismo taller.\n        if (duplicado) {\n            throw new InscripcionException(\"La persona ya está inscripta en el taller.\");\n        }\n        // UC-002 BR-002: no se inscribe si las inscripciones vigentes ya cubren el cupo.\n        if (vigentes >= this.cupo) {\n            throw new InscripcionException(\"El taller ya no tiene lugar.\");\n        }\n        return new Inscripcion(this, nombre, documento);\n    }\n}",
+                "lineStart": 1,
+                "lineEnd": 96,
+                "totalLines": 96,
+                "truncated": false
+              }
+            },
+            "title": "src/main/java/edu/unam/talleres/modelo/Taller.java",
+            "time": {
+              "start": 1796739657148,
+              "end": 1796739657374
+            }
+          },
+          "id": "prt_256076c33001QofMnVYjnV40ko",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_2560763f8001PDrl7mDxJxWDAS"
+        },
+        {
+          "type": "tool",
+          "tool": "read",
+          "callID": "call_08c74968b61949b0b9551917",
+          "state": {
+            "status": "completed",
+            "input": {
+              "filePath": "/home/sebarodgz/Proyectos/integrador-talleres/src/main/java/edu/unam/talleres/modelo/Inscripcion.java"
+            },
+            "output": "<path>/home/sebarodgz/Proyectos/integrador-talleres/src/main/java/edu/unam/talleres/modelo/Inscripcion.java</path>\n<type>file</type>\n<content>\n1: package edu.unam.talleres.modelo;\n2: \n3: import jakarta.persistence.Column;\n4: import jakarta.persistence.Entity;\n5: import jakarta.persistence.EnumType;\n6: import jakarta.persistence.Enumerated;\n7: import jakarta.persistence.FetchType;\n8: import jakarta.persistence.GeneratedValue;\n9: import jakarta.persistence.GenerationType;\n10: import jakarta.persistence.Id;\n11: import jakarta.persistence.JoinColumn;\n12: import jakarta.persistence.ManyToOne;\n13: import jakarta.persistence.SequenceGenerator;\n14: \n15: @Entity\n16: public class Inscripcion {\n17: \n18:     @Id\n19:     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = \"inscripcion_seq\")\n20:     @SequenceGenerator(name = \"inscripcion_seq\", sequenceName = \"inscripcion_seq\", allocationSize = 1)\n21:     private Long id;\n22: \n23:     @ManyToOne(fetch = FetchType.LAZY, optional = false)\n24:     @JoinColumn(name = \"taller_id\", nullable = false)\n25:     private Taller taller;\n26: \n27:     @Column(length = 100, nullable = false)\n28:     private String nombre;\n29: \n30:     @Column(length = 9, nullable = false)\n31:     private String documento;\n32: \n33:     @Enumerated(EnumType.STRING)\n34:     @Column(length = 20, nullable = false)\n35:     private EstadoInscripcion estado;\n36: \n37:     protected Inscripcion() {\n38:     }\n39: \n40:     public Inscripcion(Taller taller, String nombre, String documento) {\n41:         // UC-002 BR-001: el taller, el nombre y el documento son obligatorios.\n42:         if (taller == null) {\n43:             throw new InscripcionException(\"El taller es obligatorio.\");\n44:         }\n45:         if (nombre == null || nombre.isBlank()) {\n46:             throw new InscripcionException(\"El nombre es obligatorio.\");\n47:         }\n48:         if (documento == null || documento.isBlank()) {\n49:             throw new InscripcionException(\"El documento es obligatorio.\");\n50:         }\n51:         this.taller = taller;\n52:         this.nombre = nombre.strip();\n53:         this.documento = documento.strip();\n54:         // UC-002 BR-004: la inscripción nace vigente.\n55:         this.estado = EstadoInscripcion.VIGENTE;\n56:     }\n57: \n58:     public Long getId() {\n59:         return id;\n60:     }\n61: \n62:     public Taller getTaller() {\n63:         return taller;\n64:     }\n65: \n66:     public String getNombre() {\n67:         return nombre;\n68:     }\n69: \n70:     public String getDocumento() {\n71:         return documento;\n72:     }\n73: \n74:     public void cancelar() {\n75:         // UC-003 BR-001: solo una inscripción en estado vigente puede pasar a cancelada.\n76:         if (this.estado != EstadoInscripcion.VIGENTE) {\n77:             throw new InscripcionException(\"La inscripción ya no está vigente.\");\n78:         }\n79:         // UC-003 BR-002: la inscripción no se borra, se conserva como constancia sin vigencia.\n80:         this.estado = EstadoInscripcion.CANCELADA;\n81:     }\n82: }\n\n(End of file - total 82 lines)\n</content>",
+            "metadata": {
+              "preview": "package edu.unam.talleres.modelo;\n\nimport jakarta.persistence.Column;\nimport jakarta.persistence.Entity;\nimport jakarta.persistence.EnumType;\nimport jakarta.persistence.Enumerated;\nimport jakarta.persistence.FetchType;\nimport jakarta.persistence.GeneratedValue;\nimport jakarta.persistence.GenerationType;\nimport jakarta.persistence.Id;\nimport jakarta.persistence.JoinColumn;\nimport jakarta.persistence.ManyToOne;\nimport jakarta.persistence.SequenceGenerator;\n\n@Entity\npublic class Inscripcion {\n\n    @Id\n    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = \"inscripcion_seq\")\n    @SequenceGenerator(name = \"inscripcion_seq\", sequenceName = \"inscripcion_seq\", allocationSize = 1)",
+              "truncated": false,
+              "loaded": [],
+              "display": {
+                "type": "file",
+                "path": "/home/sebarodgz/Proyectos/integrador-talleres/src/main/java/edu/unam/talleres/modelo/Inscripcion.java",
+                "text": "package edu.unam.talleres.modelo;\n\nimport jakarta.persistence.Column;\nimport jakarta.persistence.Entity;\nimport jakarta.persistence.EnumType;\nimport jakarta.persistence.Enumerated;\nimport jakarta.persistence.FetchType;\nimport jakarta.persistence.GeneratedValue;\nimport jakarta.persistence.GenerationType;\nimport jakarta.persistence.Id;\nimport jakarta.persistence.JoinColumn;\nimport jakarta.persistence.ManyToOne;\nimport jakarta.persistence.SequenceGenerator;\n\n@Entity\npublic class Inscripcion {\n\n    @Id\n    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = \"inscripcion_seq\")\n    @SequenceGenerator(name = \"inscripcion_seq\", sequenceName = \"inscripcion_seq\", allocationSize = 1)\n    private Long id;\n\n    @ManyToOne(fetch = FetchType.LAZY, optional = false)\n    @JoinColumn(name = \"taller_id\", nullable = false)\n    private Taller taller;\n\n    @Column(length = 100, nullable = false)\n    private String nombre;\n\n    @Column(length = 9, nullable = false)\n    private String documento;\n\n    @Enumerated(EnumType.STRING)\n    @Column(length = 20, nullable = false)\n    private EstadoInscripcion estado;\n\n    protected Inscripcion() {\n    }\n\n    public Inscripcion(Taller taller, String nombre, String documento) {\n        // UC-002 BR-001: el taller, el nombre y el documento son obligatorios.\n        if (taller == null) {\n            throw new InscripcionException(\"El taller es obligatorio.\");\n        }\n        if (nombre == null || nombre.isBlank()) {\n            throw new InscripcionException(\"El nombre es obligatorio.\");\n        }\n        if (documento == null || documento.isBlank()) {\n            throw new InscripcionException(\"El documento es obligatorio.\");\n        }\n        this.taller = taller;\n        this.nombre = nombre.strip();\n        this.documento = documento.strip();\n        // UC-002 BR-004: la inscripción nace vigente.\n        this.estado = EstadoInscripcion.VIGENTE;\n    }\n\n    public Long getId() {\n        return id;\n    }\n\n    public Taller getTaller() {\n        return taller;\n    }\n\n    public String getNombre() {\n        return nombre;\n    }\n\n    public String getDocumento() {\n        return documento;\n    }\n\n    public void cancelar() {\n        // UC-003 BR-001: solo una inscripción en estado vigente puede pasar a cancelada.\n        if (this.estado != EstadoInscripcion.VIGENTE) {\n            throw new InscripcionException(\"La inscripción ya no está vigente.\");\n        }\n        // UC-003 BR-002: la inscripción no se borra, se conserva como constancia sin vigencia.\n        this.estado = EstadoInscripcion.CANCELADA;\n    }\n}",
+                "lineStart": 1,
+                "lineEnd": 82,
+                "totalLines": 82,
+                "truncated": false
+              }
+            },
+            "title": "src/main/java/edu/unam/talleres/modelo/Inscripcion.java",
+            "time": {
+              "start": 1796739657665,
+              "end": 1796739657685
+            }
+          },
+          "id": "prt_256076ded001vAeRnMf1SmWl50",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_2560763f8001PDrl7mDxJxWDAS"
+        },
+        {
+          "reason": "tool-calls",
+          "snapshot": "5e08e3bc14949eb0e1f0093096abbea23bcd9ca7",
+          "type": "step-finish",
+          "tokens": {
+            "total": 25794,
+            "input": 1342,
+            "output": 132,
+            "reasoning": 0,
+            "cache": {
+              "write": 0,
+              "read": 24320
+            }
+          },
+          "cost": 0,
+          "id": "prt_25607709f001wq3nrezLk7sMyt",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_2560763f8001PDrl7mDxJxWDAS"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_256070f200011G4J0ojWbqzzFl",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "/home/sebarodgz/Proyectos/integrador-talleres",
+          "root": "/home/sebarodgz/Proyectos/integrador-talleres"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 28710,
+          "input": 2256,
+          "output": 137,
+          "reasoning": 717,
+          "cache": {
+            "write": 0,
+            "read": 25600
+          }
+        },
+        "modelID": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "time": {
+          "created": 1796739658078,
+          "completed": 1796739673343
+        },
+        "finish": "tool-calls",
+        "id": "msg_25607715e0013tYxcIHA1B4y63",
+        "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe"
+      },
+      "parts": [
+        {
+          "snapshot": "5e08e3bc14949eb0e1f0093096abbea23bcd9ca7",
+          "type": "step-start",
+          "id": "prt_256077ed8001oPcl2ZHT6E30R3",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_25607715e0013tYxcIHA1B4y63"
+        },
+        {
+          "type": "reasoning",
+          "text": "The entity model currently matches the code (no \"closed\" flag). UC-005 is Draft, not yet implemented. The task: create or update entity model based on requirements. Should I add the closure flag for FR-005/UC-005? The entity model is source of truth; the requirements include FR-005. UC-005 draft requires a state for closed inscriptions. If entity model should reflect requirements, likely yes: add `inscripciones_cerradas` Boolean to TALLER. But the draft UC says \"taller cuyas inscripciones siguen abiertas\" — needs a flag. However, code doesn't have it. The skill says update based on requirements. I think we should add the column so the model covers FR-005, since requirements are source of truth. But is that \"modifying\" based on a Draft spec? Let me consider ADR-009 explicitly says \"Se deben actualizar ... el modelo de entidades para incorporar la fecha límite de inscripción\" — already done.\n\nFR-005 is in requirements, so the entity model should be able to represent closing. The current model cannot. So I should add `inscripciones_cerradas` boolean. Data type Boolean, validation Not Null. Naming? Code uses fields Spanish. Perhaps `inscripciones_cerradas`. The entity \"nace abierta\" means default false.\n\nAlso the model's constraints need update: \"inscripción abierta\" now = not manually closed and deadline not expired. And UC-005 says manual closure only before deadline.\n\nBut wait—do I need to be careful not to invent schema? The task explicitly is to update entity model from requirements. FR-005 demands closing manually. Modeling it requires persistent state. So yes.\n\nLet me also review the instruction constraints: every entity in ER has table, headings UPPERCASE, 5 columns, types from set, validation from closed set. Current has `version` attribute Not Null — is that okay? Validation vocabulary doesn't include a \"version\" rule. \"Not Null\" is acceptable. But is `version` an attribute worth documenting? It's in entity. Keep it.\n\nPotential issue: existing `estado` String type with Values VIGENTE, CANCELADA. ADR-007 uses enum but data type table says no Enum; String 20 is correct per skill. Good.\n\nAdd TALLER attribute `inscripciones_cerradas` Boolean 1 Not Null. Description: \"Indica si el bedel cerró manualmente las inscripciones\". Then update constraint text.\n\nShould I add constraints. Yes.\n\nAlso validate: every FK has relationship line — only taller_id. Good.\n\nNeed TodoWrite per skill workflow: one task per entity. Two entities.\n\nLet me write the updated document. Use Spanish descriptions consistent with existing.\n\nShould I change fecha description etc? Fine.\n\nConstraint wording:\n- TALLER: La fecha límite ... The new: \"El cierre manual de inscripciones solo se admite mientras la inscripción siga abierta y la fecha actual sea estrictamente anterior a la fecha límite de inscripción. Cerrar las inscripciones no cancela ni modifica las inscripciones existentes.\"\n- INSCRIPCION constraints unchanged.\n\nAlso add note about \"inscripción abierta\" = no cerrada manualmente y fecha límite no vencida.\n\nLet me create todos and edit.",
+          "time": {
+            "start": 1796739661535,
+            "end": 1796739671805
+          },
+          "id": "prt_256077edf001RH4ZrAN8kOKaH5",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_25607715e0013tYxcIHA1B4y63"
+        },
+        {
+          "type": "tool",
+          "tool": "todowrite",
+          "callID": "call_39dbe6c64aec46448abb5f00",
+          "state": {
+            "status": "completed",
+            "input": {
+              "todos": [
+                {
+                  "content": "Actualizar diagrama ER y entidad TALLER (cierre manual de inscripciones, FR-005)",
+                  "status": "in_progress",
+                  "priority": "high"
+                },
+                {
+                  "content": "Revisar entidad INSCRIPCION",
+                  "status": "pending",
+                  "priority": "medium"
+                },
+                {
+                  "content": "Validar estructura del documento contra reglas del skill",
+                  "status": "pending",
+                  "priority": "high"
+                }
+              ]
+            },
+            "output": "[\n  {\n    \"content\": \"Actualizar diagrama ER y entidad TALLER (cierre manual de inscripciones, FR-005)\",\n    \"status\": \"in_progress\",\n    \"priority\": \"high\"\n  },\n  {\n    \"content\": \"Revisar entidad INSCRIPCION\",\n    \"status\": \"pending\",\n    \"priority\": \"medium\"\n  },\n  {\n    \"content\": \"Validar estructura del documento contra reglas del skill\",\n    \"status\": \"pending\",\n    \"priority\": \"high\"\n  }\n]",
+            "metadata": {
+              "todos": [
+                {
+                  "content": "Actualizar diagrama ER y entidad TALLER (cierre manual de inscripciones, FR-005)",
+                  "status": "in_progress",
+                  "priority": "high"
+                },
+                {
+                  "content": "Revisar entidad INSCRIPCION",
+                  "status": "pending",
+                  "priority": "medium"
+                },
+                {
+                  "content": "Validar estructura del documento contra reglas del skill",
+                  "status": "pending",
+                  "priority": "high"
+                }
+              ],
+              "truncated": false
+            },
+            "title": "3 todos",
+            "time": {
+              "start": 1796739673004,
+              "end": 1796739673014
+            }
+          },
+          "id": "prt_25607a7010013FSfPNQfQk1tiV",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_25607715e0013tYxcIHA1B4y63"
+        },
+        {
+          "reason": "tool-calls",
+          "snapshot": "5e08e3bc14949eb0e1f0093096abbea23bcd9ca7",
+          "type": "step-finish",
+          "tokens": {
+            "total": 28710,
+            "input": 2256,
+            "output": 137,
+            "reasoning": 717,
+            "cache": {
+              "write": 0,
+              "read": 25600
+            }
+          },
+          "cost": 0,
+          "id": "prt_25607ac74001WpLZ0rQ0lFhNBk",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_25607715e0013tYxcIHA1B4y63"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_256070f200011G4J0ojWbqzzFl",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "/home/sebarodgz/Proyectos/integrador-talleres",
+          "root": "/home/sebarodgz/Proyectos/integrador-talleres"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 29293,
+          "input": 1063,
+          "output": 454,
+          "reasoning": 0,
+          "cache": {
+            "write": 0,
+            "read": 27776
+          }
+        },
+        "modelID": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "time": {
+          "created": 1796739673352,
+          "completed": 1796739680116
+        },
+        "finish": "tool-calls",
+        "id": "msg_25607ad08001Whz3oFUzsLuzho",
+        "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe"
+      },
+      "parts": [
+        {
+          "snapshot": "5e08e3bc14949eb0e1f0093096abbea23bcd9ca7",
+          "type": "step-start",
+          "id": "prt_25607b54b001NfynZKdb1lUScE",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_25607ad08001Whz3oFUzsLuzho"
+        },
+        {
+          "type": "tool",
+          "tool": "edit",
+          "callID": "call_f70d5a95f211411480da95de",
+          "state": {
+            "status": "completed",
+            "input": {
+              "filePath": "/home/sebarodgz/Proyectos/integrador-talleres/docs/entity_model.md",
+              "oldString": "| fecha_limite_inscripcion | Última fecha en que el taller admite inscripciones | Date | - | Not Null |\n| cupo | Cantidad máxima de inscripciones vigentes | Integer | 10 | Not Null, Min: 1, Max: 100 |\n| version | Versión para bloqueo optimista | Long | 19 | Not Null |\n\n**Constraints:** La fecha límite de inscripción es estrictamente posterior a la fecha de alta (fecha actual) y no posterior a la fecha de inicio del taller. El taller admite inscripciones hasta su fecha límite de inscripción inclusive.",
+              "newString": "| fecha_limite_inscripcion | Última fecha en que el taller admite inscripciones | Date | - | Not Null |\n| cupo | Cantidad máxima de inscripciones vigentes | Integer | 10 | Not Null, Min: 1, Max: 100 |\n| inscripciones_cerradas | Indica si el bedel cerró manualmente las inscripciones | Boolean | 1 | Not Null |\n| version | Versión para bloqueo optimista | Long | 19 | Not Null |\n\n**Constraints:** La fecha límite de inscripción es estrictamente posterior a la fecha de alta (fecha actual) y no posterior a la fecha de inicio del taller. La inscripción está abierta cuando no fue cerrada manualmente y la fecha actual no es posterior a la fecha límite de inscripción. El cierre manual solo se admite mientras la inscripción siga abierta y la fecha actual sea estrictamente anterior a la fecha límite de inscripción; no cancela ni modifica las inscripciones existentes."
+            },
+            "output": "Edit applied successfully.",
+            "metadata": {
+              "diagnostics": {},
+              "diff": "Index: /home/sebarodgz/Proyectos/integrador-talleres/docs/entity_model.md\n===================================================================\n--- /home/sebarodgz/Proyectos/integrador-talleres/docs/entity_model.md\n+++ /home/sebarodgz/Proyectos/integrador-talleres/docs/entity_model.md\n@@ -17,11 +17,12 @@\n | nombre | Nombre del taller | String | 100 | Not Null |\n | fecha | Fecha de inicio del taller | Date | - | Not Null |\n | fecha_limite_inscripcion | Última fecha en que el taller admite inscripciones | Date | - | Not Null |\n | cupo | Cantidad máxima de inscripciones vigentes | Integer | 10 | Not Null, Min: 1, Max: 100 |\n+| inscripciones_cerradas | Indica si el bedel cerró manualmente las inscripciones | Boolean | 1 | Not Null |\n | version | Versión para bloqueo optimista | Long | 19 | Not Null |\n \n-**Constraints:** La fecha límite de inscripción es estrictamente posterior a la fecha de alta (fecha actual) y no posterior a la fecha de inicio del taller. El taller admite inscripciones hasta su fecha límite de inscripción inclusive.\n+**Constraints:** La fecha límite de inscripción es estrictamente posterior a la fecha de alta (fecha actual) y no posterior a la fecha de inicio del taller. La inscripción está abierta cuando no fue cerrada manualmente y la fecha actual no es posterior a la fecha límite de inscripción. El cierre manual solo se admite mientras la inscripción siga abierta y la fecha actual sea estrictamente anterior a la fecha límite de inscripción; no cancela ni modifica las inscripciones existentes.\n \n ### INSCRIPCION\n \n Vínculo entre un participante y un taller, vigente hasta su cancelación.\n",
+              "filediff": {
+                "file": "/home/sebarodgz/Proyectos/integrador-talleres/docs/entity_model.md",
+                "patch": "Index: /home/sebarodgz/Proyectos/integrador-talleres/docs/entity_model.md\n===================================================================\n--- /home/sebarodgz/Proyectos/integrador-talleres/docs/entity_model.md\n+++ /home/sebarodgz/Proyectos/integrador-talleres/docs/entity_model.md\n@@ -17,11 +17,12 @@\n | nombre | Nombre del taller | String | 100 | Not Null |\n | fecha | Fecha de inicio del taller | Date | - | Not Null |\n | fecha_limite_inscripcion | Última fecha en que el taller admite inscripciones | Date | - | Not Null |\n | cupo | Cantidad máxima de inscripciones vigentes | Integer | 10 | Not Null, Min: 1, Max: 100 |\n+| inscripciones_cerradas | Indica si el bedel cerró manualmente las inscripciones | Boolean | 1 | Not Null |\n | version | Versión para bloqueo optimista | Long | 19 | Not Null |\n \n-**Constraints:** La fecha límite de inscripción es estrictamente posterior a la fecha de alta (fecha actual) y no posterior a la fecha de inicio del taller. El taller admite inscripciones hasta su fecha límite de inscripción inclusive.\n+**Constraints:** La fecha límite de inscripción es estrictamente posterior a la fecha de alta (fecha actual) y no posterior a la fecha de inicio del taller. La inscripción está abierta cuando no fue cerrada manualmente y la fecha actual no es posterior a la fecha límite de inscripción. El cierre manual solo se admite mientras la inscripción siga abierta y la fecha actual sea estrictamente anterior a la fecha límite de inscripción; no cancela ni modifica las inscripciones existentes.\n \n ### INSCRIPCION\n \n Vínculo entre un participante y un taller, vigente hasta su cancelación.\n",
+                "additions": 2,
+                "deletions": 1
+              },
+              "truncated": false
+            },
+            "title": "docs/entity_model.md",
+            "time": {
+              "start": 1796739679637,
+              "end": 1796739679648
+            }
+          },
+          "id": "prt_25607b59f0012V0682WEZ1KVJd",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_25607ad08001Whz3oFUzsLuzho"
+        },
+        {
+          "reason": "tool-calls",
+          "snapshot": "01f549b4770f739c06453faa26f8fb1255d9d855",
+          "type": "step-finish",
+          "tokens": {
+            "total": 29293,
+            "input": 1063,
+            "output": 454,
+            "reasoning": 0,
+            "cache": {
+              "write": 0,
+              "read": 27776
+            }
+          },
+          "cost": 0,
+          "id": "prt_25607c6b000106m3vwUh38NuUy",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_25607ad08001Whz3oFUzsLuzho"
+        },
+        {
+          "type": "patch",
+          "hash": "5e08e3bc14949eb0e1f0093096abbea23bcd9ca7",
+          "files": [
+            "/home/sebarodgz/Proyectos/integrador-talleres/docs/entity_model.md"
+          ],
+          "id": "prt_25607c76e001clj9kGVTU4i3LV",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_25607ad08001Whz3oFUzsLuzho"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_256070f200011G4J0ojWbqzzFl",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "/home/sebarodgz/Proyectos/integrador-talleres",
+          "root": "/home/sebarodgz/Proyectos/integrador-talleres"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 29576,
+          "input": 507,
+          "output": 153,
+          "reasoning": 116,
+          "cache": {
+            "write": 0,
+            "read": 28800
+          }
+        },
+        "modelID": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "time": {
+          "created": 1796739680124,
+          "completed": 1796739685069
+        },
+        "finish": "tool-calls",
+        "id": "msg_25607c77c001DLjIQvzO5vI2qo",
+        "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe"
+      },
+      "parts": [
+        {
+          "snapshot": "01f549b4770f739c06453faa26f8fb1255d9d855",
+          "type": "step-start",
+          "id": "prt_25607cef3001QXUCCoh1t1Mqfy",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_25607c77c001DLjIQvzO5vI2qo"
+        },
+        {
+          "type": "reasoning",
+          "text": "Now update TALLER description to mention cierre? \"Actividad de extensión ... que recibe inscripciones\" — fine, but add that puede cerrarse. Current description: \"Actividad de extensión con nombre, fecha de inicio, fecha límite de inscripción y cupo que recibe inscripciones.\" Could add \"y puede cerrar sus inscripciones manualmente\". Let's update.\n\nAlso INSCRIPCION section review: fine. Maybe the \"estado\" constraint mentions pair uniqueness among VIGENTE. Good.\n\nUpdate description.",
+          "time": {
+            "start": 1796739682041,
+            "end": 1796739683951
+          },
+          "id": "prt_25607cef9001ea0Kfex4RWA2Pa",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_25607c77c001DLjIQvzO5vI2qo"
+        },
+        {
+          "type": "tool",
+          "tool": "edit",
+          "callID": "call_3816f9d56c8e4e0e99f33970",
+          "state": {
+            "status": "completed",
+            "input": {
+              "filePath": "/home/sebarodgz/Proyectos/integrador-talleres/docs/entity_model.md",
+              "oldString": "Actividad de extensión con nombre, fecha de inicio, fecha límite de inscripción y cupo que recibe inscripciones.",
+              "newString": "Actividad de extensión con nombre, fecha de inicio, fecha límite de inscripción y cupo que recibe inscripciones y puede cerrarlas manualmente."
+            },
+            "output": "Edit applied successfully.",
+            "metadata": {
+              "diagnostics": {},
+              "diff": "Index: /home/sebarodgz/Proyectos/integrador-talleres/docs/entity_model.md\n===================================================================\n--- /home/sebarodgz/Proyectos/integrador-talleres/docs/entity_model.md\n+++ /home/sebarodgz/Proyectos/integrador-talleres/docs/entity_model.md\n@@ -8,9 +8,9 @@\n ```\n \n ### TALLER\n \n-Actividad de extensión con nombre, fecha de inicio, fecha límite de inscripción y cupo que recibe inscripciones.\n+Actividad de extensión con nombre, fecha de inicio, fecha límite de inscripción y cupo que recibe inscripciones y puede cerrarlas manualmente.\n \n | Attribute | Description | Data Type | Length/Precision | Validation Rules |\n |-----------|-------------|-----------|------------------|------------------|\n | id | Identificador único del taller | Long | 19 | Primary Key, Sequence |\n",
+              "filediff": {
+                "file": "/home/sebarodgz/Proyectos/integrador-talleres/docs/entity_model.md",
+                "patch": "Index: /home/sebarodgz/Proyectos/integrador-talleres/docs/entity_model.md\n===================================================================\n--- /home/sebarodgz/Proyectos/integrador-talleres/docs/entity_model.md\n+++ /home/sebarodgz/Proyectos/integrador-talleres/docs/entity_model.md\n@@ -8,9 +8,9 @@\n ```\n \n ### TALLER\n \n-Actividad de extensión con nombre, fecha de inicio, fecha límite de inscripción y cupo que recibe inscripciones.\n+Actividad de extensión con nombre, fecha de inicio, fecha límite de inscripción y cupo que recibe inscripciones y puede cerrarlas manualmente.\n \n | Attribute | Description | Data Type | Length/Precision | Validation Rules |\n |-----------|-------------|-----------|------------------|------------------|\n | id | Identificador único del taller | Long | 19 | Primary Key, Sequence |\n",
+                "additions": 1,
+                "deletions": 1
+              },
+              "truncated": false
+            },
+            "title": "docs/entity_model.md",
+            "time": {
+              "start": 1796739684603,
+              "end": 1796739684613
+            }
+          },
+          "id": "prt_25607d67a001APRxn78T8dOzsp",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_25607c77c001DLjIQvzO5vI2qo"
+        },
+        {
+          "reason": "tool-calls",
+          "snapshot": "a0f530c50391266c945f677520ab941bc8ab1d37",
+          "type": "step-finish",
+          "tokens": {
+            "total": 29576,
+            "input": 507,
+            "output": 153,
+            "reasoning": 116,
+            "cache": {
+              "write": 0,
+              "read": 28800
+            }
+          },
+          "cost": 0,
+          "id": "prt_25607d9fa001XvRsUSnF74tad3",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_25607c77c001DLjIQvzO5vI2qo"
+        },
+        {
+          "type": "patch",
+          "hash": "01f549b4770f739c06453faa26f8fb1255d9d855",
+          "files": [
+            "/home/sebarodgz/Proyectos/integrador-talleres/docs/entity_model.md"
+          ],
+          "id": "prt_25607dac80019jHFK82S6vKpu7",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_25607c77c001DLjIQvzO5vI2qo"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_256070f200011G4J0ojWbqzzFl",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "/home/sebarodgz/Proyectos/integrador-talleres",
+          "root": "/home/sebarodgz/Proyectos/integrador-talleres"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 29727,
+          "input": 406,
+          "output": 137,
+          "reasoning": 0,
+          "cache": {
+            "write": 0,
+            "read": 29184
+          }
+        },
+        "modelID": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "time": {
+          "created": 1796739685080,
+          "completed": 1796739688743
+        },
+        "finish": "tool-calls",
+        "id": "msg_25607dad8001VgK75cY2QTDA1B",
+        "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe"
+      },
+      "parts": [
+        {
+          "snapshot": "a0f530c50391266c945f677520ab941bc8ab1d37",
+          "type": "step-start",
+          "id": "prt_25607e408001B5uNHrpYcyOXgy",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_25607dad8001VgK75cY2QTDA1B"
+        },
+        {
+          "type": "tool",
+          "tool": "todowrite",
+          "callID": "call_727479949c8745c4b0f787cb",
+          "state": {
+            "status": "completed",
+            "input": {
+              "todos": [
+                {
+                  "content": "Actualizar diagrama ER y entidad TALLER (cierre manual de inscripciones, FR-005)",
+                  "status": "completed",
+                  "priority": "high"
+                },
+                {
+                  "content": "Revisar entidad INSCRIPCION",
+                  "status": "completed",
+                  "priority": "medium"
+                },
+                {
+                  "content": "Validar estructura del documento contra reglas del skill",
+                  "status": "in_progress",
+                  "priority": "high"
+                }
+              ]
+            },
+            "output": "[\n  {\n    \"content\": \"Actualizar diagrama ER y entidad TALLER (cierre manual de inscripciones, FR-005)\",\n    \"status\": \"completed\",\n    \"priority\": \"high\"\n  },\n  {\n    \"content\": \"Revisar entidad INSCRIPCION\",\n    \"status\": \"completed\",\n    \"priority\": \"medium\"\n  },\n  {\n    \"content\": \"Validar estructura del documento contra reglas del skill\",\n    \"status\": \"in_progress\",\n    \"priority\": \"high\"\n  }\n]",
+            "metadata": {
+              "todos": [
+                {
+                  "content": "Actualizar diagrama ER y entidad TALLER (cierre manual de inscripciones, FR-005)",
+                  "status": "completed",
+                  "priority": "high"
+                },
+                {
+                  "content": "Revisar entidad INSCRIPCION",
+                  "status": "completed",
+                  "priority": "medium"
+                },
+                {
+                  "content": "Validar estructura del documento contra reglas del skill",
+                  "status": "in_progress",
+                  "priority": "high"
+                }
+              ],
+              "truncated": false
+            },
+            "title": "1 todos",
+            "time": {
+              "start": 1796739688437,
+              "end": 1796739688443
+            }
+          },
+          "id": "prt_25607e463001PAv9cUUx5zo9iY",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_25607dad8001VgK75cY2QTDA1B"
+        },
+        {
+          "reason": "tool-calls",
+          "snapshot": "a0f530c50391266c945f677520ab941bc8ab1d37",
+          "type": "step-finish",
+          "tokens": {
+            "total": 29727,
+            "input": 406,
+            "output": 137,
+            "reasoning": 0,
+            "cache": {
+              "write": 0,
+              "read": 29184
+            }
+          },
+          "cost": 0,
+          "id": "prt_25607e8a1001fWnFjhtOqbta3g",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_25607dad8001VgK75cY2QTDA1B"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_256070f200011G4J0ojWbqzzFl",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "/home/sebarodgz/Proyectos/integrador-talleres",
+          "root": "/home/sebarodgz/Proyectos/integrador-talleres"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 29989,
+          "input": 288,
+          "output": 60,
+          "reasoning": 73,
+          "cache": {
+            "write": 0,
+            "read": 29568
+          }
+        },
+        "modelID": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "time": {
+          "created": 1796739688755,
+          "completed": 1796739692861
+        },
+        "finish": "tool-calls",
+        "id": "msg_25607e933001of0r2oXgXSc2dL",
+        "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe"
+      },
+      "parts": [
+        {
+          "snapshot": "a0f530c50391266c945f677520ab941bc8ab1d37",
+          "type": "step-start",
+          "id": "prt_25607f1b8001ckSlT9IAARiY6T",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_25607e933001of0r2oXgXSc2dL"
+        },
+        {
+          "type": "reasoning",
+          "text": "Validate. Let me reread the file and check. Also check if \"inscripciones_cerradas\" as Boolean validation \"Not Null\" is in closed set (yes). All good.\n\nOne concern: should I update the ER diagram? Relationship only TALLER-INSCRIPCION, no new entity. Fine.\n\nLet me read file to verify.",
+          "time": {
+            "start": 1796739690942,
+            "end": 1796739692553
+          },
+          "id": "prt_25607f1bd00182fAN4sPzcYhT1",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_25607e933001of0r2oXgXSc2dL"
+        },
+        {
+          "type": "tool",
+          "tool": "read",
+          "callID": "call_3560e76731f04928ab09c9b7",
+          "state": {
+            "status": "completed",
+            "input": {
+              "filePath": "/home/sebarodgz/Proyectos/integrador-talleres/docs/entity_model.md"
+            },
+            "output": "<path>/home/sebarodgz/Proyectos/integrador-talleres/docs/entity_model.md</path>\n<type>file</type>\n<content>\n1: # Entity Model\n2: \n3: ## Entity Relationship Diagram\n4: \n5: ```mermaid\n6: erDiagram\n7:     TALLER ||--o{ INSCRIPCION : \"recibe\"\n8: ```\n9: \n10: ### TALLER\n11: \n12: Actividad de extensión con nombre, fecha de inicio, fecha límite de inscripción y cupo que recibe inscripciones y puede cerrarlas manualmente.\n13: \n14: | Attribute | Description | Data Type | Length/Precision | Validation Rules |\n15: |-----------|-------------|-----------|------------------|------------------|\n16: | id | Identificador único del taller | Long | 19 | Primary Key, Sequence |\n17: | nombre | Nombre del taller | String | 100 | Not Null |\n18: | fecha | Fecha de inicio del taller | Date | - | Not Null |\n19: | fecha_limite_inscripcion | Última fecha en que el taller admite inscripciones | Date | - | Not Null |\n20: | cupo | Cantidad máxima de inscripciones vigentes | Integer | 10 | Not Null, Min: 1, Max: 100 |\n21: | inscripciones_cerradas | Indica si el bedel cerró manualmente las inscripciones | Boolean | 1 | Not Null |\n22: | version | Versión para bloqueo optimista | Long | 19 | Not Null |\n23: \n24: **Constraints:** La fecha límite de inscripción es estrictamente posterior a la fecha de alta (fecha actual) y no posterior a la fecha de inicio del taller. La inscripción está abierta cuando no fue cerrada manualmente y la fecha actual no es posterior a la fecha límite de inscripción. El cierre manual solo se admite mientras la inscripción siga abierta y la fecha actual sea estrictamente anterior a la fecha límite de inscripción; no cancela ni modifica las inscripciones existentes.\n25: \n26: ### INSCRIPCION\n27: \n28: Vínculo entre un participante y un taller, vigente hasta su cancelación.\n29: \n30: | Attribute | Description | Data Type | Length/Precision | Validation Rules |\n31: |-----------|-------------|-----------|------------------|------------------|\n32: | id | Identificador único de la inscripción | Long | 19 | Primary Key, Sequence |\n33: | taller_id | Taller al que pertenece la inscripción | Long | 19 | Not Null, Foreign Key (TALLER.id) |\n34: | nombre | Nombre del participante | String | 100 | Not Null |\n35: | documento | Documento que identifica al participante | String | 9 | Not Null |\n36: | estado | Vigencia de la inscripción | String | 20 | Not Null, Values: VIGENTE, CANCELADA |\n37: \n38: **Constraints:** La cantidad de inscripciones en estado VIGENTE de un taller no supera su cupo. El par taller y documento es único entre inscripciones en estado VIGENTE. Solo una inscripción en estado VIGENTE puede pasar a CANCELADA.\n\n(End of file - total 38 lines)\n</content>",
+            "metadata": {
+              "preview": "# Entity Model\n\n## Entity Relationship Diagram\n\n```mermaid\nerDiagram\n    TALLER ||--o{ INSCRIPCION : \"recibe\"\n```\n\n### TALLER\n\nActividad de extensión con nombre, fecha de inicio, fecha límite de inscripción y cupo que recibe inscripciones y puede cerrarlas manualmente.\n\n| Attribute | Description | Data Type | Length/Precision | Validation Rules |\n|-----------|-------------|-----------|------------------|------------------|\n| id | Identificador único del taller | Long | 19 | Primary Key, Sequence |\n| nombre | Nombre del taller | String | 100 | Not Null |\n| fecha | Fecha de inicio del taller | Date | - | Not Null |\n| fecha_limite_inscripcion | Última fecha en que el taller admite inscripciones | Date | - | Not Null |\n| cupo | Cantidad máxima de inscripciones vigentes | Integer | 10 | Not Null, Min: 1, Max: 100 |",
+              "truncated": false,
+              "loaded": [],
+              "display": {
+                "type": "file",
+                "path": "/home/sebarodgz/Proyectos/integrador-talleres/docs/entity_model.md",
+                "text": "# Entity Model\n\n## Entity Relationship Diagram\n\n```mermaid\nerDiagram\n    TALLER ||--o{ INSCRIPCION : \"recibe\"\n```\n\n### TALLER\n\nActividad de extensión con nombre, fecha de inicio, fecha límite de inscripción y cupo que recibe inscripciones y puede cerrarlas manualmente.\n\n| Attribute | Description | Data Type | Length/Precision | Validation Rules |\n|-----------|-------------|-----------|------------------|------------------|\n| id | Identificador único del taller | Long | 19 | Primary Key, Sequence |\n| nombre | Nombre del taller | String | 100 | Not Null |\n| fecha | Fecha de inicio del taller | Date | - | Not Null |\n| fecha_limite_inscripcion | Última fecha en que el taller admite inscripciones | Date | - | Not Null |\n| cupo | Cantidad máxima de inscripciones vigentes | Integer | 10 | Not Null, Min: 1, Max: 100 |\n| inscripciones_cerradas | Indica si el bedel cerró manualmente las inscripciones | Boolean | 1 | Not Null |\n| version | Versión para bloqueo optimista | Long | 19 | Not Null |\n\n**Constraints:** La fecha límite de inscripción es estrictamente posterior a la fecha de alta (fecha actual) y no posterior a la fecha de inicio del taller. La inscripción está abierta cuando no fue cerrada manualmente y la fecha actual no es posterior a la fecha límite de inscripción. El cierre manual solo se admite mientras la inscripción siga abierta y la fecha actual sea estrictamente anterior a la fecha límite de inscripción; no cancela ni modifica las inscripciones existentes.\n\n### INSCRIPCION\n\nVínculo entre un participante y un taller, vigente hasta su cancelación.\n\n| Attribute | Description | Data Type | Length/Precision | Validation Rules |\n|-----------|-------------|-----------|------------------|------------------|\n| id | Identificador único de la inscripción | Long | 19 | Primary Key, Sequence |\n| taller_id | Taller al que pertenece la inscripción | Long | 19 | Not Null, Foreign Key (TALLER.id) |\n| nombre | Nombre del participante | String | 100 | Not Null |\n| documento | Documento que identifica al participante | String | 9 | Not Null |\n| estado | Vigencia de la inscripción | String | 20 | Not Null, Values: VIGENTE, CANCELADA |\n\n**Constraints:** La cantidad de inscripciones en estado VIGENTE de un taller no supera su cupo. El par taller y documento es único entre inscripciones en estado VIGENTE. Solo una inscripción en estado VIGENTE puede pasar a CANCELADA.",
+                "lineStart": 1,
+                "lineEnd": 38,
+                "totalLines": 38,
+                "truncated": false
+              }
+            },
+            "title": "docs/entity_model.md",
+            "time": {
+              "start": 1796739692578,
+              "end": 1796739692595
+            }
+          },
+          "id": "prt_25607f80e001vTDHR5qg6Czj66",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_25607e933001of0r2oXgXSc2dL"
+        },
+        {
+          "reason": "tool-calls",
+          "snapshot": "a0f530c50391266c945f677520ab941bc8ab1d37",
+          "type": "step-finish",
+          "tokens": {
+            "total": 29989,
+            "input": 288,
+            "output": 60,
+            "reasoning": 73,
+            "cache": {
+              "write": 0,
+              "read": 29568
+            }
+          },
+          "cost": 0,
+          "id": "prt_25607f8cb001K4jHJiVj3klB03",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_25607e933001of0r2oXgXSc2dL"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_256070f200011G4J0ojWbqzzFl",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "/home/sebarodgz/Proyectos/integrador-talleres",
+          "root": "/home/sebarodgz/Proyectos/integrador-talleres"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 31105,
+          "input": 924,
+          "output": 135,
+          "reasoning": 222,
+          "cache": {
+            "write": 0,
+            "read": 29824
+          }
+        },
+        "modelID": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "time": {
+          "created": 1796739692870,
+          "completed": 1796739709924
+        },
+        "finish": "tool-calls",
+        "id": "msg_25607f946001DKx8xyP9orR7N2",
+        "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe"
+      },
+      "parts": [
+        {
+          "snapshot": "a0f530c50391266c945f677520ab941bc8ab1d37",
+          "type": "step-start",
+          "id": "prt_256082cd3001i8hXJykY4eAf3I",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_25607f946001DKx8xyP9orR7N2"
+        },
+        {
+          "type": "reasoning",
+          "text": "Validation:\n- Every entity in ER has table: yes.\n- 5 columns: yes.\n- No attributes in mermaid: yes.\n- FKs reference existing: TALLER.id yes.\n- Every FK has relationship: yes.\n- Headings UPPERCASE: yes.\n- Data types valid: Long, String, Date, Integer, Boolean. Yes.\n- Validation rules from set: Primary Key, Sequence; Not Null; Not Null, Min: 1, Max: 100; Not Null, Foreign Key (TALLER.id); Not Null, Values: VIGENTE, CANCELADA. Yes.\n\nOne subtlety: \"inscripciones_cerradas\" field name vs entity naming. Code uses camelCase fields; model uses snake_case consistently. Fine.\n\nMark complete and summarize concisely. Note that the model now covers FR-005, but code/migrations don't — should I flag? The user asked entity model only. Could mention that UC-005 remains Draft, so implementation would need a migration. But concise. Maybe mention one line.",
+          "time": {
+            "start": 1796739706072,
+            "end": 1796739709142
+          },
+          "id": "prt_256082cd8001BGTp4SnjYTamDD",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_25607f946001DKx8xyP9orR7N2"
+        },
+        {
+          "type": "tool",
+          "tool": "todowrite",
+          "callID": "call_fed7e08f95564aec9ff9cb5b",
+          "state": {
+            "status": "completed",
+            "input": {
+              "todos": [
+                {
+                  "content": "Actualizar diagrama ER y entidad TALLER (cierre manual de inscripciones, FR-005)",
+                  "status": "completed",
+                  "priority": "high"
+                },
+                {
+                  "content": "Revisar entidad INSCRIPCION",
+                  "status": "completed",
+                  "priority": "medium"
+                },
+                {
+                  "content": "Validar estructura del documento contra reglas del skill",
+                  "status": "completed",
+                  "priority": "high"
+                }
+              ]
+            },
+            "output": "[\n  {\n    \"content\": \"Actualizar diagrama ER y entidad TALLER (cierre manual de inscripciones, FR-005)\",\n    \"status\": \"completed\",\n    \"priority\": \"high\"\n  },\n  {\n    \"content\": \"Revisar entidad INSCRIPCION\",\n    \"status\": \"completed\",\n    \"priority\": \"medium\"\n  },\n  {\n    \"content\": \"Validar estructura del documento contra reglas del skill\",\n    \"status\": \"completed\",\n    \"priority\": \"high\"\n  }\n]",
+            "metadata": {
+              "todos": [
+                {
+                  "content": "Actualizar diagrama ER y entidad TALLER (cierre manual de inscripciones, FR-005)",
+                  "status": "completed",
+                  "priority": "high"
+                },
+                {
+                  "content": "Revisar entidad INSCRIPCION",
+                  "status": "completed",
+                  "priority": "medium"
+                },
+                {
+                  "content": "Validar estructura del documento contra reglas del skill",
+                  "status": "completed",
+                  "priority": "high"
+                }
+              ],
+              "truncated": false
+            },
+            "title": "0 todos",
+            "time": {
+              "start": 1796739709673,
+              "end": 1796739709679
+            }
+          },
+          "id": "prt_2560838db001a7wKNfJd4716B4",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_25607f946001DKx8xyP9orR7N2"
+        },
+        {
+          "reason": "tool-calls",
+          "snapshot": "a0f530c50391266c945f677520ab941bc8ab1d37",
+          "type": "step-finish",
+          "tokens": {
+            "total": 31105,
+            "input": 924,
+            "output": 135,
+            "reasoning": 222,
+            "cache": {
+              "write": 0,
+              "read": 29824
+            }
+          },
+          "cost": 0,
+          "id": "prt_256083b57001n91aRbw9XQK2xt",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_25607f946001DKx8xyP9orR7N2"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_256070f200011G4J0ojWbqzzFl",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "/home/sebarodgz/Proyectos/integrador-talleres",
+          "root": "/home/sebarodgz/Proyectos/integrador-talleres"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 31368,
+          "input": 512,
+          "output": 136,
+          "reasoning": 0,
+          "cache": {
+            "write": 0,
+            "read": 30720
+          }
+        },
+        "modelID": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "time": {
+          "created": 1796739709933,
+          "completed": 1796739714279
+        },
+        "finish": "stop",
+        "id": "msg_256083bed001qKStDlnrsPz1KF",
+        "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe"
+      },
+      "parts": [
+        {
+          "snapshot": "a0f530c50391266c945f677520ab941bc8ab1d37",
+          "type": "step-start",
+          "id": "prt_256084453001u2BrnDlqtZDTw0",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_256083bed001qKStDlnrsPz1KF"
+        },
+        {
+          "type": "text",
+          "text": "Actualicé `docs/entity_model.md` para cubrir FR-005/UC-005:\n\n- Agregué `inscripciones_cerradas` (Boolean, 1, Not Null) a **TALLER**.\n- Amplié el constraint de TALLER con la definición de inscripción abierta y las condiciones del cierre manual.\n- Ajusté la descripción de TALLER.\n\nValidado: 2 entidades con tablas de 5 columnas, tipos y reglas del vocabulario, FK `taller_id` con su relación en el ER y sin atributos en Mermaid.",
+          "time": {
+            "start": 1796739712087,
+            "end": 1796739714059
+          },
+          "id": "prt_256084457001dvH0OUqJT761L7",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_256083bed001qKStDlnrsPz1KF"
+        },
+        {
+          "reason": "stop",
+          "snapshot": "a0f530c50391266c945f677520ab941bc8ab1d37",
+          "type": "step-finish",
+          "tokens": {
+            "total": 31368,
+            "input": 512,
+            "output": 136,
+            "reasoning": 0,
+            "cache": {
+              "write": 0,
+              "read": 30720
+            }
+          },
+          "cost": 0,
+          "id": "prt_256084c4a0017VEHDOtA8F8G6F",
+          "sessionID": "ses_da9f8fd1bffe7ampveOiCkeAWe",
+          "messageID": "msg_256083bed001qKStDlnrsPz1KF"
+        }
+      ]
+    }
+  ]
+}

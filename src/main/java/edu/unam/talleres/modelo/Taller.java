@@ -28,13 +28,16 @@ public class Taller {
 
     private int cupo;
 
+    @Column(name = "inscripciones_cerradas", nullable = false)
+    private boolean inscripcionesCerradas;
+
     @Version
     private long version;
 
     protected Taller() {
     }
 
-    // UC-001 BR-003: el taller nace abierto; no existe otro estado.
+    // UC-001 BR-003: el taller nace con la inscripción abierta.
     public Taller(String nombre, LocalDate fecha, LocalDate fechaLimiteInscripcion, int cupo,
             LocalDate fechaActual) {
         // UC-001 BR-001: el nombre, la fecha, la fecha límite de inscripción y el cupo
@@ -73,8 +76,25 @@ public class Taller {
     }
 
     // UC-002 BR-005: el taller se ofrece solo hasta la fecha límite de inscripción inclusive.
+    // UC-005 BR-002: cerradas las inscripciones, no se admiten nuevas aunque el plazo siga vigente.
     public boolean inscripcionAbierta(LocalDate fechaActual) {
-        return !fechaActual.isAfter(this.fechaLimiteInscripcion);
+        return !this.inscripcionesCerradas && !fechaActual.isAfter(this.fechaLimiteInscripcion);
+    }
+
+    // UC-005 BR-004: solo se cierra un taller con la inscripción abierta y la fecha actual
+    // estrictamente anterior a la fecha límite de inscripción.
+    public boolean puedeCerrarInscripcionesManualmente(LocalDate fechaActual) {
+        return !this.inscripcionesCerradas && fechaActual.isBefore(this.fechaLimiteInscripcion);
+    }
+
+    // UC-005 BR-001: el bedel puede cerrar manualmente antes de la fecha límite.
+    // UC-005 BR-003: el cierre no cancela ni modifica las inscripciones existentes.
+    public void cerrarInscripciones(LocalDate fechaActual) {
+        if (!puedeCerrarInscripcionesManualmente(fechaActual)) {
+            throw new TallerException("El taller ya fue cerrado o alcanzó su fecha límite de "
+                    + "inscripción y no puede cerrarse manualmente.");
+        }
+        this.inscripcionesCerradas = true;
     }
 
     public Inscripcion inscribir(String nombre, String documento, long vigentes, boolean duplicado,

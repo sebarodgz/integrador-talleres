@@ -1,0 +1,64 @@
+Comando: /spec-review UC-005
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-08 10:58:21
+Fin: 2026-12-08 11:00:47  código de salida: 0
+
+[skill]  -> completed
+[glob] docs/**/UC-005* -> completed
+[glob] docs/**/*.md -> completed
+Reviewing UC-005.
+
+[read] /home/sebarodgz/Proyectos/integrador-talleres/.opencode/skills/spec-review/references/lint-codes.md -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/.opencode/skills/spec-review/references/review-checklist.md -> completed
+[bash] python3 scripts/spec_lint.py --docs ../../../../docs --only UC-005 -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/use_cases/UC-005-cerrar-las-inscripciones-de-un-taller.md -> completed
+[bash] python3 scripts/spec_lint.py --docs ../../../docs --only UC-005 -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/requirements.md -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/entity_model.md -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/glossary.md -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/use_cases.puml -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/use_cases/UC-001-dar-de-alta-un-taller.md -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/use_cases/UC-002-inscribir-un-participante.md -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/use_cases/UC-003-cancelar-una-inscripcion.md -> completed
+[read] /home/sebarodgz/Proyectos/integrador-talleres/docs/use_cases/UC-004-consultar-inscriptos.md -> completed
+[bash] python3 .opencode/skills/spec-review/scripts/spec_lint.py --docs docs --only UC-005; echo "exit=$?"; ls docs/.spec-lint-baseline.json 2>/dev/null && echo "baseline exists" || echo "no baseline" -> completed
+## Spec Review: UC-005
+
+**Lint:** 1 error, 0 warnings, 0 infos, 0 suppressed by baseline — blocks the build
+**Semantic:** 3 warnings, 1 info — advisory
+
+### Lint findings (deterministic)
+
+```text
+docs/use_cases/UC-005-cerrar-las-inscripciones-de-un-taller.md:5: ERROR NOT_IN_DIAGRAM [UC-005]: use case UC-005 is not in use_cases.puml
+1 error(s), 0 warning(s), 0 info(s), 0 suppressed by baseline
+```
+
+### Semantic findings (advisory)
+
+| Severity | File:Line | Element | Check | Finding |
+|----------|-----------|---------|-------|---------|
+| warning | docs/use_cases/UC-005-cerrar-las-inscripciones-de-un-taller.md:80 | UC-005 BR-002 | Contradiction | BR-002 forbids new inscriptions after a manual close, but UC-002 BR-005 still offers/accepts any taller "cuya fecha límite … no haya vencido"; after a close before the deadline both cannot hold |
+| warning | docs/use_cases/UC-005-cerrar-las-inscripciones-de-un-taller.md:64 | UC-005 success postcondition | Entity model | The success state "inscripciones cerradas" has no place in the TALLER entity (`docs/entity_model.md` has only `fecha_limite_inscripcion`), so the close cannot be stored or checked in step 4 |
+| warning | docs/use_cases/UC-005-cerrar-las-inscripciones-de-un-taller.md:23 | UC-005 step 4 | Contradiction | Step 4 (and A2) require the deadline to be *strictly after* today, so a taller whose deadline is today cannot be closed; BR-004:90 only excludes a "vencida" deadline and the entity model admits inscriptions *through* the deadline inclusive |
+| info | docs/use_cases/UC-005-cerrar-las-inscripciones-de-un-taller.md:46 | UC-005 A3 | Ambiguity | "El taller cambió" does not say which changes block the close (name, cupo, enrollment state), so the pass/fail condition is not decidable |
+
+Part B is not deterministic: a second run may phrase or rank these findings differently, and may surface items this run did not.
+
+### Verdict
+
+**Ready for Approved:** no — 1 lint error, 3 open semantic warnings
+
+Part A does not pass (exit 1: UC-005 is missing from `use_cases.puml`). Before Approved, resolve the missing persisted closure state (entity model) and the deadline-boundary contradiction — they will otherwise produce divergent code and tests.
+
+---
+
+Offered next steps (I will not run any without your go-ahead):
+
+- Lint `NOT_IN_DIAGRAM` → `/use-case-diagram` (add UC-005 to `docs/use_cases.puml`)
+- Semantic warnings → `/use-case-spec UC-005` (BR-002/UC-002 BR-005 contradiction, strict-before vs inclusive boundary)
+- Persisted closure state → `/entity-model` (add a TALLER attribute for manual closure, e.g. a closed flag)
+
+The `info` finding on A3 is listed for completeness only; no command is proposed for it.
+
+Sesión: ses_daa0d34d8ffebpmcK5uipzFB6s

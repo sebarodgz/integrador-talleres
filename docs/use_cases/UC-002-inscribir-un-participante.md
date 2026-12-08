@@ -21,7 +21,7 @@ _Ninguna — el bedel puede solicitar una inscripción en cualquier momento._
 2. El sistema muestra los talleres con inscripción abierta.
 3. El bedel elige el taller e ingresa el nombre y el documento del participante.
 4. El bedel confirma la inscripción.
-5. El sistema valida los datos ingresados y comprueba que la inscripción del taller siga abierta, que el documento no tenga otra inscripción vigente en el taller y que quede lugar en el cupo.
+5. El sistema valida los datos ingresados y comprueba que la inscripción del taller siga abierta —no cerrada manualmente y con la fecha límite de inscripción no vencida—, que el documento no tenga otra inscripción vigente en el taller y que quede lugar en el cupo.
 6. El sistema deja la inscripción en estado vigente y muestra la confirmación.
 
 ## Alternative Flows
@@ -55,12 +55,12 @@ _Ninguna — el bedel puede solicitar una inscripción en cualquier momento._
 **Trigger:** El documento ya tiene una inscripción vigente en el taller (step 5)  
 **Flow:**
 
-1. El sistema muestra un mensaje en español que indica que la persona ya está inscripta en el taller.
+1. El sistema muestra un mensaje en español que indica que el participante ya está inscripto en el taller.
 2. Use case ends.
 
 ### A5: La inscripción del taller ya no está abierta
 
-**Trigger:** La fecha límite de inscripción del taller venció entre la elección y la confirmación (step 5)  
+**Trigger:** La inscripción del taller dejó de estar abierta entre la elección y la confirmación, porque se cerró manualmente o venció su fecha límite de inscripción (step 5)  
 **Flow:**
 
 1. El sistema muestra un mensaje en español que indica que la inscripción del taller ya está cerrada.
@@ -115,4 +115,4 @@ Toda inscripción creada queda en estado vigente.
 
 ### BR-005: Inscripción abierta
 
-Solo se ofrecen y se aceptan inscripciones en talleres cuya fecha límite de inscripción no haya vencido. Se puede inscribir hasta la fecha límite inclusive.
+Solo se ofrecen y se aceptan inscripciones en talleres con la inscripción abierta: no cerrados manualmente y con la fecha límite de inscripción no vencida. Se puede inscribir hasta la fecha límite inclusive.
