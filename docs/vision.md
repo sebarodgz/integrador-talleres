@@ -4,17 +4,30 @@ En la facultad, la inscripción a los talleres de extensión se anota en papel o
 
 # La visión
 
-Se propone una aplicación web simple que registre cada taller y cada inscripción, y que impida superar el cupo o anotar dos veces a la misma persona. Dar de alta un taller, inscribir, cancelar y consultar la lista debe poder hacerse desde la bedelía, sin planillas.
+Se propone una aplicación web simple que registre cada taller y cada inscripción, y que impida superar el cupo o anotar dos veces a la misma persona. Dar de alta un taller, editarlo, inscribir, cancelar, cerrar inscripciones y consultar la lista debe poder hacerse desde la bedelía, sin planillas.
 
 # Quiénes participan
 
 La aplicación la usa la bedelía, abierta en esa máquina. Hay un solo actor, el bedel. No hay usuarios, contraseñas, roles ni inicio de sesión.
 
-- **Bedel**: da de alta un taller, inscribe a un participante, cancela una inscripción vigente, consulta los inscriptos de un taller y puede cerrar las inscripciones de un taller.
+- **Bedel**: da de alta un taller, edita los datos de un taller existente, inscribe a un participante, cancela una inscripción vigente, consulta los inscriptos de un taller y puede cerrar las inscripciones de un taller.
 
 # Los talleres
 
 Cada taller tiene nombre, fecha de inicio, fecha límite de inscripción y cupo. El cupo es un entero mayor que cero. Al darlo de alta, la inscripción queda abierta y se pueden recibir inscripciones hasta la fecha límite inclusive, salvo que el bedel la cierre manualmente antes.
+
+# La edición de talleres
+
+El bedel puede corregir el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo de un taller existente.
+
+Reglas:
+
+- Los datos modificados deben respetar las mismas reglas de validación que se aplican al dar de alta un taller.
+- El cupo debe ser un entero mayor que cero y menor o igual a cien.
+- El nuevo cupo no puede ser inferior a la cantidad de inscripciones vigentes del taller.
+- La edición no cancela ni modifica las inscripciones existentes.
+- La edición de un taller no reabre las inscripciones que fueron cerradas manualmente.
+- Si los datos ingresados incumplen alguna regla, no se guarda ninguna modificación.
 
 # La inscripción
 
