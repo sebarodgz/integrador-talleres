@@ -9,7 +9,7 @@ import edu.unam.talleres.dto.TallerOpcion;
 import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.Inscripcion;
 import edu.unam.talleres.modelo.Taller;
-import edu.unam.talleres.servicio.InscripcionService;
+import edu.unam.talleres.repositorio.TallerRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -27,7 +27,6 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -48,7 +47,7 @@ class UC002InscribirUnParticipanteTest {
     private JdbcTemplate jdbc;
 
     @MockitoSpyBean
-    private InscripcionService inscripciones;
+    private TallerRepository talleres;
 
     @BeforeEach
     void limpiarBase() {
@@ -245,7 +244,7 @@ class UC002InscribirUnParticipanteTest {
         long tallerId = crearTaller("Programación", 20);
 
         doThrow(new ObjectOptimisticLockingFailureException(Taller.class, tallerId))
-                .when(inscripciones).inscribir(anyLong(), anyString(), anyString());
+                .when(talleres).buscarParaInscribir(anyLong());
 
         debeVolverAlFormularioConError(
                 String.valueOf(tallerId), "Juan Perez", "12345678",
