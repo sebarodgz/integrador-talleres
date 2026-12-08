@@ -6,7 +6,7 @@
 **Use Case Name:** Dar de alta un taller  
 **Primary Actor:** Bedel  
 **Goal:** Dar de alta un taller abierto para que pueda recibir inscripciones  
-**Trigger:** El bedel decide ofrecer un nuevo taller de extensión  
+**Trigger:** El bedel solicita registrar un nuevo taller de extensión  
 **Status:** Approved  
 
 **Requirements:** [FR-001, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)
@@ -21,13 +21,13 @@ _Ninguna — el bedel puede dar de alta un taller en cualquier momento._
 2. El sistema muestra el formulario de alta con nombre, fecha y cupo.
 3. El bedel ingresa el nombre, la fecha y el cupo del taller.
 4. El bedel confirma el alta.
-5. El sistema da de alta el taller en estado abierto y muestra la confirmación.
+5. El sistema da de alta el taller en estado abierto, lo deja disponible para recibir inscripciones y muestra la confirmación.
 
 ## Alternative Flows
 
 ### A1: Datos faltantes o inválidos
 
-**Trigger:** Faltan datos o algún dato es inválido (step 3)  
+**Trigger:** Faltan datos o algún dato es inválido (step 5)  
 **Flow:**
 
 1. El sistema muestra un mensaje en español que indica qué dato falta o es inválido, sin perder los datos ingresados.
@@ -57,7 +57,7 @@ _Ninguna — el bedel puede dar de alta un taller en cualquier momento._
 
 ### BR-001: Datos obligatorios
 
-El nombre, la fecha y el cupo son obligatorios para dar de alta un taller. La fecha debe ser posterior a la fecha actual y se carga con formato dd/mm/aaaa. El cupo debe ser un número entero mayor que cero y menor o igual a cien.
+El nombre, la fecha y el cupo son obligatorios para dar de alta un taller. La fecha se carga con formato dd/mm/aaaa y debe ser posterior a la fecha actual.
 
 ### BR-002: Cupo mayor que cero
 
