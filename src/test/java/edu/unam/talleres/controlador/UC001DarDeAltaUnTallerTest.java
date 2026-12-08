@@ -173,18 +173,23 @@ class UC001DarDeAltaUnTallerTest {
     }
 
     private void debeVolverAlFormularioConError(String nombre, String fecha, String cupo,
-            String error) throws Exception {
-        mockMvc.perform(post("/talleres")
-                        .param("nombre", nombre)
-                        .param("fecha", fecha)
-                        .param("cupo", cupo))
-                .andExpect(status().isOk())
-                .andExpect(view().name("alta/formulario"))
-                .andExpect(model().attribute("formulario",
-                        new FormularioAltaTaller(nombre, fecha, cupo, error, null)))
-                .andExpect(content().string(containsString(error)));
+        String error) throws Exception {
 
-        assertEquals(0, contarTalleres(), "No se crea ningún taller");
+      String fechaLimite = "10/12/2026";
+
+      mockMvc.perform(post("/talleres")
+                .param("nombre", nombre)
+                .param("fecha", fecha)
+                .param("fechaLimiteInscripcion", fechaLimite)
+                .param("cupo", cupo))
+            .andExpect(status().isOk())
+            .andExpect(view().name("alta/formulario"))
+            .andExpect(model().attribute("formulario",
+                    new FormularioAltaTaller(nombre, fecha, fechaLimite,
+                            cupo, error, null)))
+            .andExpect(content().string(containsString(error)));
+
+      assertEquals(0, contarTalleres(), "No se crea ningún taller");
     }
 
     private int contarTalleres() {

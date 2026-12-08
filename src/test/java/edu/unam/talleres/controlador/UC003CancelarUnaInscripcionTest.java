@@ -46,7 +46,11 @@ class UC003CancelarUnaInscripcionTest {
         inscripciones.deleteAll();
         talleres.deleteAll();
         taller = talleres.save(new Taller(
-                "Programación", LocalDate.now().plusDays(1), 5));
+                "Programación",
+                LocalDate.of(2026, 12, 20),
+                LocalDate.of(2026, 12, 10),
+                5,
+                LocalDate.of(2026, 12, 1)));
     }
 
     @Test

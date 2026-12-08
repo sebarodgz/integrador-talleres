@@ -74,7 +74,12 @@ class UC004ConsultarInscriptosIT {
     @UseCase(id = "UC-004", businessRules = {"BR-001", "BR-002"})
     void consultaLosInscriptosVigentesDelTaller() {
         Taller taller = talleres.save(new Taller(
-                "Programación", LocalDate.now().plusDays(1), 5));
+                "Programación",
+                LocalDate.of(2026, 12, 20),
+                LocalDate.of(2026, 12, 10),
+                5,
+                LocalDate.of(2026, 12, 1)));
+
         inscripciones.save(new Inscripcion(taller, "Juan Perez", "12345678"));
         inscripciones.save(new Inscripcion(taller, "Maria Gomez", "87654321"));
         Inscripcion cancelada = new Inscripcion(taller, "Pedro Diaz", "11223344");
@@ -111,8 +116,13 @@ class UC004ConsultarInscriptosIT {
             businessRules = {"BR-001"})
     void avisaCuandoElTallerNoTieneInscriptosVigentes() {
         Taller taller = talleres.save(new Taller(
-                "Programación", LocalDate.now().plusDays(1), 5));
-        Inscripcion cancelada = new Inscripcion(taller, "Pedro Diaz", "11223344");
+                "Programación",
+                LocalDate.of(2026, 12, 20),
+                LocalDate.of(2026, 12, 10),
+                5,
+                LocalDate.of(2026, 12, 1)));
+        
+                Inscripcion cancelada = new Inscripcion(taller, "Pedro Diaz", "11223344");
         cancelada.cancelar();
         inscripciones.save(cancelada);
 
@@ -131,7 +141,11 @@ class UC004ConsultarInscriptosIT {
     @UseCase(id = "UC-004", scenario = "A2: El bedel abandona la consulta")
     void abandonaLaConsultaSinElegirTaller() {
         Taller taller = talleres.save(new Taller(
-                "Programación", LocalDate.now().plusDays(1), 5));
+                "Programación",
+                LocalDate.of(2026, 12, 20),
+                LocalDate.of(2026, 12, 10),
+                5,
+                LocalDate.of(2026, 12, 1)));
         inscripciones.save(new Inscripcion(taller, "Juan Perez", "12345678"));
 
         page.navigate(baseUrl + "/talleres");

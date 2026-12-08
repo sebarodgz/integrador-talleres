@@ -75,7 +75,12 @@ class UC003CancelarUnaInscripcionIT {
     @UseCase(id = "UC-003", businessRules = {"BR-001", "BR-002", "BR-003"})
     void cancelaUnaInscripcionVigente() {
         Taller taller = talleres.save(new Taller(
-                "Programación", LocalDate.now().plusDays(1), 5));
+                "Programación",
+                LocalDate.of(2026, 12, 20),
+                LocalDate.of(2026, 12, 10),
+                5,
+                LocalDate.of(2026, 12, 1)));
+        
         Inscripcion inscripcion = inscripciones.save(
                 new Inscripcion(taller, "Juan Perez", "12345678"));
 
@@ -101,7 +106,12 @@ class UC003CancelarUnaInscripcionIT {
             businessRules = {"BR-001"})
     void avisaCuandoLaInscripcionYaNoEstaVigente() {
         Taller taller = talleres.save(new Taller(
-                "Programación", LocalDate.now().plusDays(1), 5));
+                "Programación",
+                LocalDate.of(2026, 12, 20),
+                LocalDate.of(2026, 12, 10),
+                5,
+                LocalDate.of(2026, 12, 1)));
+        
         Inscripcion inscripcion = inscripciones.save(
                 new Inscripcion(taller, "Juan Perez", "12345678"));
 
@@ -123,8 +133,13 @@ class UC003CancelarUnaInscripcionIT {
     @UseCase(id = "UC-003", scenario = "A2: El bedel abandona la cancelación")
     void abandonaLaCancelacionSinCambiarElEstado() {
         Taller taller = talleres.save(new Taller(
-                "Programación", LocalDate.now().plusDays(1), 5));
-        Inscripcion inscripcion = inscripciones.save(
+                "Programación",
+                LocalDate.of(2026, 12, 20),
+                LocalDate.of(2026, 12, 10),
+                5,
+                LocalDate.of(2026, 12, 1)));
+        
+                Inscripcion inscripcion = inscripciones.save(
                 new Inscripcion(taller, "Juan Perez", "12345678"));
 
         page.navigate(baseUrl + "/inscripciones/cancelar");
