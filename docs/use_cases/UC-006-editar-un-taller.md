@@ -7,7 +7,7 @@
 **Primary Actor:** Bedel  
 **Goal:** Corregir el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo de un taller existente sin cancelar ni modificar las inscripciones  
 **Trigger:** El bedel solicita corregir los datos de un taller existente  
-**Status:** Draft
+**Status:** Approved
 
 **Requirements:** [FR-006, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)
 
