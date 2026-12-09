@@ -24,11 +24,9 @@ public class Inscripcion {
     @JoinColumn(name = "taller_id", nullable = false)
     private Taller taller;
 
-    @Column(length = 100, nullable = false)
-    private String nombre;
-
-    @Column(length = 9, nullable = false)
-    private String documento;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "participante_id", nullable = false)
+    private Participante participante;
 
     @Enumerated(EnumType.STRING)
     @Column(length = 20, nullable = false)
@@ -37,20 +35,16 @@ public class Inscripcion {
     protected Inscripcion() {
     }
 
-    public Inscripcion(Taller taller, String nombre, String documento) {
-        // UC-002 BR-001: el taller, el nombre y el documento son obligatorios.
+    public Inscripcion(Taller taller, Participante participante) {
+        // UC-002 BR-001: el taller y los datos del participante son obligatorios.
         if (taller == null) {
             throw new InscripcionException("El taller es obligatorio.");
         }
-        if (nombre == null || nombre.isBlank()) {
-            throw new InscripcionException("El nombre es obligatorio.");
-        }
-        if (documento == null || documento.isBlank()) {
+        if (participante == null) {
             throw new InscripcionException("El documento es obligatorio.");
         }
         this.taller = taller;
-        this.nombre = nombre.strip();
-        this.documento = documento.strip();
+        this.participante = participante;
         // UC-002 BR-004: la inscripción nace vigente.
         this.estado = EstadoInscripcion.VIGENTE;
     }
@@ -63,12 +57,8 @@ public class Inscripcion {
         return taller;
     }
 
-    public String getNombre() {
-        return nombre;
-    }
-
-    public String getDocumento() {
-        return documento;
+    public Participante getParticipante() {
+        return participante;
     }
 
     public void cancelar() {

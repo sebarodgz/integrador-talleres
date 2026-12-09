@@ -34,8 +34,8 @@ public class CancelacionService {
     public List<InscripcionOpcion> vigentes() {
         return inscripciones.findByEstadoOrderByIdAsc(EstadoInscripcion.VIGENTE).stream()
                 .map(inscripcion -> new InscripcionOpcion(inscripcion.getId(),
-                        inscripcion.getTaller().getNombre(), inscripcion.getNombre(),
-                        inscripcion.getDocumento()))
+                        inscripcion.getTaller().getNombre(), inscripcion.getParticipante().getNombre(),
+                        inscripcion.getParticipante().getDocumento()))
                 .toList();
     }
 

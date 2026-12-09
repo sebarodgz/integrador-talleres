@@ -11,8 +11,10 @@ import com.microsoft.playwright.options.AriaRole;
 import edu.unam.talleres.UseCase;
 import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.Inscripcion;
+import edu.unam.talleres.modelo.Participante;
 import edu.unam.talleres.modelo.Taller;
 import edu.unam.talleres.repositorio.InscripcionRepository;
+import edu.unam.talleres.repositorio.ParticipanteRepository;
 import edu.unam.talleres.repositorio.TallerRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,6 +39,9 @@ class UC003CancelarUnaInscripcionIT {
     @Autowired
     private InscripcionRepository inscripciones;
 
+    @Autowired
+    private ParticipanteRepository participantes;
+
     private Playwright playwright;
 
     private Browser browser;
@@ -50,6 +55,7 @@ class UC003CancelarUnaInscripcionIT {
     @BeforeEach
     void prepararNavegador() {
         inscripciones.deleteAll();
+        participantes.deleteAll();
         talleres.deleteAll();
         baseUrl = "http://localhost:" + port;
         playwright = Playwright.create();
@@ -82,7 +88,8 @@ class UC003CancelarUnaInscripcionIT {
                 LocalDate.of(2026, 12, 1)));
         
         Inscripcion inscripcion = inscripciones.save(
-                new Inscripcion(taller, "Juan Perez", "12345678"));
+                new Inscripcion(taller, participantes.save(
+                        new Participante("Juan Perez", "12345678"))));
 
         page.navigate(baseUrl + "/inscripciones/cancelar");
 
@@ -113,7 +120,8 @@ class UC003CancelarUnaInscripcionIT {
                 LocalDate.of(2026, 12, 1)));
         
         Inscripcion inscripcion = inscripciones.save(
-                new Inscripcion(taller, "Juan Perez", "12345678"));
+                new Inscripcion(taller, participantes.save(
+                        new Participante("Juan Perez", "12345678"))));
 
         page.navigate(baseUrl + "/inscripciones/cancelar");
         page.getByLabel("Inscripción").selectOption(inscripcion.getId().toString());
@@ -140,7 +148,8 @@ class UC003CancelarUnaInscripcionIT {
                 LocalDate.of(2026, 12, 1)));
         
                 Inscripcion inscripcion = inscripciones.save(
-                new Inscripcion(taller, "Juan Perez", "12345678"));
+                new Inscripcion(taller, participantes.save(
+                        new Participante("Juan Perez", "12345678"))));
 
         page.navigate(baseUrl + "/inscripciones/cancelar");
         assertThat(page.getByLabel("Inscripción")).containsText("Juan Perez");

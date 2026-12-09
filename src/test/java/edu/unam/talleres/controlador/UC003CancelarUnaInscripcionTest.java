@@ -6,8 +6,10 @@ import edu.unam.talleres.UseCase;
 import edu.unam.talleres.dto.FormularioCancelacion;
 import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.Inscripcion;
+import edu.unam.talleres.modelo.Participante;
 import edu.unam.talleres.modelo.Taller;
 import edu.unam.talleres.repositorio.InscripcionRepository;
+import edu.unam.talleres.repositorio.ParticipanteRepository;
 import edu.unam.talleres.repositorio.TallerRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,11 +41,15 @@ class UC003CancelarUnaInscripcionTest {
     @Autowired
     private InscripcionRepository inscripciones;
 
+    @Autowired
+    private ParticipanteRepository participantes;
+
     private Taller taller;
 
     @BeforeEach
     void limpiarYPrepararTaller() {
         inscripciones.deleteAll();
+        participantes.deleteAll();
         talleres.deleteAll();
         taller = talleres.save(new Taller(
                 "Programación",
@@ -57,7 +63,8 @@ class UC003CancelarUnaInscripcionTest {
     @UseCase(id = "UC-003", businessRules = {"BR-001", "BR-002", "BR-003"})
     void cancelaUnaInscripcionVigente() throws Exception {
         Inscripcion inscripcion = inscripciones.save(
-                new Inscripcion(taller, "Juan Perez", "12345678"));
+                new Inscripcion(taller, participantes.save(
+                        new Participante("Juan Perez", "12345678"))));
 
         mockMvc.perform(post("/inscripciones/cancelar")
                         .param("inscripcionId", inscripcion.getId().toString()))
@@ -74,7 +81,8 @@ class UC003CancelarUnaInscripcionTest {
     @UseCase(id = "UC-003", scenario = "A1: La inscripción ya no está vigente",
             businessRules = {"BR-001"})
     void noCancelaUnaInscripcionQueYaNoEstaVigente() throws Exception {
-        Inscripcion inscripcion = new Inscripcion(taller, "Juan Perez", "12345678");
+        Inscripcion inscripcion = new Inscripcion(taller, participantes.save(
+                new Participante("Juan Perez", "12345678")));
         inscripcion.cancelar();
         Inscripcion cancelada = inscripciones.save(inscripcion);
 
@@ -95,7 +103,8 @@ class UC003CancelarUnaInscripcionTest {
     @UseCase(id = "UC-003", scenario = "A2: El bedel abandona la cancelación")
     void abandonaLaCancelacionSinCambiarElEstado() throws Exception {
         Inscripcion inscripcion = inscripciones.save(
-                new Inscripcion(taller, "Juan Perez", "12345678"));
+                new Inscripcion(taller, participantes.save(
+                        new Participante("Juan Perez", "12345678"))));
 
         mockMvc.perform(get("/inscripciones/cancelar"))
                 .andExpect(status().isOk())

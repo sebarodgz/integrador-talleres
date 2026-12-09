@@ -80,6 +80,7 @@ class UC002InscribirUnParticipanteIT {
     @BeforeEach
     void abrirLaPantallaDeInscripcion() {
         jdbc.update("delete from inscripcion");
+        jdbc.update("delete from participante");
         jdbc.update("delete from taller");
         contexto = navegador.newContext();
         pagina = contexto.newPage();
@@ -123,10 +124,12 @@ class UC002InscribirUnParticipanteIT {
         assertThat(pagina.getByLabel("Documento")).hasValue("");
 
         assertEquals(1, contarInscripciones());
-        assertEquals("Juan Perez",
-                jdbc.queryForObject("select nombre from inscripcion", String.class));
-        assertEquals("12345678",
-                jdbc.queryForObject("select documento from inscripcion", String.class));
+        assertEquals("Juan Perez", jdbc.queryForObject(
+                "select p.nombre from inscripcion i join participante p on p.id = i.participante_id",
+                String.class));
+        assertEquals("12345678", jdbc.queryForObject(
+                "select p.documento from inscripcion i join participante p on p.id = i.participante_id",
+                String.class));
         assertEquals(EstadoInscripcion.VIGENTE.name(),
                 jdbc.queryForObject("select estado from inscripcion", String.class));
     }

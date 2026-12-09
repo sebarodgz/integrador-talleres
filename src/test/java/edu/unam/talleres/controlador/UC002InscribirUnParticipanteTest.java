@@ -62,6 +62,7 @@ class UC002InscribirUnParticipanteTest {
     @BeforeEach
     void limpiarBase() {
         jdbc.update("delete from inscripcion");
+        jdbc.update("delete from participante");
         jdbc.update("delete from taller");
     }
 
@@ -103,10 +104,12 @@ class UC002InscribirUnParticipanteTest {
                 .andExpect(flash().attribute("mensaje", "Participante inscripto."));
 
         assertEquals(1, contarInscripciones());
-        assertEquals("Juan Perez",
-                jdbc.queryForObject("select nombre from inscripcion", String.class));
-        assertEquals("12345678",
-                jdbc.queryForObject("select documento from inscripcion", String.class));
+        assertEquals("Juan Perez", jdbc.queryForObject(
+                "select p.nombre from inscripcion i join participante p on p.id = i.participante_id",
+                String.class));
+        assertEquals("12345678", jdbc.queryForObject(
+                "select p.documento from inscripcion i join participante p on p.id = i.participante_id",
+                String.class));
         assertEquals(EstadoInscripcion.VIGENTE.name(),
                 jdbc.queryForObject("select estado from inscripcion", String.class));
         assertEquals(tallerId,
@@ -388,8 +391,12 @@ class UC002InscribirUnParticipanteTest {
 
     private void crearInscripcion(long tallerId, String nombre, String documento,
             EstadoInscripcion estado) {
-        jdbc.update("insert into inscripcion (taller_id, nombre, documento, estado) values (?, ?, ?, ?)",
-                tallerId, nombre, documento, estado.name());
+        jdbc.update("insert into participante (nombre, documento) values (?, ?)",
+                nombre, documento);
+        Long participanteId = jdbc.queryForObject(
+                "select id from participante where documento = ?", Long.class, documento);
+        jdbc.update("insert into inscripcion (taller_id, participante_id, estado) values (?, ?, ?)",
+                tallerId, participanteId, estado.name());
     }
 
     private int contarInscripciones() {

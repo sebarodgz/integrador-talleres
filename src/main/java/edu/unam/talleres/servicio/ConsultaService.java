@@ -104,8 +104,9 @@ public class ConsultaService {
 
     // UC-004 BR-002: de cada inscripto se muestran el taller, el nombre y el documento.
     private InscriptoOpcion aOpcion(Inscripcion inscripcion) {
-        return new InscriptoOpcion(inscripcion.getTaller().getNombre(), inscripcion.getNombre(),
-                inscripcion.getDocumento());
+        return new InscriptoOpcion(inscripcion.getTaller().getNombre(),
+                inscripcion.getParticipante().getNombre(),
+                inscripcion.getParticipante().getDocumento());
     }
 
     private Filtro filtro(String tallerId, String desde, String hasta) {

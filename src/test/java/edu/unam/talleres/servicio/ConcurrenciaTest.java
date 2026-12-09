@@ -53,6 +53,7 @@ class ConcurrenciaTest {
     @BeforeEach
     void limpiarBase() {
         jdbc.update("delete from inscripcion");
+        jdbc.update("delete from participante");
         jdbc.update("delete from taller");
     }
 
@@ -299,11 +300,16 @@ class ConcurrenciaTest {
     }
 
     private long crearInscripcion(long tallerId, String nombre, String documento) {
-        jdbc.update("insert into inscripcion (taller_id, nombre, documento, estado) values (?, ?, ?, ?)",
-                tallerId, nombre, documento, EstadoInscripcion.VIGENTE.name());
+        jdbc.update("insert into participante (nombre, documento) values (?, ?)",
+                nombre, documento);
+        Long participanteId = jdbc.queryForObject(
+                "select id from participante where documento = ?", Long.class, documento);
+        jdbc.update("insert into inscripcion (taller_id, participante_id, estado) "
+                        + "values (?, ?, ?)",
+                tallerId, participanteId, EstadoInscripcion.VIGENTE.name());
         return jdbc.queryForObject(
-                "select id from inscripcion where taller_id = ? and documento = ?",
-                Long.class, tallerId, documento);
+                "select id from inscripcion where taller_id = ? and participante_id = ?",
+                Long.class, tallerId, participanteId);
     }
 
     private int contarVigentes(long tallerId) {

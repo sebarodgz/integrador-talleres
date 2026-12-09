@@ -9,8 +9,10 @@ import edu.unam.talleres.modelo.ConflictoDeConcurrenciaException;
 import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.Inscripcion;
 import edu.unam.talleres.modelo.InscripcionException;
+import edu.unam.talleres.modelo.Participante;
 import edu.unam.talleres.modelo.Taller;
 import edu.unam.talleres.repositorio.InscripcionRepository;
+import edu.unam.talleres.repositorio.ParticipanteRepository;
 import edu.unam.talleres.repositorio.TallerRepository;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
@@ -24,14 +26,18 @@ public class InscripcionService {
 
     private final InscripcionRepository inscripciones;
 
+    private final ParticipanteRepository participantes;
+
     private final Clock clock;
 
     private final TransactionTemplate transactionTemplate;
 
     public InscripcionService(TallerRepository talleres, InscripcionRepository inscripciones,
-            Clock clock, TransactionTemplate transactionTemplate) {
+            ParticipanteRepository participantes, Clock clock,
+            TransactionTemplate transactionTemplate) {
         this.talleres = talleres;
         this.inscripciones = inscripciones;
+        this.participantes = participantes;
         this.clock = clock;
         this.transactionTemplate = transactionTemplate;
     }
@@ -59,10 +65,18 @@ public class InscripcionService {
                 Taller taller = talleres.buscarParaInscribir(tallerId)
                         .orElseThrow(() -> new InscripcionException("El taller elegido no es válido."));
                 String documentoLimpio = documento == null ? "" : documento.strip();
+                // UC-002 BR-006: el participante se identifica por su documento; si ya
+                // existe se reutiliza y se actualiza su nombre, si no se crea.
+                Participante participante = participantes.findByDocumento(documentoLimpio)
+                        .map(existente -> {
+                            existente.actualizarNombre(nombre);
+                            return existente;
+                        })
+                        .orElseGet(() -> participantes.save(new Participante(nombre, documentoLimpio)));
                 long vigentes = inscripciones.countByTallerAndEstado(taller, EstadoInscripcion.VIGENTE);
-                boolean duplicado = !documentoLimpio.isEmpty() && inscripciones
-                        .existsByTallerAndDocumentoAndEstado(taller, documentoLimpio, EstadoInscripcion.VIGENTE);
-                inscripciones.save(taller.inscribir(nombre, documentoLimpio, vigentes, duplicado, hoy));
+                boolean duplicado = inscripciones.existsByTallerAndParticipanteAndEstado(taller,
+                        participante, EstadoInscripcion.VIGENTE);
+                inscripciones.save(taller.inscribir(participante, vigentes, duplicado, hoy));
             });
         } catch (OptimisticLockingFailureException ex) {
             // UC-002 A6: el taller cambió durante la confirmación y la inscripción no quedó hecha.

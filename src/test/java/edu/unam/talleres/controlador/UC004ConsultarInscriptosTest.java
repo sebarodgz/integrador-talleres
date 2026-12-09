@@ -7,8 +7,10 @@ import edu.unam.talleres.UseCase;
 import edu.unam.talleres.dto.ConsultaFormulario;
 import edu.unam.talleres.modelo.EstadoInscripcion;
 import edu.unam.talleres.modelo.Inscripcion;
+import edu.unam.talleres.modelo.Participante;
 import edu.unam.talleres.modelo.Taller;
 import edu.unam.talleres.repositorio.InscripcionRepository;
+import edu.unam.talleres.repositorio.ParticipanteRepository;
 import edu.unam.talleres.repositorio.TallerRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,9 +46,13 @@ class UC004ConsultarInscriptosTest {
     @Autowired
     private InscripcionRepository inscripciones;
 
+    @Autowired
+    private ParticipanteRepository participantes;
+
     @BeforeEach
     void limpiarBase() {
         inscripciones.deleteAll();
+        participantes.deleteAll();
         talleres.deleteAll();
     }
 
@@ -286,13 +292,17 @@ class UC004ConsultarInscriptosTest {
     }
 
     private void crearInscripto(Taller taller, String nombre, String documento) {
-        inscripciones.save(new Inscripcion(taller, nombre, documento));
+        inscripciones.save(new Inscripcion(taller, participante(nombre, documento)));
     }
 
     private void crearCancelado(Taller taller, String nombre, String documento) {
-        Inscripcion cancelada = new Inscripcion(taller, nombre, documento);
+        Inscripcion cancelada = new Inscripcion(taller, participante(nombre, documento));
         cancelada.cancelar();
         inscripciones.save(cancelada);
+    }
+
+    private Participante participante(String nombre, String documento) {
+        return participantes.save(new Participante(nombre, documento));
     }
 
     private ConsultaFormulario formulario(MvcResult resultado) {

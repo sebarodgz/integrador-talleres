@@ -15,6 +15,8 @@ class InscripcionTest {
 
     private Taller taller;
 
+    private Participante participante;
+
     @BeforeEach
     void prepararTaller() {
         LocalDate fechaActual = LocalDate.of(2026, 12, 1);
@@ -25,27 +27,27 @@ class InscripcionTest {
             fechaActual.plusDays(10),
             10,
             fechaActual);
+        participante = new Participante("Juan Perez", "12345678");
     }
 
     // UC-002 BR-001 y BR-004
     @Test
     void debeCrearInscripcionVigente() throws ReflectiveOperationException {
-        Inscripcion inscripcion = new Inscripcion(
-                taller, "Juan Perez", "12345678");
+        Inscripcion inscripcion = new Inscripcion(taller, participante);
 
         assertSame(taller, inscripcion.getTaller());
-        assertEquals("Juan Perez", inscripcion.getNombre());
-        assertEquals("12345678", inscripcion.getDocumento());
+        assertSame(participante, inscripcion.getParticipante());
+        assertEquals("Juan Perez", inscripcion.getParticipante().getNombre());
+        assertEquals("12345678", inscripcion.getParticipante().getDocumento());
         assertEquals(EstadoInscripcion.VIGENTE, obtenerEstado(inscripcion));
     }
 
     @Test
     void debeEliminarEspaciosDeLosDatos() {
-        Inscripcion inscripcion = new Inscripcion(
-                taller, "  Juan Perez  ", "  12345678  ");
+        Participante participante = new Participante("  Juan Perez  ", "  12345678  ");
 
-        assertEquals("Juan Perez", inscripcion.getNombre());
-        assertEquals("12345678", inscripcion.getDocumento());
+        assertEquals("Juan Perez", participante.getNombre());
+        assertEquals("12345678", participante.getDocumento());
     }
 
     // UC-002 BR-001
@@ -53,7 +55,7 @@ class InscripcionTest {
     void debeRechazarTallerNulo() {
         InscripcionException excepcion = assertThrows(
                 InscripcionException.class,
-                () -> new Inscripcion(null, "Juan Perez", "12345678"));
+                () -> new Inscripcion(null, participante));
 
         assertEquals("El taller es obligatorio.", excepcion.getMessage());
     }
@@ -64,7 +66,7 @@ class InscripcionTest {
     void debeRechazarNombreInvalido(String nombre) {
         InscripcionException excepcion = assertThrows(
                 InscripcionException.class,
-                () -> new Inscripcion(taller, nombre, "12345678"));
+                () -> new Participante(nombre, "12345678"));
 
         assertEquals("El nombre es obligatorio.", excepcion.getMessage());
     }
@@ -75,7 +77,7 @@ class InscripcionTest {
     void debeRechazarDocumentoInvalido(String documento) {
         InscripcionException excepcion = assertThrows(
                 InscripcionException.class,
-                () -> new Inscripcion(taller, "Juan Perez", documento));
+                () -> new Participante("Juan Perez", documento));
 
         assertEquals("El documento es obligatorio.", excepcion.getMessage());
     }
@@ -83,15 +85,14 @@ class InscripcionTest {
     // UC-003 BR-001 y BR-002
     @Test
     void debeCancelarInscripcionVigente() throws ReflectiveOperationException {
-        Inscripcion inscripcion = new Inscripcion(
-                taller, "Juan Perez", "12345678");
+        Inscripcion inscripcion = new Inscripcion(taller, participante);
 
         inscripcion.cancelar();
 
         assertEquals(EstadoInscripcion.CANCELADA, obtenerEstado(inscripcion));
         assertSame(taller, inscripcion.getTaller());
-        assertEquals("Juan Perez", inscripcion.getNombre());
-        assertEquals("12345678", inscripcion.getDocumento());
+        assertEquals("Juan Perez", inscripcion.getParticipante().getNombre());
+        assertEquals("12345678", inscripcion.getParticipante().getDocumento());
     }
 
     // UC-003 BR-001
@@ -99,8 +100,7 @@ class InscripcionTest {
     void debeRechazarUnaSegundaCancelacion()
             throws ReflectiveOperationException {
 
-        Inscripcion inscripcion = new Inscripcion(
-                taller, "Juan Perez", "12345678");
+        Inscripcion inscripcion = new Inscripcion(taller, participante);
 
         inscripcion.cancelar();
 
