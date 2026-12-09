@@ -135,7 +135,7 @@ public class Taller {
         this.inscripcionesCerradas = true;
     }
 
-    public Inscripcion inscribir(String nombre, String documento, long vigentes, boolean duplicado,
+    public Inscripcion inscribir(Participante participante, long vigentes, boolean duplicado,
             LocalDate fechaActual) {
         // UC-002 BR-005: solo se aceptan inscripciones hasta la fecha límite inclusive.
         if (!inscripcionAbierta(fechaActual)) {
@@ -149,6 +149,6 @@ public class Taller {
         if (vigentes >= this.cupo) {
             throw new InscripcionException("El taller ya no tiene lugar.");
         }
-        return new Inscripcion(this, nombre, documento);
+        return new Inscripcion(this, participante);
     }
 }

@@ -83,6 +83,7 @@ class UC005CerrarLasInscripcionesDeUnTallerIT {
     @BeforeEach
     void abrirLaPantallaDeCierre() {
         jdbc.update("delete from inscripcion");
+        jdbc.update("delete from participante");
         jdbc.update("delete from taller");
         contexto = navegador.newContext();
         pagina = contexto.newPage();
@@ -199,9 +200,13 @@ class UC005CerrarLasInscripcionesDeUnTallerIT {
 
     private void sembrarInscripcion(long tallerId, String nombre, String documento,
             EstadoInscripcion estado) {
-        jdbc.update("insert into inscripcion (taller_id, nombre, documento, estado) "
-                        + "values (?, ?, ?, ?)",
-                tallerId, nombre, documento, estado.name());
+        jdbc.update("insert into participante (nombre, documento) values (?, ?)",
+                nombre, documento);
+        Long participanteId = jdbc.queryForObject(
+                "select id from participante where documento = ?", Long.class, documento);
+        jdbc.update("insert into inscripcion (taller_id, participante_id, estado) "
+                        + "values (?, ?, ?)",
+                tallerId, participanteId, estado.name());
     }
 
     private Locator menu() {

@@ -62,6 +62,7 @@ class UC002InscribirUnParticipanteTest {
     @BeforeEach
     void limpiarBase() {
         jdbc.update("delete from inscripcion");
+        jdbc.update("delete from participante");
         jdbc.update("delete from taller");
     }
 
@@ -103,10 +104,12 @@ class UC002InscribirUnParticipanteTest {
                 .andExpect(flash().attribute("mensaje", "Participante inscripto."));
 
         assertEquals(1, contarInscripciones());
-        assertEquals("Juan Perez",
-                jdbc.queryForObject("select nombre from inscripcion", String.class));
-        assertEquals("12345678",
-                jdbc.queryForObject("select documento from inscripcion", String.class));
+        assertEquals("Juan Perez", jdbc.queryForObject(
+                "select p.nombre from inscripcion i join participante p on p.id = i.participante_id",
+                String.class));
+        assertEquals("12345678", jdbc.queryForObject(
+                "select p.documento from inscripcion i join participante p on p.id = i.participante_id",
+                String.class));
         assertEquals(EstadoInscripcion.VIGENTE.name(),
                 jdbc.queryForObject("select estado from inscripcion", String.class));
         assertEquals(tallerId,
@@ -215,6 +218,61 @@ class UC002InscribirUnParticipanteTest {
     }
 
     @Test
+    @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos",
+            businessRules = {"BR-001"})
+    void debeRechazarElNombreDemasiadoLargo() throws Exception {
+        long tallerId = crearTaller("Programación", 20);
+        String nombre = "a".repeat(101);
+
+        FormularioInscripcion formulario = debeVolverAlFormularioConError(
+                String.valueOf(tallerId), nombre, "12345678",
+                "El nombre no puede superar los 100 caracteres.");
+
+        assertEquals(nombre, formulario.nombre(), "Conserva los datos ingresados");
+        assertEquals("12345678", formulario.documento(), "Conserva los datos ingresados");
+        assertEquals(0, contarInscripciones(), "No se crea ninguna inscripción");
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A1: Datos faltantes o inválidos",
+            businessRules = {"BR-001"})
+    void debeRechazarElDocumentoDemasiadoLargo() throws Exception {
+        long tallerId = crearTaller("Programación", 20);
+        String documento = "1".repeat(10);
+
+        FormularioInscripcion formulario = debeVolverAlFormularioConError(
+                String.valueOf(tallerId), "Juan Perez", documento,
+                "El documento no puede superar los 9 caracteres.");
+
+        assertEquals("Juan Perez", formulario.nombre(), "Conserva los datos ingresados");
+        assertEquals(documento, formulario.documento(), "Conserva los datos ingresados");
+        assertEquals(0, contarInscripciones(), "No se crea ninguna inscripción");
+    }
+
+    @Test
+    @UseCase(id = "UC-002", businessRules = {"BR-001"})
+    void debeAceptarElNombreYElDocumentoEnElLimite() throws Exception {
+        long tallerId = crearTaller("Programación", 20);
+        String nombre = "a".repeat(100);
+        String documento = "9".repeat(9);
+
+        mockMvc.perform(post("/inscripciones")
+                        .param("tallerId", String.valueOf(tallerId))
+                        .param("nombre", nombre)
+                        .param("documento", documento))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/inscripciones/nueva"));
+
+        assertEquals(1, contarInscripciones());
+        assertEquals(nombre, jdbc.queryForObject(
+                "select p.nombre from inscripcion i join participante p on p.id = i.participante_id",
+                String.class));
+        assertEquals(documento, jdbc.queryForObject(
+                "select p.documento from inscripcion i join participante p on p.id = i.participante_id",
+                String.class));
+    }
+
+    @Test
     @UseCase(id = "UC-002", scenario = "A2: No hay talleres con inscripción abierta",
             businessRules = {"BR-005"})
     void debeAvisarCuandoNoHayTalleresConInscripcionAbierta() throws Exception {
@@ -234,16 +292,34 @@ class UC002InscribirUnParticipanteTest {
     }
 
     @Test
+    @UseCase(id = "UC-002", businessRules = {"BR-005"})
+    void debeOcultarElTallerCerradoManualmenteAunqueElPlazoSigaVigente() throws Exception {
+        long tallerId = crearTaller("Programación", 20);
+        crearTallerCerradoManualmente("Robótica", 20);
+
+        MvcResult result = mockMvc.perform(get("/inscripciones/nueva"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Programación")))
+                .andExpect(content().string(not(containsString("Robótica"))))
+                .andReturn();
+
+        FormularioInscripcion formulario = formularioDe(result);
+        assertEquals(List.of(new TallerOpcion(tallerId, "Programación")), formulario.talleres());
+    }
+
+    @Test
     @UseCase(id = "UC-002", scenario = "A3: Cupo completo",
             businessRules = {"BR-002"})
     void debeRechazarLaInscripcionCuandoElCupoEstaCompleto() throws Exception {
         long tallerId = crearTaller("Programación", 1);
         crearInscripcion(tallerId, "Ana Gomez", "11111111", EstadoInscripcion.VIGENTE);
 
-        debeVolverAlFormularioConError(
+        FormularioInscripcion formulario = debeVolverAlFormularioConError(
                 String.valueOf(tallerId), "Juan Perez", "12345678",
                 "El taller ya no tiene lugar.");
 
+        assertEquals("Juan Perez", formulario.nombre(), "Conserva los datos ingresados");
+        assertEquals("12345678", formulario.documento(), "Conserva los datos ingresados");
         assertEquals(1, contarInscripciones(), "No se crea ninguna inscripción");
     }
 
@@ -271,11 +347,30 @@ class UC002InscribirUnParticipanteTest {
         long tallerId = crearTaller("Programación", 5);
         crearInscripcion(tallerId, "Juan Perez", "12345678", EstadoInscripcion.VIGENTE);
 
-        debeVolverAlFormularioConError(
+        FormularioInscripcion formulario = debeVolverAlFormularioConError(
                 String.valueOf(tallerId), "Juan Perez", "12345678",
                 "La persona ya está inscripta en el taller.");
 
+        assertEquals("Juan Perez", formulario.nombre(), "Conserva los datos ingresados");
+        assertEquals("12345678", formulario.documento(), "Conserva los datos ingresados");
         assertEquals(1, contarInscripciones(), "No se crea una segunda inscripción");
+    }
+
+    @Test
+    @UseCase(id = "UC-002", businessRules = {"BR-003"})
+    void debePermitirInscribirDeNuevoElMismoDocumentoTrasUnaCancelacion() throws Exception {
+        long tallerId = crearTaller("Programación", 5);
+        crearInscripcion(tallerId, "Juan Perez", "12345678", EstadoInscripcion.CANCELADA);
+
+        mockMvc.perform(post("/inscripciones")
+                        .param("tallerId", String.valueOf(tallerId))
+                        .param("nombre", "Juan Perez")
+                        .param("documento", "12345678"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/inscripciones/nueva"));
+
+        assertEquals(2, contarInscripciones(), "La cancelada se conserva como constancia");
+        assertEquals(1, contarVigentes(tallerId), "La nueva inscripción queda vigente");
     }
 
     @Test
@@ -289,6 +384,20 @@ class UC002InscribirUnParticipanteTest {
                 "La inscripción del taller ya está cerrada.");
 
         assertEquals("Juan Perez", formulario.nombre(), "Conserva los datos ingresados");
+        assertEquals(0, contarInscripciones(), "No se crea ninguna inscripción");
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A5: La inscripción del taller ya no está abierta",
+            businessRules = {"BR-005"})
+    void debeRechazarLaInscripcionEnUnTallerCerradoManualmente() throws Exception {
+        long tallerId = crearTallerCerradoManualmente("Programación", 20);
+
+        FormularioInscripcion formulario = debeVolverAlFormularioConError(
+                String.valueOf(tallerId), "Juan Perez", "12345678",
+                "La inscripción del taller ya está cerrada.");
+
+        assertEquals("12345678", formulario.documento(), "Conserva los datos ingresados");
         assertEquals(0, contarInscripciones(), "No se crea ninguna inscripción");
     }
 
@@ -308,6 +417,26 @@ class UC002InscribirUnParticipanteTest {
 
         assertEquals(2, contarInscripciones());
         assertEquals(1, contarVigentes(segundo));
+    }
+
+    @Test
+    @UseCase(id = "UC-002", businessRules = {"BR-006"})
+    void debeReutilizarElParticipanteYActualizarSuNombre() throws Exception {
+        long tallerId = crearTaller("Programación", 5);
+        crearParticipante("Juan Perez", "12345678");
+
+        mockMvc.perform(post("/inscripciones")
+                        .param("tallerId", String.valueOf(tallerId))
+                        .param("nombre", "Juan Perez Gomez")
+                        .param("documento", "12345678"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/inscripciones/nueva"));
+
+        assertEquals(1, contarParticipantes(), "Se reutiliza el participante existente");
+        assertEquals("Juan Perez Gomez", jdbc.queryForObject(
+                "select nombre from participante where documento = ?",
+                String.class, "12345678"), "Se actualiza el nombre registrado");
+        assertEquals(1, contarInscripciones());
     }
 
     @Test
@@ -379,6 +508,14 @@ class UC002InscribirUnParticipanteTest {
         return crearTallerConFechaLimite(nombre, cupo, LocalDate.now(clock).minusDays(1));
     }
 
+    private long crearTallerCerradoManualmente(String nombre, int cupo) {
+        jdbc.update("insert into taller (nombre, fecha, fecha_limite_inscripcion, cupo, "
+                        + "inscripciones_cerradas, version) values (?, ?, ?, ?, true, 0)",
+                nombre, LocalDate.now(clock).plusDays(10),
+                LocalDate.now(clock).plusDays(5), cupo);
+        return jdbc.queryForObject("select id from taller where nombre = ?", Long.class, nombre);
+    }
+
     private long crearTallerConFechaLimite(String nombre, int cupo, LocalDate fechaLimite) {
         jdbc.update("insert into taller (nombre, fecha, fecha_limite_inscripcion, cupo, version) "
                         + "values (?, ?, ?, ?, 0)",
@@ -388,8 +525,21 @@ class UC002InscribirUnParticipanteTest {
 
     private void crearInscripcion(long tallerId, String nombre, String documento,
             EstadoInscripcion estado) {
-        jdbc.update("insert into inscripcion (taller_id, nombre, documento, estado) values (?, ?, ?, ?)",
-                tallerId, nombre, documento, estado.name());
+        crearParticipante(nombre, documento);
+        Long participanteId = jdbc.queryForObject(
+                "select id from participante where documento = ?", Long.class, documento);
+        jdbc.update("insert into inscripcion (taller_id, participante_id, estado) values (?, ?, ?)",
+                tallerId, participanteId, estado.name());
+    }
+
+    private void crearParticipante(String nombre, String documento) {
+        jdbc.update("insert into participante (nombre, documento) values (?, ?)",
+                nombre, documento);
+    }
+
+    private int contarParticipantes() {
+        Integer total = jdbc.queryForObject("select count(*) from participante", Integer.class);
+        return total == null ? 0 : total;
     }
 
     private int contarInscripciones() {

@@ -77,6 +77,7 @@ class UC006EditarUnTallerTest {
     @BeforeEach
     void limpiarBase() {
         jdbc.update("delete from inscripcion");
+        jdbc.update("delete from participante");
         jdbc.update("delete from taller");
         // ADR-009: la fecha actual sale del reloj inyectado de la aplicación.
         hoy = LocalDate.now(clock);
@@ -417,9 +418,13 @@ class UC006EditarUnTallerTest {
 
     private void crearInscripcion(long tallerId, String nombre, String documento,
             EstadoInscripcion estado) {
-        jdbc.update("insert into inscripcion (taller_id, nombre, documento, estado) "
-                        + "values (?, ?, ?, ?)",
-                tallerId, nombre, documento, estado.name());
+        jdbc.update("insert into participante (nombre, documento) values (?, ?)",
+                nombre, documento);
+        Long participanteId = jdbc.queryForObject(
+                "select id from participante where documento = ?", Long.class, documento);
+        jdbc.update("insert into inscripcion (taller_id, participante_id, estado) "
+                        + "values (?, ?, ?)",
+                tallerId, participanteId, estado.name());
     }
 
     private String fmt(LocalDate fecha) {

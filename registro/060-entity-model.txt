@@ -1,0 +1,5 @@
+Comando: /entity-model 
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-08 21:30:05
+Fin: 2026-12-08 21:31:06  código de salida: 0
+Sesión: ses_da7cadce0ffeGYhBWB5CjCV5XV

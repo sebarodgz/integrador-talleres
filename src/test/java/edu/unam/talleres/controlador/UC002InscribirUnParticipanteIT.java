@@ -80,6 +80,7 @@ class UC002InscribirUnParticipanteIT {
     @BeforeEach
     void abrirLaPantallaDeInscripcion() {
         jdbc.update("delete from inscripcion");
+        jdbc.update("delete from participante");
         jdbc.update("delete from taller");
         contexto = navegador.newContext();
         pagina = contexto.newPage();
@@ -94,6 +95,8 @@ class UC002InscribirUnParticipanteIT {
     @UseCase(id = "UC-002")
     void debeMostrarElFormularioConLosTalleresAbiertos() {
         crearTallerPorLaPantalla("Programación", "20");
+        sembrarTaller("Vencido", "20", LocalDate.now(clock).minusDays(1));
+        sembrarTallerCerrado("Cerrado", "20", LocalDate.now(clock).plusDays(10));
         irAInscribir();
 
         assertThat(pagina.getByRole(AriaRole.HEADING,
@@ -103,6 +106,9 @@ class UC002InscribirUnParticipanteIT {
         assertThat(pagina.getByLabel("Documento")).isVisible();
         assertThat(pagina.getByRole(AriaRole.BUTTON,
                 new Page.GetByRoleOptions().setName("Inscribir"))).isVisible();
+        // BR-005: solo se ofrecen los talleres con inscripción abierta.
+        assertEquals(1, pagina.getByLabel("Taller").locator("option").count(),
+                "Solo se ofrece el taller con inscripción abierta");
         assertThat(pagina.getByLabel("Taller")).hasValue(String.valueOf(idDelTaller("Programación")));
     }
 
@@ -123,10 +129,12 @@ class UC002InscribirUnParticipanteIT {
         assertThat(pagina.getByLabel("Documento")).hasValue("");
 
         assertEquals(1, contarInscripciones());
-        assertEquals("Juan Perez",
-                jdbc.queryForObject("select nombre from inscripcion", String.class));
-        assertEquals("12345678",
-                jdbc.queryForObject("select documento from inscripcion", String.class));
+        assertEquals("Juan Perez", jdbc.queryForObject(
+                "select p.nombre from inscripcion i join participante p on p.id = i.participante_id",
+                String.class));
+        assertEquals("12345678", jdbc.queryForObject(
+                "select p.documento from inscripcion i join participante p on p.id = i.participante_id",
+                String.class));
         assertEquals(EstadoInscripcion.VIGENTE.name(),
                 jdbc.queryForObject("select estado from inscripcion", String.class));
     }
@@ -165,6 +173,9 @@ class UC002InscribirUnParticipanteIT {
     @UseCase(id = "UC-002", scenario = "A2: No hay talleres con inscripción abierta",
             businessRules = {"BR-005"})
     void debeAvisarCuandoNoHayTalleresConInscripcionAbierta() {
+        // Los talleres existen, pero ninguno tiene la inscripción abierta.
+        sembrarTaller("Vencido", "20", LocalDate.now(clock).minusDays(1));
+        sembrarTallerCerrado("Cerrado", "20", LocalDate.now(clock).plusDays(10));
         irAInscribir();
 
         assertThat(pagina.getByText(
@@ -290,6 +301,12 @@ class UC002InscribirUnParticipanteIT {
                 nombre, fechaLimiteInscripcion.plusDays(10), fechaLimiteInscripcion,
                 Integer.parseInt(cupo));
         return idDelTaller(nombre);
+    }
+
+    private long sembrarTallerCerrado(String nombre, String cupo, LocalDate fechaLimiteInscripcion) {
+        long tallerId = sembrarTaller(nombre, cupo, fechaLimiteInscripcion);
+        jdbc.update("update taller set inscripciones_cerradas = true where id = ?", tallerId);
+        return tallerId;
     }
 
     private void irAInscribir() {

@@ -51,6 +51,11 @@
         @else
         <a class="btn btn-outline-primary mb-2" href="/inscripciones/cerrar">Cerrar inscripciones</a>
         @endif
+        @if(activo.equals("participante"))
+        <a class="btn btn-primary mb-2" href="/participantes">Consultar los talleres de un participante</a>
+        @else
+        <a class="btn btn-outline-primary mb-2" href="/participantes">Consultar los talleres de un participante</a>
+        @endif
     </nav>
     <main class="p-4 flex-grow-1">
         ${contenido}

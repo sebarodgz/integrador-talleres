@@ -52,7 +52,7 @@
 
 ### A4: Conflicto de concurrencia
 
-**Trigger:** El taller cambió desde su elección o se produce un conflicto de concurrencia durante la confirmación de la edición (steps 5-6)
+**Trigger:** El taller cambió desde su elección o se produce un conflicto de concurrencia durante la confirmación de la edición (step 6)
 **Flow:**
 
 1. El sistema rechaza la edición y muestra un mensaje en español en la misma pantalla, conservando los datos ingresados.

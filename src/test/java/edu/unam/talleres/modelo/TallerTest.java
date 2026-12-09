@@ -116,12 +116,12 @@ class TallerTest {
         Taller taller = crearTaller();
 
         Inscripcion inscripcion = taller.inscribir(
-                "Juan Perez", "12345678", vigentes, false, FECHA_ACTUAL);
+                new Participante("Juan Perez", "12345678"), vigentes, false, FECHA_ACTUAL);
 
         assertNotNull(inscripcion);
         assertSame(taller, inscripcion.getTaller());
-        assertEquals("Juan Perez", inscripcion.getNombre());
-        assertEquals("12345678", inscripcion.getDocumento());
+        assertEquals("Juan Perez", inscripcion.getParticipante().getNombre());
+        assertEquals("12345678", inscripcion.getParticipante().getDocumento());
     }
 
     // UC-002 BR-002
@@ -132,7 +132,7 @@ class TallerTest {
 
         InscripcionException excepcion = assertThrows(
                 InscripcionException.class,
-                () -> taller.inscribir("Juan Perez", "12345678",
+                () -> taller.inscribir(new Participante("Juan Perez", "12345678"),
                         vigentes, false, FECHA_ACTUAL));
 
         assertEquals("El taller ya no tiene lugar.", excepcion.getMessage());
@@ -145,7 +145,7 @@ class TallerTest {
 
         InscripcionException excepcion = assertThrows(
                 InscripcionException.class,
-                () -> taller.inscribir("Juan Perez", "12345678",
+                () -> taller.inscribir(new Participante("Juan Perez", "12345678"),
                         1, true, FECHA_ACTUAL));
 
         assertEquals("La persona ya está inscripta en el taller.",
@@ -158,8 +158,7 @@ class TallerTest {
         Taller taller = crearTaller();
 
         assertThrows(InscripcionException.class,
-                () -> taller.inscribir("", "12345678",
-                        0, false, FECHA_ACTUAL));
+                () -> new Participante("", "12345678"));
     }
 
     @Test
@@ -167,8 +166,7 @@ class TallerTest {
         Taller taller = crearTaller();
 
         assertThrows(InscripcionException.class,
-                () -> taller.inscribir("Juan Perez", "",
-                        0, false, FECHA_ACTUAL));
+                () -> new Participante("Juan Perez", ""));
     }
 
     // UC-002 BR-005
@@ -181,7 +179,7 @@ class TallerTest {
         assertTrue(taller.inscripcionAbierta(fecha));
 
         Inscripcion inscripcion = taller.inscribir(
-                "Juan Perez", "12345678", 0, false, fecha);
+                new Participante("Juan Perez", "12345678"), 0, false, fecha);
 
         assertNotNull(inscripcion);
     }
@@ -195,7 +193,7 @@ class TallerTest {
 
         InscripcionException excepcion = assertThrows(
                 InscripcionException.class,
-                () -> taller.inscribir("Juan Perez", "12345678",
+                () -> taller.inscribir(new Participante("Juan Perez", "12345678"),
                         0, false, fecha));
 
         assertEquals("La inscripción del taller ya está cerrada.",

@@ -1,0 +1,5 @@
+Comando: /flyway-migration 
+Modelo: opencode/deepseek-v4.1-flash-free
+Inicio: 2026-12-08 21:33:10
+Fin: 2026-12-08 21:36:40  código de salida: 0
+Sesión: ses_da7c809aeffecVvC5wa9Ku6LDI
