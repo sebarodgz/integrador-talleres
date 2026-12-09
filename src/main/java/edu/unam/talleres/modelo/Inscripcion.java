@@ -61,6 +61,10 @@ public class Inscripcion {
         return participante;
     }
 
+    public EstadoInscripcion getEstado() {
+        return estado;
+    }
+
     public void cancelar() {
         // UC-003 BR-001: solo una inscripción en estado vigente puede pasar a cancelada.
         if (this.estado != EstadoInscripcion.VIGENTE) {
