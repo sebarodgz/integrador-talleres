@@ -22,7 +22,7 @@ _Ninguna — el bedel puede solicitar una inscripción en cualquier momento._
 3. El bedel elige el taller e ingresa el nombre y el documento del participante.
 4. El bedel confirma la inscripción.
 5. El sistema valida los datos ingresados y comprueba que la inscripción del taller siga abierta —no cerrada manualmente y con la fecha actual no posterior a la fecha límite de inscripción—, que el documento no tenga otra inscripción vigente en el taller y que quede lugar en el cupo.
-6. El sistema deja la inscripción en estado vigente y muestra la confirmación.
+6. El sistema registra o actualiza al participante identificado por su documento, deja la inscripción asociada en estado vigente y muestra la confirmación.
 
 ## Alternative Flows
 
@@ -116,3 +116,7 @@ Toda inscripción creada queda en estado vigente.
 ### BR-005: Inscripción abierta
 
 Solo se ofrecen y se aceptan inscripciones en talleres con la inscripción abierta: no cerrados manualmente y con la fecha límite de inscripción no vencida. Se puede inscribir hasta la fecha límite inclusive.
+
+### BR-006: Entidad participante
+
+El participante se gestiona como entidad propia identificada por su documento. Si no existe un participante registrado con el documento ingresado, se crea uno nuevo con el nombre y documento indicados; si ya existe, se reutiliza esa entidad y se actualiza su nombre si difiere del registrado.
