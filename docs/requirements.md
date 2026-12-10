@@ -18,6 +18,7 @@ Project convention: user stories in Spanish as
 | FR-008 | Descargar el listado en CSV | Como bedel, quiero descargar en formato CSV el listado de inscriptos vigentes resultante de los filtros aplicados para que pueda usarlo fuera de la aplicación sin modificar las tablas de la base de datos. | Medium | Open |
 | FR-009 | Paginar los resultados de la consulta | Como bedel, quiero ver paginados los resultados de la consulta para que pueda recorrer listados extensos sin cargar todo de una vez. | Medium | Open |
 | FR-010 | Consultar los talleres de un participante | Como bedel, quiero consultar los talleres de un participante ingresando su documento para que vea su nombre y el listado de sus inscripciones con taller, fecha de inicio y estado de la inscripción. | High | Open |
+| FR-011 | Importar inscriptos desde CSV | Como bedel, quiero importar inscriptos en lote subiendo un archivo CSV a un taller para que se inscriba cada fila válida con las mismas reglas que la inscripción individual y obtenga el detalle de las filas rechazadas. | High | Open |
 
 ## Non-Functional Requirements
 
