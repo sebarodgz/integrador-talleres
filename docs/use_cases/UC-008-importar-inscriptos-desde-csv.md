@@ -7,7 +7,7 @@
 **Primary Actor:** Bedel  
 **Goal:** Inscribir en lote a los participantes de un archivo CSV en un taller, aplicando a cada fila las mismas reglas que la inscripción individual, y conocer el detalle de las filas rechazadas  
 **Trigger:** El bedel solicita importar inscriptos desde un archivo CSV en un taller  
-**Status:** Draft
+**Status:** Approved
 
 **Requirements:** [FR-011, NFR-001, NFR-002, C-001, C-002, C-003, C-004, C-005, C-006](../requirements.md)
 
@@ -22,7 +22,7 @@
 3. El bedel elige el taller y selecciona el archivo CSV con la lista de participantes.
 4. El bedel confirma la importación.
 5. El sistema comprueba que la inscripción del taller siga abierta.
-6. El sistema valida que el archivo tenga formato CSV válido y contenga las columnas requeridas de nombre y documento.
+6. El sistema valida que el archivo tenga formato CSV válido, al menos una fila de datos y encabezados reconocidos de nombre y documento (tanto en formato simple como en exportaciones de Google Forms con Marca temporal/Timestamp y variantes como Nombre y apellido o DNI, ignorando columnas adicionales).
 7. El sistema procesa el archivo fila por fila en el orden en que aparecen y aplica a cada fila las reglas de la inscripción individual: datos obligatorios, cupo disponible, sin otra inscripción vigente del mismo documento en el taller y taller con inscripción abierta; reutiliza o crea el participante y deja la inscripción vigente.
 8. El sistema informa cuántas personas se inscribieron y el detalle de cada fila rechazada, indicando el número de fila y el motivo del rechazo.
 9. El bedel conoce el resultado de la importación: los participantes que quedaron inscriptos vigentes y las filas que no pudieron inscribirse con su motivo.
@@ -56,7 +56,7 @@
 
 ### A4: Archivo inválido
 
-**Trigger:** El archivo está vacío, no tiene formato CSV válido o no contiene las columnas requeridas de nombre y documento (step 6)  
+**Trigger:** El archivo está vacío, contiene solo encabezados sin filas de datos, no tiene formato CSV válido o no contiene las columnas requeridas de nombre y documento (step 6)
 **Flow:**
 
 1. El sistema muestra un mensaje en español que indica el motivo por el que se rechaza el archivo, sin registrar ninguna inscripción.
@@ -65,7 +65,7 @@
 
 ### A5: Filas rechazadas durante el procesamiento
 
-**Trigger:** Una fila no cumple las reglas de la inscripción individual: faltan el nombre o el documento, el documento ya está vigente en el taller o se repite dentro del archivo, no queda cupo o el taller dejó de admitir inscripciones (step 7)  
+**Trigger:** Una fila no cumple las reglas de la inscripción individual: faltan el nombre o el documento, el documento ya está vigente en el taller o se repite dentro del archivo, no queda cupo, el taller dejó de admitir inscripciones o se produce un conflicto de concurrencia porque el taller cambió durante la confirmación de la fila (step 7)
 **Flow:**
 
 1. El sistema rechaza esa fila, informa su número de fila y el motivo del rechazo, y conserva inscriptas las filas válidas procesadas antes.
@@ -96,7 +96,7 @@ El taller y el archivo CSV son obligatorios para importar inscriptos. El taller 
 
 ### BR-002: Formato del archivo
 
-El archivo debe tener formato CSV válido y contener las columnas requeridas de nombre y documento. Si está vacío, no tiene formato CSV válido o no contiene las columnas requeridas, se rechaza el archivo completo sin registrar inscripciones.
+El archivo debe tener formato CSV válido, contener al menos una fila de datos y presentar columnas reconocidas de nombre y documento (formato simple o exportación de Google Forms con Marca temporal/Timestamp y variantes de encabezado como Nombre y apellido o DNI, ignorando columnas adicionales). Si está vacío, no tiene filas de datos, no tiene formato CSV válido o no contiene las columnas requeridas, se rechaza el archivo completo sin registrar inscripciones.
 
 ### BR-003: Mismas reglas que la inscripción individual
 
