@@ -4,13 +4,13 @@ En la facultad, la inscripción a los talleres de extensión se anota en papel o
 
 # La visión
 
-Se propone una aplicación web simple que registre cada taller, cada participante y cada inscripción, y que impida superar el cupo o anotar dos veces a la misma persona. Dar de alta un taller, editarlo, inscribir, cancelar, cerrar inscripciones y consultar tanto los inscriptos de un taller como los talleres de un participante debe poder hacerse desde la bedelía, sin planillas.
+Se propone una aplicación web simple que registre cada taller, cada participante y cada inscripción, y que impida superar el cupo o anotar dos veces a la misma persona. Dar de alta un taller, editarlo, inscribir de forma individual o mediante la importación de un archivo CSV, cancelar, cerrar inscripciones y consultar tanto los inscriptos de un taller como los talleres de un participante debe poder hacerse desde la bedelía, sin planillas.
 
 # Quiénes participan
 
 La aplicación la usa la bedelía, abierta en esa máquina. Hay un solo actor, el bedel. No hay usuarios, contraseñas, roles ni inicio de sesión.
 
-- **Bedel**: da de alta un taller, edita los datos de un taller existente, inscribe a un participante, cancela una inscripción vigente, consulta los inscriptos de un taller, consulta los talleres de un participante y puede cerrar las inscripciones de un taller.
+- **Bedel**: da de alta un taller, edita los datos de un taller existente, inscribe a un participante de forma individual o importando un archivo CSV, cancela una inscripción vigente, consulta los inscriptos de un taller, consulta los talleres de un participante y puede cerrar las inscripciones de un taller.
 
 # Los talleres
 
@@ -43,6 +43,18 @@ Reglas:
 - La misma persona no queda dos veces vigente en el mismo taller. La persona se reconoce por el documento.
 - Si el documento ya corresponde a un participante registrado, se reutiliza esa entidad participante (actualizando su nombre si difiere); si no existe, se crea el participante.
 - Solo se admiten inscripciones hasta la fecha límite inclusive y mientras la inscripción no haya sido cerrada manualmente.
+
+# La importación de inscriptos
+
+El bedel puede seleccionar un taller y subir un archivo CSV con una lista de participantes (por ejemplo, un listado simple con nombre y documento o las respuestas exportadas de un formulario de Google Forms) para inscribirlos en lote.
+
+Reglas:
+
+- El sistema procesa el archivo fila por fila en el orden en que aparecen y aplica a cada fila las mismas reglas que la inscripción individual: datos obligatorios (nombre y documento), cupo disponible, sin duplicados vigentes en el mismo taller, reutilización o creación de la entidad participante, fecha límite vigente y taller no cerrado manualmente.
+- El rechazo de una fila no anula las filas válidas del mismo archivo: cada fila que cumple las reglas queda inscripta.
+- Si dentro del mismo archivo aparece un documento repetido o se agota el cupo durante el procesamiento, la primera fila válida se inscribe y las siguientes se rechazan con su motivo correspondiente.
+- Al finalizar, el sistema informa cuántas personas se inscribieron y el detalle de cada fila rechazada, indicando el número de fila y el motivo del rechazo.
+- Si el archivo está vacío, no tiene formato CSV válido o no contiene las columnas requeridas de nombre y documento, se rechaza el archivo completo con un mensaje comprensible sin registrar inscripciones.
 
 # El cierre de inscripciones
 
