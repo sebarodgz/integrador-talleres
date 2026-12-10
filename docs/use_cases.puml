@@ -8,11 +8,19 @@ rectangle "Talleres" {
     usecase "UC-002\nInscribir un participante" as UC002
     usecase "UC-003\nCancelar una inscripción" as UC003
     usecase "UC-004\nConsultar inscriptos" as UC004
+    usecase "UC-005\nCerrar las inscripciones de un taller" as UC005
+    usecase "UC-006\nEditar un taller" as UC006
+    usecase "UC-007\nConsultar los talleres de un participante" as UC007
+    usecase "UC-008\nImportar inscriptos desde CSV" as UC008
 }
 
 bedel --> UC001
 bedel --> UC002
 bedel --> UC003
 bedel --> UC004
+bedel --> UC005
+bedel --> UC006
+bedel --> UC007
+bedel --> UC008
 
 @enduml

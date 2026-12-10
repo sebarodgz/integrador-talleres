@@ -1,0 +1,743 @@
+{
+  "info": {
+    "id": "ses_da1b38677ffeU89gBXRVMU1bio",
+    "slug": "jolly-squid",
+    "projectID": "51c020180f78f86e7c7603928f41741914110165",
+    "directory": "C:\\Users\\matia\\OneDrive\\Documentos\\GitHub\\integrador-talleres",
+    "path": "",
+    "title": "PlantUML use case diagram from requirements",
+    "agent": "build",
+    "model": {
+      "id": "deepseek-v4.1-flash-free",
+      "providerID": "opencode",
+      "variant": "default"
+    },
+    "version": "1.19.6",
+    "summary": {
+      "additions": 0,
+      "deletions": 0,
+      "files": 0
+    },
+    "cost": 0,
+    "tokens": {
+      "input": 18829,
+      "output": 874,
+      "reasoning": 1514,
+      "cache": {
+        "read": 82688,
+        "write": 0
+      }
+    },
+    "permission": [
+      {
+        "permission": "question",
+        "pattern": "*",
+        "action": "deny"
+      },
+      {
+        "permission": "plan_enter",
+        "pattern": "*",
+        "action": "deny"
+      },
+      {
+        "permission": "plan_exit",
+        "pattern": "*",
+        "action": "deny"
+      }
+    ],
+    "time": {
+      "created": 1796878399881,
+      "updated": 1796878435474
+    }
+  },
+  "messages": [
+    {
+      "info": {
+        "role": "user",
+        "time": {
+          "created": 1796878400658
+        },
+        "agent": "build",
+        "model": {
+          "providerID": "opencode",
+          "modelID": "deepseek-v4.1-flash-free"
+        },
+        "summary": {
+          "diffs": [
+            {
+              "file": "docs/use_cases.puml",
+              "patch": "Index: docs/use_cases.puml\n===================================================================\n--- docs/use_cases.puml\t\n+++ docs/use_cases.puml\t\n@@ -1,18 +1,26 @@\n @startuml Use Cases Overview\n left to right direction\n \n actor \"Bedel\" as bedel\n \n rectangle \"Talleres\" {\n     usecase \"UC-001\\nDar de alta un taller\" as UC001\n     usecase \"UC-002\\nInscribir un participante\" as UC002\n     usecase \"UC-003\\nCancelar una inscripción\" as UC003\n     usecase \"UC-004\\nConsultar inscriptos\" as UC004\n+    usecase \"UC-005\\nCerrar las inscripciones de un taller\" as UC005\n+    usecase \"UC-006\\nEditar un taller\" as UC006\n+    usecase \"UC-007\\nConsultar los talleres de un participante\" as UC007\n+    usecase \"UC-008\\nImportar inscriptos desde CSV\" as UC008\n }\n \n bedel --> UC001\n bedel --> UC002\n bedel --> UC003\n bedel --> UC004\n+bedel --> UC005\n+bedel --> UC006\n+bedel --> UC007\n+bedel --> UC008\n \n @enduml\n",
+              "additions": 8,
+              "deletions": 0,
+              "status": "modified"
+            }
+          ]
+        },
+        "id": "msg_25e4c7c92001FiciIeVFwdF0dj",
+        "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio"
+      },
+      "parts": [
+        {
+          "type": "text",
+          "text": "<!--\r\nCopyright 2025-2026 Simon Martinelli and the AI Unified Process contributors.\r\nPart of the AI Unified Process — https://unifiedprocess.ai\r\nLicensed under the Apache License, Version 2.0. See LICENSE and NOTICE.\r\n-->\r\n\r\n# Use Case Diagram\r\n\r\n## Instructions\r\n\r\nCreate or update the PlantUML use case diagram at `docs/use_cases.puml` based on `docs/requirements.md`.\r\n\r\n## DO NOT\r\n\r\n- Create diagrams without reading the requirements first\r\n- Use non-standard PlantUML syntax\r\n- Include implementation details in use case names\r\n- Model technical steps such as validating, loading, or persisting data as separate use cases (see \"Goal level\")\r\n\r\n## Template\r\n\r\n```plantuml\r\n@startuml Use Cases Overview\r\nleft to right direction\r\n\r\nactor \"User\" as user\r\nactor \"Administrator\" as admin\r\n\r\nrectangle \"System Name\" {\r\n    usecase \"UC-001\\nDescription\" as UC001\r\n    usecase \"UC-002\\nDescription\" as UC002\r\n    usecase \"UC-003\\nDescription\" as UC003\r\n}\r\n\r\nadmin --> UC001\r\nuser --> UC002\r\nuser --> UC003\r\n\r\n@enduml\r\n```\r\n\r\n## Goal level\r\n\r\nEvery use case in the diagram is a **user goal** — what Cockburn calls the sea level: one actor, one sitting, a\r\nresult the primary actor walks away with. Test each use case with one question:\r\n\r\n> Is this use case a complete goal that the primary actor would recognize as valuable?\r\n\r\n- **Too low (subfunction):** a step of a larger goal, often a technical one — \"Validate METAR\", \"Load NOTAM\",\r\n  \"Persist Result\". No dispatcher sits down to validate a METAR; they want to know whether an airport is suitable.\r\n  Fold such steps into the user goal they serve (\"Determine Airport Suitability\"), where they become steps of its\r\n  main success scenario. Keep a subfunction as its own use case only when several user goals share it, and then draw\r\n  it with `<<include>>` from each of them.\r\n- **Too high (summary):** a whole area of work that spans many sittings — \"Manage Flight Operations\". Split it into\r\n  the user goals it is made of. A use case is a summary, too, when its flow hands the work over to another role,\r\n  waits for an outside event or a deadline, or runs branches in parallel for different actors — \"Process Insurance\r\n  Claim\" with a clerk, an assessor, and a payout after approval. Each role's part is a user goal of its own; the\r\n  flow that connects them is a business process, modeled in BPMN in `docs/processes/`, whose activities are those\r\n  use cases and from which `/test-case` derives the test cases. Do not describe the process inside a use case or\r\n  attach a process model to it.\r\n\r\nA functional requirement that describes a step rather than a goal traces to the user goal use case that contains\r\nthe step.\r\n\r\n## Conventions\r\n\r\n- Each use case has a unique id and a description\r\n- Use Case ID: UC-{3-digit} (UC-001, UC-002, ...)\r\n- Each use case should trace to at least one functional requirement\r\n- Secondary actors (supporting roles and external systems such as a payment or weather service) are drawn as\r\n  actors too and connected to the use cases they support; they appear as `**Secondary Actors:**` in the use case\r\n  specification\r\n- Add notes sparingly, only where relationships need clarification\r\n\r\n## Workflow\r\n\r\n1. Read the requirements at `docs/requirements.md`\r\n2. Read existing diagram at `docs/use_cases.puml` (if exists)\r\n3. Identify actors and use cases from requirements\r\n4. Check every use case against the question in \"Goal level\": fold subfunctions into the user goal they serve,\r\n   split summary goals, and tell the user which use cases you merged or split and why\r\n5. Create/update the PlantUML use case diagram\r\n6. Validate the diagram:\r\n    - Each use case is a user goal (see \"Goal level\"); a subfunction appears only as an `<<include>>` shared by\r\n      several use cases\r\n    - Each use case traces to at least one functional requirement in `docs/requirements.md`\r\n    - All actors are connected to at least one use case\r\n    - Use case IDs follow the UC-{3-digit} convention\r\n    - PlantUML syntax is valid (no missing `@enduml`, proper arrow syntax)\n\nBase directory for this skill: C:\\Users\\matia\\OneDrive\\Documentos\\GitHub\\integrador-talleres\\.opencode\\skills\\use-case-diagram\nRelative paths in this skill (e.g., scripts/, references/) are relative to this base directory.",
+          "id": "prt_25e4c7c9c001wsu9FACX3LNftv",
+          "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio",
+          "messageID": "msg_25e4c7c92001FiciIeVFwdF0dj"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_25e4c7c92001FiciIeVFwdF0dj",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "C:\\Users\\matia\\OneDrive\\Documentos\\GitHub\\integrador-talleres",
+          "root": "C:\\Users\\matia\\OneDrive\\Documentos\\GitHub\\integrador-talleres"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 12611,
+          "input": 10641,
+          "output": 123,
+          "reasoning": 55,
+          "cache": {
+            "write": 0,
+            "read": 1792
+          }
+        },
+        "modelID": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "time": {
+          "created": 1796878400698,
+          "completed": 1796878405694
+        },
+        "finish": "tool-calls",
+        "id": "msg_25e4c7cba00168IvhGt70AsDhE",
+        "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio"
+      },
+      "parts": [
+        {
+          "snapshot": "afb72df9fda578657e13485f2e3585c1387b9cd5",
+          "type": "step-start",
+          "id": "prt_25e4c8a68001DFQNZTSLRMIEFK",
+          "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio",
+          "messageID": "msg_25e4c7cba00168IvhGt70AsDhE"
+        },
+        {
+          "type": "reasoning",
+          "text": "The user has invoked what appears to be the use-case-diagram skill content. They want me to create/update the PlantUML use case diagram at docs/use_cases.puml based on docs/requirements.md.\n\nLet me read the requirements and existing diagram.",
+          "time": {
+            "start": 1796878404203,
+            "end": 1796878404727
+          },
+          "id": "prt_25e4c8a6b001Rx5w34Tr4VwCq5",
+          "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio",
+          "messageID": "msg_25e4c7cba00168IvhGt70AsDhE"
+        },
+        {
+          "type": "tool",
+          "tool": "read",
+          "callID": "call_e138c71dc72448b18cde26b3",
+          "state": {
+            "status": "completed",
+            "input": {
+              "filePath": "C:\\Users\\matia\\OneDrive\\Documentos\\GitHub\\integrador-talleres\\docs\\requirements.md"
+            },
+            "output": "<path>C:\\Users\\matia\\OneDrive\\Documentos\\GitHub\\integrador-talleres\\docs\\requirements.md</path>\n<type>file</type>\n<content>\n1: # Requirements — Talleres\n2: \n3: Source: `docs/vision.md`. Single actor (bedel), no login.\n4: Project convention: user stories in Spanish as\n5: `Como [rol], quiero [objetivo] para que [beneficio].`\n6: \n7: ## Functional Requirements\n8: \n9: | ID | Title | User Story | Priority | Status |\n10: |----|-------|------------|----------|--------|\n11: | FR-001 | Dar de alta un taller | Como bedel, quiero dar de alta un taller con nombre, fecha de inicio, fecha límite de inscripción y cupo para que los participantes puedan inscribirse hasta esa fecha. | High | Open |\n12: | FR-002 | Inscribir un participante | Como bedel, quiero inscribir a un participante con nombre y documento en un taller con inscripción abierta y con lugar para que quede como inscripto vigente. | High | Open |\n13: | FR-003 | Cancelar una inscripción | Como bedel, quiero cancelar una inscripción vigente para que el lugar vuelva al cupo y se conserve constancia de que existió. | High | Open |\n14: | FR-004 | Consultar inscriptos | Como bedel, quiero consultar los inscriptos vigentes de un taller para que sepa quién sigue inscripto. | High | Open |\n15: | FR-005 | Cerrar las inscripciones de un taller | Como bedel, quiero cerrar manualmente las inscripciones de un taller antes de su fecha límite para que no se admitan nuevas inscripciones aunque el plazo siga vigente. | High | Open |\n16: | FR-006 | Editar un taller | Como bedel, quiero editar el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo de un taller existente para que sus datos queden corregidos sin cancelar ni modificar las inscripciones. | High | Open |\n17: | FR-007 | Filtrar inscriptos por rango de fechas | Como bedel, quiero filtrar los inscriptos vigentes por rango de fecha de inicio del taller, con un desde y un hasta, para que encuentre a los participantes de los talleres que le interesan. | High | Open |\n18: | FR-008 | Descargar el listado en CSV | Como bedel, quiero descargar en formato CSV el listado de inscriptos vigentes resultante de los filtros aplicados para que pueda usarlo fuera de la aplicación sin modificar las tablas de la base de datos. | Medium | Open |\n19: | FR-009 | Paginar los resultados de la consulta | Como bedel, quiero ver paginados los resultados de la consulta para que pueda recorrer listados extensos sin cargar todo de una vez. | Medium | Open |\n20: | FR-010 | Consultar los talleres de un participante | Como bedel, quiero consultar los talleres de un participante ingresando su documento para que vea su nombre y el listado de sus inscripciones con taller, fecha de inicio y estado de la inscripción. | High | Open |\n21: | FR-011 | Importar inscriptos desde CSV | Como bedel, quiero importar inscriptos en lote subiendo un archivo CSV a un taller para que se inscriba cada fila válida con las mismas reglas que la inscripción individual y obtenga el detalle de las filas rechazadas. | High | Open |\n22: \n23: ## Non-Functional Requirements\n24: \n25: | ID | Title | Requirement | Category | Priority | Status |\n26: |----|-------|-------------|----------|----------|--------|\n27: | NFR-001 | Tiempo de respuesta | Cada página de la aplicación debe responder en menos de 2 segundos en la máquina de bedelía. | Performance | High | Open |\n28: | NFR-002 | Mensajes comprensibles | El 100% de los rechazos de una regla de negocio debe mostrar un mensaje en español en la misma pantalla y conservar el 100% de los datos ingresados. | Usability | High | Open |\n29: \n30: ## Constraints\n31: \n32: | ID | Title | Constraint | Category | Source | Priority | Status |\n33: |----|-------|------------|----------|--------|----------|--------|\n34: | C-001 | Plataforma de ejecución | El backend debe ejecutarse en Java 21 con Spring Boot en un único módulo Maven. | Technical | | High | Open |\n35: | C-002 | Persistencia | La persistencia debe usar Spring Data JPA con H2 y migraciones Flyway, con `ddl-auto=validate` y `open-in-view=false`. | Technical | | High | Open |\n36: | C-003 | Presentación | La interfaz debe implementarse con Spring MVC y plantillas JTE con Bootstrap 5.3.3 dentro del marco `layout/marco.jte`. | Technical | | High | Open |\n37: | C-004 | Sin seguridad | La aplicación no debe tener usuarios, contraseñas, roles, sesión ni Spring Security. | Technical | | High | Open |\n38: | C-005 | Concurrencia | El cupo y la unicidad de la inscripción vigente deben validarse con control de concurrencia optimista; no se admite bloqueo pesimista ni aislamiento serializable. | Technical | ADR-003 | High | Open |\n39: | C-006 | Zona horaria | La fecha actual de la aplicación debe obtenerse de un reloj fijado a `America/Argentina/Buenos_Aires`, nunca del reloj del entorno. | Technical | ADR-009 | High | Open |\n\n(End of file - total 39 lines)\n</content>",
+            "metadata": {
+              "preview": "# Requirements — Talleres\n\nSource: `docs/vision.md`. Single actor (bedel), no login.\nProject convention: user stories in Spanish as\n`Como [rol], quiero [objetivo] para que [beneficio].`\n\n## Functional Requirements\n\n| ID | Title | User Story | Priority | Status |\n|----|-------|------------|----------|--------|\n| FR-001 | Dar de alta un taller | Como bedel, quiero dar de alta un taller con nombre, fecha de inicio, fecha límite de inscripción y cupo para que los participantes puedan inscribirse hasta esa fecha. | High | Open |\n| FR-002 | Inscribir un participante | Como bedel, quiero inscribir a un participante con nombre y documento en un taller con inscripción abierta y con lugar para que quede como inscripto vigente. | High | Open |\n| FR-003 | Cancelar una inscripción | Como bedel, quiero cancelar una inscripción vigente para que el lugar vuelva al cupo y se conserve constancia de que existió. | High | Open |\n| FR-004 | Consultar inscriptos | Como bedel, quiero consultar los inscriptos vigentes de un taller para que sepa quién sigue inscripto. | High | Open |\n| FR-005 | Cerrar las inscripciones de un taller | Como bedel, quiero cerrar manualmente las inscripciones de un taller antes de su fecha límite para que no se admitan nuevas inscripciones aunque el plazo siga vigente. | High | Open |\n| FR-006 | Editar un taller | Como bedel, quiero editar el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo de un taller existente para que sus datos queden corregidos sin cancelar ni modificar las inscripciones. | High | Open |\n| FR-007 | Filtrar inscriptos por rango de fechas | Como bedel, quiero filtrar los inscriptos vigentes por rango de fecha de inicio del taller, con un desde y un hasta, para que encuentre a los participantes de los talleres que le interesan. | High | Open |\n| FR-008 | Descargar el listado en CSV | Como bedel, quiero descargar en formato CSV el listado de inscriptos vigentes resultante de los filtros aplicados para que pueda usarlo fuera de la aplicación sin modificar las tablas de la base de datos. | Medium | Open |\n| FR-009 | Paginar los resultados de la consulta | Como bedel, quiero ver paginados los resultados de la consulta para que pueda recorrer listados extensos sin cargar todo de una vez. | Medium | Open |\n| FR-010 | Consultar los talleres de un participante | Como bedel, quiero consultar los talleres de un participante ingresando su documento para que vea su nombre y el listado de sus inscripciones con taller, fecha de inicio y estado de la inscripción. | High | Open |",
+              "truncated": false,
+              "loaded": [],
+              "display": {
+                "type": "file",
+                "path": "C:\\Users\\matia\\OneDrive\\Documentos\\GitHub\\integrador-talleres\\docs\\requirements.md",
+                "text": "# Requirements — Talleres\n\nSource: `docs/vision.md`. Single actor (bedel), no login.\nProject convention: user stories in Spanish as\n`Como [rol], quiero [objetivo] para que [beneficio].`\n\n## Functional Requirements\n\n| ID | Title | User Story | Priority | Status |\n|----|-------|------------|----------|--------|\n| FR-001 | Dar de alta un taller | Como bedel, quiero dar de alta un taller con nombre, fecha de inicio, fecha límite de inscripción y cupo para que los participantes puedan inscribirse hasta esa fecha. | High | Open |\n| FR-002 | Inscribir un participante | Como bedel, quiero inscribir a un participante con nombre y documento en un taller con inscripción abierta y con lugar para que quede como inscripto vigente. | High | Open |\n| FR-003 | Cancelar una inscripción | Como bedel, quiero cancelar una inscripción vigente para que el lugar vuelva al cupo y se conserve constancia de que existió. | High | Open |\n| FR-004 | Consultar inscriptos | Como bedel, quiero consultar los inscriptos vigentes de un taller para que sepa quién sigue inscripto. | High | Open |\n| FR-005 | Cerrar las inscripciones de un taller | Como bedel, quiero cerrar manualmente las inscripciones de un taller antes de su fecha límite para que no se admitan nuevas inscripciones aunque el plazo siga vigente. | High | Open |\n| FR-006 | Editar un taller | Como bedel, quiero editar el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo de un taller existente para que sus datos queden corregidos sin cancelar ni modificar las inscripciones. | High | Open |\n| FR-007 | Filtrar inscriptos por rango de fechas | Como bedel, quiero filtrar los inscriptos vigentes por rango de fecha de inicio del taller, con un desde y un hasta, para que encuentre a los participantes de los talleres que le interesan. | High | Open |\n| FR-008 | Descargar el listado en CSV | Como bedel, quiero descargar en formato CSV el listado de inscriptos vigentes resultante de los filtros aplicados para que pueda usarlo fuera de la aplicación sin modificar las tablas de la base de datos. | Medium | Open |\n| FR-009 | Paginar los resultados de la consulta | Como bedel, quiero ver paginados los resultados de la consulta para que pueda recorrer listados extensos sin cargar todo de una vez. | Medium | Open |\n| FR-010 | Consultar los talleres de un participante | Como bedel, quiero consultar los talleres de un participante ingresando su documento para que vea su nombre y el listado de sus inscripciones con taller, fecha de inicio y estado de la inscripción. | High | Open |\n| FR-011 | Importar inscriptos desde CSV | Como bedel, quiero importar inscriptos en lote subiendo un archivo CSV a un taller para que se inscriba cada fila válida con las mismas reglas que la inscripción individual y obtenga el detalle de las filas rechazadas. | High | Open |\n\n## Non-Functional Requirements\n\n| ID | Title | Requirement | Category | Priority | Status |\n|----|-------|-------------|----------|----------|--------|\n| NFR-001 | Tiempo de respuesta | Cada página de la aplicación debe responder en menos de 2 segundos en la máquina de bedelía. | Performance | High | Open |\n| NFR-002 | Mensajes comprensibles | El 100% de los rechazos de una regla de negocio debe mostrar un mensaje en español en la misma pantalla y conservar el 100% de los datos ingresados. | Usability | High | Open |\n\n## Constraints\n\n| ID | Title | Constraint | Category | Source | Priority | Status |\n|----|-------|------------|----------|--------|----------|--------|\n| C-001 | Plataforma de ejecución | El backend debe ejecutarse en Java 21 con Spring Boot en un único módulo Maven. | Technical | | High | Open |\n| C-002 | Persistencia | La persistencia debe usar Spring Data JPA con H2 y migraciones Flyway, con `ddl-auto=validate` y `open-in-view=false`. | Technical | | High | Open |\n| C-003 | Presentación | La interfaz debe implementarse con Spring MVC y plantillas JTE con Bootstrap 5.3.3 dentro del marco `layout/marco.jte`. | Technical | | High | Open |\n| C-004 | Sin seguridad | La aplicación no debe tener usuarios, contraseñas, roles, sesión ni Spring Security. | Technical | | High | Open |\n| C-005 | Concurrencia | El cupo y la unicidad de la inscripción vigente deben validarse con control de concurrencia optimista; no se admite bloqueo pesimista ni aislamiento serializable. | Technical | ADR-003 | High | Open |\n| C-006 | Zona horaria | La fecha actual de la aplicación debe obtenerse de un reloj fijado a `America/Argentina/Buenos_Aires`, nunca del reloj del entorno. | Technical | ADR-009 | High | Open |",
+                "lineStart": 1,
+                "lineEnd": 39,
+                "totalLines": 39,
+                "truncated": false
+              }
+            },
+            "title": "docs\\requirements.md",
+            "time": {
+              "start": 1796878404995,
+              "end": 1796878405012
+            }
+          },
+          "id": "prt_25e4c8c7e001OYQv5TaNPRE8r6",
+          "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio",
+          "messageID": "msg_25e4c7cba00168IvhGt70AsDhE"
+        },
+        {
+          "type": "tool",
+          "tool": "read",
+          "callID": "call_8d464e10c0d94b679e218eee",
+          "state": {
+            "status": "completed",
+            "input": {
+              "filePath": "C:\\Users\\matia\\OneDrive\\Documentos\\GitHub\\integrador-talleres\\docs\\use_cases.puml"
+            },
+            "output": "<path>C:\\Users\\matia\\OneDrive\\Documentos\\GitHub\\integrador-talleres\\docs\\use_cases.puml</path>\n<type>file</type>\n<content>\n1: @startuml Use Cases Overview\n2: left to right direction\n3: \n4: actor \"Bedel\" as bedel\n5: \n6: rectangle \"Talleres\" {\n7:     usecase \"UC-001\\nDar de alta un taller\" as UC001\n8:     usecase \"UC-002\\nInscribir un participante\" as UC002\n9:     usecase \"UC-003\\nCancelar una inscripción\" as UC003\n10:     usecase \"UC-004\\nConsultar inscriptos\" as UC004\n11: }\n12: \n13: bedel --> UC001\n14: bedel --> UC002\n15: bedel --> UC003\n16: bedel --> UC004\n17: \n18: @enduml\n\n(End of file - total 18 lines)\n</content>",
+            "metadata": {
+              "preview": "@startuml Use Cases Overview\nleft to right direction\n\nactor \"Bedel\" as bedel\n\nrectangle \"Talleres\" {\n    usecase \"UC-001\\nDar de alta un taller\" as UC001\n    usecase \"UC-002\\nInscribir un participante\" as UC002\n    usecase \"UC-003\\nCancelar una inscripción\" as UC003\n    usecase \"UC-004\\nConsultar inscriptos\" as UC004\n}\n\nbedel --> UC001\nbedel --> UC002\nbedel --> UC003\nbedel --> UC004\n\n@enduml",
+              "truncated": false,
+              "loaded": [],
+              "display": {
+                "type": "file",
+                "path": "C:\\Users\\matia\\OneDrive\\Documentos\\GitHub\\integrador-talleres\\docs\\use_cases.puml",
+                "text": "@startuml Use Cases Overview\nleft to right direction\n\nactor \"Bedel\" as bedel\n\nrectangle \"Talleres\" {\n    usecase \"UC-001\\nDar de alta un taller\" as UC001\n    usecase \"UC-002\\nInscribir un participante\" as UC002\n    usecase \"UC-003\\nCancelar una inscripción\" as UC003\n    usecase \"UC-004\\nConsultar inscriptos\" as UC004\n}\n\nbedel --> UC001\nbedel --> UC002\nbedel --> UC003\nbedel --> UC004\n\n@enduml",
+                "lineStart": 1,
+                "lineEnd": 18,
+                "totalLines": 18,
+                "truncated": false
+              }
+            },
+            "title": "docs\\use_cases.puml",
+            "time": {
+              "start": 1796878405296,
+              "end": 1796878405313
+            }
+          },
+          "id": "prt_25e4c8db2001OEJr8wIngI4xDK",
+          "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio",
+          "messageID": "msg_25e4c7cba00168IvhGt70AsDhE"
+        },
+        {
+          "reason": "tool-calls",
+          "snapshot": "afb72df9fda578657e13485f2e3585c1387b9cd5",
+          "type": "step-finish",
+          "tokens": {
+            "total": 12611,
+            "input": 10641,
+            "output": 123,
+            "reasoning": 55,
+            "cache": {
+              "write": 0,
+              "read": 1792
+            }
+          },
+          "cost": 0,
+          "id": "prt_25e4c8f7f001qubSqdacyB9Ld2",
+          "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio",
+          "messageID": "msg_25e4c7cba00168IvhGt70AsDhE"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_25e4c7c92001FiciIeVFwdF0dj",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "C:\\Users\\matia\\OneDrive\\Documentos\\GitHub\\integrador-talleres",
+          "root": "C:\\Users\\matia\\OneDrive\\Documentos\\GitHub\\integrador-talleres"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 14813,
+          "input": 1787,
+          "output": 86,
+          "reasoning": 524,
+          "cache": {
+            "write": 0,
+            "read": 12416
+          }
+        },
+        "modelID": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "time": {
+          "created": 1796878405703,
+          "completed": 1796878414021
+        },
+        "finish": "tool-calls",
+        "id": "msg_25e4c9047001s6jyMtryiVfX9y",
+        "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio"
+      },
+      "parts": [
+        {
+          "snapshot": "afb72df9fda578657e13485f2e3585c1387b9cd5",
+          "type": "step-start",
+          "id": "prt_25e4c9878001aVAf7oLp862iLJ",
+          "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio",
+          "messageID": "msg_25e4c9047001s6jyMtryiVfX9y"
+        },
+        {
+          "type": "reasoning",
+          "text": "Let me analyze. Requirements FR-001 through FR-011. Existing diagram has UC-001..UC-004.\n\nLet me determine use cases as user goals:\n- FR-001: Dar de alta un taller → UC-001 user goal\n- FR-002: Inscribir un participante → UC-002 user goal\n- FR-003: Cancelar una inscripción → UC-003 user goal\n- FR-004: Consultar inscriptos → UC-004 user goal\n- FR-005: Cerrar las inscripciones de un taller → user goal? Cerrar manualmente las inscripciones. Could be a step of editing a taller? Let's think. It's a distinct action the bedel does to close enrollments before deadline. That's a user goal (one sitting, result: no new enrollments). Could be merged with editar? Header in FR-006 explicitly says editing doesn't cancel or modify inscriptions. Closing is distinct. I'll make UC-005 Cerrar las inscripciones de un taller.\n- FR-006: Editar un taller → UC-006 (or UC-005 ordering). Let's keep sequence by FR order: UC-005 Cerrar, UC-006 Editar. But maybe better to order logically: editar before cerrar. However IDs don't need to match FR. I'll define in a sensible order.\n\nActually, maybe merge \"Cerrar las inscripciones\" as a subfunction of \"Editar un taller\"? The goal-level rule: is closing enrollments a complete goal the bedel would recognize? Yes, \"cerrar las inscripciones antes de la fecha límite\" is a valuable standalone goal. It's a distinct user goal. Keep as its own use case.\n\n- FR-007: Filtrar inscriptos por rango de fechas → This is a step/filter on the \"Consultar inscriptos\" goal. Is filtering a separate user goal? It's arguably part of consulting enrollments. But it could be its own use case extension. Hmm. \"Filtrar inscriptos vigentes por rango de fechas\" — the result is a filtered list. That's part of consultar inscriptos. Goal level: filtering is typically not a user goal by itself; it's a step within consulting. However, the requirement is High and separate. Let me check existing use_cases folder to understand how they split.\n\nLet me look at docs/use_cases directory to see existing specs.",
+          "time": {
+            "start": 1796878407804,
+            "end": 1796878413038
+          },
+          "id": "prt_25e4c987c001s6x0IeAkmcCOzy",
+          "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio",
+          "messageID": "msg_25e4c9047001s6jyMtryiVfX9y"
+        },
+        {
+          "type": "tool",
+          "tool": "bash",
+          "callID": "call_b4d41d2399954b18bc1b3133",
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "ls -R docs"
+            },
+            "output": "docs:\nadr\nentity_model.md\nglossary.md\npantalla.md\nrequirements.md\nuse_cases\nuse_cases.puml\nvision.md\n\ndocs/adr:\nADR-001.md\nADR-002.md\nADR-003.md\nADR-004.md\nADR-005.md\nADR-006.md\nADR-007.md\nADR-008.md\nADR-009.md\nADR-010.md\nADR-011.md\nADR-012.md\nADR-013.md\n\ndocs/use_cases:\nUC-001-dar-de-alta-un-taller.md\nUC-002-inscribir-un-participante.md\nUC-003-cancelar-una-inscripcion.md\nUC-004-consultar-inscriptos.md\nUC-005-cerrar-las-inscripciones-de-un-taller.md\nUC-006-editar-un-taller.md\nUC-007-consultar-los-talleres-de-un-participante.md\nUC-008-importar-inscriptos-desde-csv.md\n",
+            "metadata": {
+              "output": "docs:\nadr\nentity_model.md\nglossary.md\npantalla.md\nrequirements.md\nuse_cases\nuse_cases.puml\nvision.md\n\ndocs/adr:\nADR-001.md\nADR-002.md\nADR-003.md\nADR-004.md\nADR-005.md\nADR-006.md\nADR-007.md\nADR-008.md\nADR-009.md\nADR-010.md\nADR-011.md\nADR-012.md\nADR-013.md\n\ndocs/use_cases:\nUC-001-dar-de-alta-un-taller.md\nUC-002-inscribir-un-participante.md\nUC-003-cancelar-una-inscripcion.md\nUC-004-consultar-inscriptos.md\nUC-005-cerrar-las-inscripciones-de-un-taller.md\nUC-006-editar-un-taller.md\nUC-007-consultar-los-talleres-de-un-participante.md\nUC-008-importar-inscriptos-desde-csv.md\n",
+              "exit": 0,
+              "truncated": false
+            },
+            "title": "ls -R docs",
+            "time": {
+              "start": 1796878413197,
+              "end": 1796878413358
+            }
+          },
+          "id": "prt_25e4cacf30017QC6D5kD0JVvXm",
+          "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio",
+          "messageID": "msg_25e4c9047001s6jyMtryiVfX9y"
+        },
+        {
+          "type": "tool",
+          "tool": "bash",
+          "callID": "call_c8a6178435734a63892c270f",
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "ls docs/use_cases docs/test_cases docs/processes 2>/dev/null"
+            },
+            "output": "docs/use_cases:\nUC-001-dar-de-alta-un-taller.md\nUC-002-inscribir-un-participante.md\nUC-003-cancelar-una-inscripcion.md\nUC-004-consultar-inscriptos.md\nUC-005-cerrar-las-inscripciones-de-un-taller.md\nUC-006-editar-un-taller.md\nUC-007-consultar-los-talleres-de-un-participante.md\nUC-008-importar-inscriptos-desde-csv.md\n",
+            "metadata": {
+              "output": "docs/use_cases:\nUC-001-dar-de-alta-un-taller.md\nUC-002-inscribir-un-participante.md\nUC-003-cancelar-una-inscripcion.md\nUC-004-consultar-inscriptos.md\nUC-005-cerrar-las-inscripciones-de-un-taller.md\nUC-006-editar-un-taller.md\nUC-007-consultar-los-talleres-de-un-participante.md\nUC-008-importar-inscriptos-desde-csv.md\n",
+              "exit": 2,
+              "truncated": false
+            },
+            "title": "ls docs/use_cases docs/test_cases docs/processes 2>/dev/null",
+            "time": {
+              "start": 1796878413515,
+              "end": 1796878413607
+            }
+          },
+          "id": "prt_25e4caddf001WNLiYTwQq9T6Vs",
+          "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio",
+          "messageID": "msg_25e4c9047001s6jyMtryiVfX9y"
+        },
+        {
+          "reason": "tool-calls",
+          "snapshot": "afb72df9fda578657e13485f2e3585c1387b9cd5",
+          "type": "step-finish",
+          "tokens": {
+            "total": 14813,
+            "input": 1787,
+            "output": 86,
+            "reasoning": 524,
+            "cache": {
+              "write": 0,
+              "read": 12416
+            }
+          },
+          "cost": 0,
+          "id": "prt_25e4cafef001O7nYiDe3pWaBM7",
+          "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio",
+          "messageID": "msg_25e4c9047001s6jyMtryiVfX9y"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_25e4c7c92001FiciIeVFwdF0dj",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "C:\\Users\\matia\\OneDrive\\Documentos\\GitHub\\integrador-talleres",
+          "root": "C:\\Users\\matia\\OneDrive\\Documentos\\GitHub\\integrador-talleres"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 15484,
+          "input": 1092,
+          "output": 72,
+          "reasoning": 240,
+          "cache": {
+            "write": 0,
+            "read": 14080
+          }
+        },
+        "modelID": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "time": {
+          "created": 1796878414024,
+          "completed": 1796878418578
+        },
+        "finish": "tool-calls",
+        "id": "msg_25e4cb0c8001iRPVK837TcJ4q2",
+        "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio"
+      },
+      "parts": [
+        {
+          "snapshot": "afb72df9fda578657e13485f2e3585c1387b9cd5",
+          "type": "step-start",
+          "id": "prt_25e4cb6ae001Z8EoIub66WOGTS",
+          "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio",
+          "messageID": "msg_25e4cb0c8001iRPVK837TcJ4q2"
+        },
+        {
+          "type": "reasoning",
+          "text": "There are 8 use case specs. So the diagram is out of date. Let me read the existing use case specs to understand mapping and check for goal level issues (e.g. FR-007 filter, FR-008 CSV, FR-009 pagination might be folded into UC-004).\n\nThe 8 use cases:\n- UC-001 Dar de alta un taller (FR-001)\n- UC-002 Inscribir un participante (FR-002)\n- UC-003 Cancelar una inscripción (FR-003)\n- UC-004 Consultar inscriptos (FR-004, likely FR-007 filter, FR-008 CSV, FR-009 pagination folded in)\n- UC-005 Cerrar las inscripciones de un taller (FR-005)\n- UC-006 Editar un taller (FR-006)\n- UC-007 Consultar los talleres de un participante (FR-010)\n- UC-008 Importar inscriptos desde CSV (FR-011)\n\nLet me quickly read the specs to verify actors and traces, and check whether CSV export is separate. Let me read relevant portions (headers) of each spec.",
+          "time": {
+            "start": 1796878415538,
+            "end": 1796878417518
+          },
+          "id": "prt_25e4cb6b2001GoDmaFU7B5iFPP",
+          "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio",
+          "messageID": "msg_25e4cb0c8001iRPVK837TcJ4q2"
+        },
+        {
+          "type": "tool",
+          "tool": "bash",
+          "callID": "call_e4d36a7044c54a18bdf19202",
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "for f in docs/use_cases/*.md; do echo \"===== $f =====\"; sed -n '1,40p' \"$f\"; done"
+            },
+            "output": "===== docs/use_cases/UC-001-dar-de-alta-un-taller.md =====\n# Use Case: Dar de alta un taller\n\n## Overview\n\n**Use Case ID:** UC-001  \n**Use Case Name:** Dar de alta un taller  \n**Primary Actor:** Bedel  \n**Goal:** Dar de alta un taller abierto para que pueda recibir inscripciones hasta su fecha límite de inscripción  \n**Trigger:** El bedel solicita registrar un nuevo taller de extensión  \n**Status:** Approved  \n\n**Requirements:** [FR-001, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\n\n## Preconditions\n\n_Ninguna — el bedel puede dar de alta un taller en cualquier momento._\n\n## Main Success Scenario\n\n1. El bedel solicita dar de alta un taller.\n2. El sistema muestra el formulario de alta con nombre, fecha de inicio, fecha límite de inscripción y cupo.\n3. El bedel ingresa el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo del taller.\n4. El bedel confirma el alta.\n5. El sistema valida los datos ingresados.\n6. El sistema da de alta el taller en estado abierto, lo deja disponible para recibir inscripciones y muestra la confirmación.\n\n## Alternative Flows\n\n### A1: Datos faltantes o con formato inválido\n\n**Trigger:** Faltan datos o algún dato tiene formato inválido (step 5)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica qué dato falta o es inválido, sin perder los datos ingresados.\n2. Use case continues at step 3.\n\n### A2: Fecha límite de inscripción inválida\n\n**Trigger:** La fecha límite de inscripción no es posterior a la fecha actual o es posterior a la fecha de inicio del taller (step 5)  \n**Flow:**\n===== docs/use_cases/UC-002-inscribir-un-participante.md =====\n# Use Case: Inscribir un participante\n\n## Overview\n\n**Use Case ID:** UC-002  \n**Use Case Name:** Inscribir un participante  \n**Primary Actor:** Bedel  \n**Goal:** Inscribir a un participante en un taller para que quede como inscripto vigente  \n**Trigger:** Un participante pide inscribirse en un taller de extensión  \n**Status:** Approved  \n\n**Requirements:** [FR-002, NFR-001, NFR-002, C-001, C-002, C-003, C-004, C-005, C-006](../requirements.md)\n\n## Preconditions\n\n_Ninguna — el bedel puede solicitar una inscripción en cualquier momento._\n\n## Main Success Scenario\n\n1. El bedel solicita inscribir un participante.\n2. El sistema muestra los talleres con inscripción abierta.\n3. El bedel elige el taller e ingresa el nombre y el documento del participante.\n4. El bedel confirma la inscripción.\n5. El sistema valida los datos ingresados y comprueba que la inscripción del taller siga abierta —no cerrada manualmente y con la fecha actual no posterior a la fecha límite de inscripción—, que el documento no tenga otra inscripción vigente en el taller y que quede lugar en el cupo.\n6. El sistema registra o actualiza al participante identificado por su documento, deja la inscripción asociada en estado vigente y muestra la confirmación.\n\n## Alternative Flows\n\n### A1: Datos faltantes o inválidos\n\n**Trigger:** Faltan datos o algún dato es inválido (step 5)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica qué dato falta o es inválido, sin perder los datos ingresados.\n2. Use case continues at step 3.\n\n### A2: No hay talleres con inscripción abierta\n\n**Trigger:** Ningún taller tiene la inscripción abierta (step 2)  \n**Flow:**\n===== docs/use_cases/UC-003-cancelar-una-inscripcion.md =====\n# Use Case: Cancelar una inscripción\n\n## Overview\n\n**Use Case ID:** UC-003  \n**Use Case Name:** Cancelar una inscripción  \n**Primary Actor:** Bedel  \n**Goal:** Cancelar una inscripción vigente para que el lugar vuelva al cupo  \n**Trigger:** Un participante pide que se cancele su inscripción  \n**Status:** Approved  \n\n**Requirements:** [FR-003, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\n\n## Preconditions\n\n- Existe al menos una inscripción vigente dada de alta por UC-002.\n\n## Main Success Scenario\n\n1. El bedel solicita cancelar una inscripción.\n2. El sistema muestra las inscripciones vigentes con su taller, nombre y documento.\n3. El bedel elige la inscripción y confirma la cancelación.\n4. El sistema deja la inscripción en estado cancelada y muestra la confirmación.\n\n## Alternative Flows\n\n### A1: La inscripción ya no está vigente\n\n**Trigger:** La inscripción elegida ya no está vigente al confirmar (step 4)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que la inscripción ya no está vigente.\n2. Use case ends.\n\n### A2: El bedel abandona la cancelación\n\n**Trigger:** El bedel decide no cancelar ninguna inscripción (step 3)  \n**Flow:**\n\n1. El sistema descarta la cancelación.\n===== docs/use_cases/UC-004-consultar-inscriptos.md =====\n# Use Case: Consultar inscriptos\n\n## Overview\n\n**Use Case ID:** UC-004  \n**Use Case Name:** Consultar inscriptos  \n**Primary Actor:** Bedel  \n**Goal:** Conocer los inscriptos vigentes que cumplen los filtros de taller y de rango de fecha de inicio, para saber quién sigue inscripto  \n**Trigger:** El bedel solicita consultar los inscriptos  \n**Status:** Approved  \n\n**Requirements:** [FR-004, FR-007, FR-008, FR-009, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\n\n## Preconditions\n\n_Ninguna — el bedel puede consultar en cualquier momento; si no hay talleres o no hay coincidencias, la consulta devuelve un listado vacío._\n\n## Main Success Scenario\n\n1. El bedel solicita consultar los inscriptos.\n2. El sistema muestra el formulario de consulta con el taller, el desde y el hasta.\n3. El bedel elige un taller o deja la consulta sin taller para abarcar todos, e ingresa, si lo desea, el desde y el hasta de la fecha de inicio de los talleres.\n4. El bedel confirma la consulta.\n5. El sistema valida que las fechas tengan un formato válido y que el desde no sea posterior al hasta.\n6. El sistema muestra la primera página de los inscriptos vigentes que cumplen los filtros, con el taller, el nombre y el documento.\n7. El bedel recorre las páginas de resultados.\n8. El sistema muestra la página elegida conservando los filtros.\n9. El bedel conoce los inscriptos vigentes que cumplen los filtros aplicados.\n\n## Alternative Flows\n\n### A1: Rango de fechas inválido\n\n**Trigger:** Alguna fecha no es válida o el desde es posterior al hasta (step 5)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que el rango de fechas es inválido, sin perder los filtros ingresados.\n2. Use case continues at step 3.\n\n### A2: Sin inscriptos para los filtros\n===== docs/use_cases/UC-005-cerrar-las-inscripciones-de-un-taller.md =====\n# Use Case: Cerrar las inscripciones de un taller\n\n## Overview\n\n**Use Case ID:** UC-005  \n**Use Case Name:** Cerrar las inscripciones de un taller  \n**Primary Actor:** Bedel  \n**Goal:** Cerrar manualmente las inscripciones de un taller para que no se admitan nuevas inscripciones aunque siga vigente su fecha límite  \n**Trigger:** El bedel solicita cerrar las inscripciones de un taller de extensión  \n**Status:** Approved\n\n**Requirements:** [FR-005, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\n\n## Preconditions\n\n- Existe al menos un taller dado de alta por UC-001.\n\n## Main Success Scenario\n\n1. El bedel solicita cerrar las inscripciones de un taller.\n2. El sistema muestra los talleres cuyas inscripciones siguen abiertas y cuya fecha límite de inscripción es posterior a la fecha actual.\n3. El bedel elige el taller y confirma el cierre de inscripciones.\n4. El sistema comprueba que la inscripción del taller siga abierta y que la fecha actual sea estrictamente anterior a la fecha límite de inscripción.\n5. El sistema cierra las inscripciones del taller y muestra la confirmación.\n\n## Alternative Flows\n\n### A1: No hay talleres que puedan cerrarse\n\n**Trigger:** Ningún taller tiene la inscripción abierta y una fecha límite de inscripción posterior a la fecha actual (step 2)\n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que no hay talleres cuyas inscripciones puedan cerrarse manualmente.\n2. Use case ends.\n\n### A2: El taller ya no puede cerrarse manualmente\n\n**Trigger:** El taller ya fue cerrado o su fecha límite de inscripción dejó de ser posterior a la fecha actual entre la elección y la confirmación (step 4)\n**Flow:**\n\n===== docs/use_cases/UC-006-editar-un-taller.md =====\n# Use Case: Editar un taller\n\n## Overview\n\n**Use Case ID:** UC-006  \n**Use Case Name:** Editar un taller  \n**Primary Actor:** Bedel  \n**Goal:** Corregir el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo de un taller existente sin cancelar ni modificar las inscripciones  \n**Trigger:** El bedel solicita corregir los datos de un taller existente  \n**Status:** Approved\n\n**Requirements:** [FR-006, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\n\n## Preconditions\n\n- Existe al menos un taller dado de alta por UC-001.\n\n## Main Success Scenario\n\n1. El bedel solicita editar un taller.\n2. El sistema muestra los talleres existentes con su nombre, fecha de inicio, fecha límite de inscripción, cupo y cantidad de inscriptos vigentes.\n3. El bedel elige el taller y modifica el nombre, la fecha de inicio, la fecha límite de inscripción o el cupo.\n4. El bedel confirma la edición.\n5. El sistema valida que los datos ingresados respeten las reglas del alta: datos obligatorios, formatos válidos, cupo entre uno y cien, fecha límite de inscripción posterior a la fecha actual y no posterior a la fecha de inicio. Además, comprueba que el nuevo cupo no sea inferior a la cantidad de inscripciones vigentes del taller.\n6. El sistema guarda los datos del taller y muestra la confirmación.\n\n## Alternative Flows\n\n### A1: Datos faltantes o inválidos\n\n**Trigger:** Faltan datos, algún dato tiene formato inválido o el cupo no es un entero entre uno y cien (step 5) \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica qué dato falta o es inválido, sin perder los datos ingresados.\n2. Use case continues at step 3.\n\n### A2: Fecha límite de inscripción inválida\n\n**Trigger:** La fecha límite de inscripción no es posterior a la fecha actual o es posterior a la fecha de inicio del taller (step 5)  \n**Flow:**\n===== docs/use_cases/UC-007-consultar-los-talleres-de-un-participante.md =====\n# Use Case: Consultar los talleres de un participante\n\n## Overview\n\n**Use Case ID:** UC-007  \n**Use Case Name:** Consultar los talleres de un participante  \n**Primary Actor:** Bedel  \n**Goal:** Conocer el nombre del participante y el listado de sus inscripciones con taller, fecha de inicio y estado  \n**Trigger:** El bedel solicita consultar los talleres de un participante  \n**Status:** Draft  \n\n**Requirements:** [FR-010, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\n\n## Preconditions\n\n_Ninguna — el bedel puede consultar en cualquier momento._\n\n## Main Success Scenario\n\n1. El bedel solicita consultar los talleres de un participante.\n2. El sistema muestra el formulario de consulta con el documento.\n3. El bedel ingresa el documento del participante y confirma la consulta.\n4. El sistema valida que el documento esté presente y tenga un formato válido.\n5. El sistema identifica al participante por su documento y muestra su nombre y el listado de sus inscripciones, con el taller, la fecha de inicio del taller y el estado de la inscripción; si el participante no tiene inscripciones, muestra su nombre y un aviso de que no registra inscripciones.\n6. El bedel conoce los talleres en los que el participante está o estuvo inscripto y el estado de cada inscripción.\n\n## Alternative Flows\n\n### A1: Datos faltantes o inválidos\n\n**Trigger:** El documento no fue ingresado o no tiene un formato válido (step 4)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que el documento es obligatorio o inválido, sin perder el documento ingresado.\n2. Use case continues at step 3.\n\n### A2: Participante no registrado\n\n**Trigger:** No existe un participante registrado con el documento ingresado (step 5)  \n**Flow:**\n===== docs/use_cases/UC-008-importar-inscriptos-desde-csv.md =====\n# Use Case: Importar inscriptos desde CSV\n\n## Overview\n\n**Use Case ID:** UC-008  \n**Use Case Name:** Importar inscriptos desde CSV  \n**Primary Actor:** Bedel  \n**Goal:** Inscribir en lote a los participantes de un archivo CSV en un taller, aplicando a cada fila las mismas reglas que la inscripción individual, y conocer el detalle de las filas rechazadas  \n**Trigger:** El bedel solicita importar inscriptos desde un archivo CSV en un taller  \n**Status:** Draft\n\n**Requirements:** [FR-011, NFR-001, NFR-002, C-001, C-002, C-003, C-004, C-005, C-006](../requirements.md)\n\n## Preconditions\n\n- Existe al menos un taller dado de alta por UC-001.\n\n## Main Success Scenario\n\n1. El bedel solicita importar inscriptos desde un archivo CSV.\n2. El sistema muestra los talleres con inscripción abierta y el campo para seleccionar el archivo CSV.\n3. El bedel elige el taller y selecciona el archivo CSV con la lista de participantes.\n4. El bedel confirma la importación.\n5. El sistema comprueba que la inscripción del taller siga abierta.\n6. El sistema valida que el archivo tenga formato CSV válido y contenga las columnas requeridas de nombre y documento.\n7. El sistema procesa el archivo fila por fila en el orden en que aparecen y aplica a cada fila las reglas de la inscripción individual: datos obligatorios, cupo disponible, sin otra inscripción vigente del mismo documento en el taller y taller con inscripción abierta; reutiliza o crea el participante y deja la inscripción vigente.\n8. El sistema informa cuántas personas se inscribieron y el detalle de cada fila rechazada, indicando el número de fila y el motivo del rechazo.\n9. El bedel conoce el resultado de la importación: los participantes que quedaron inscriptos vigentes y las filas que no pudieron inscribirse con su motivo.\n\n## Alternative Flows\n\n### A1: No hay talleres con inscripción abierta\n\n**Trigger:** Ningún taller tiene la inscripción abierta (step 2)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que no hay talleres con inscripción abierta para importar inscriptos.\n2. Use case ends.\n\n### A2: El bedel abandona la importación\n",
+            "metadata": {
+              "output": "===== docs/use_cases/UC-001-dar-de-alta-un-taller.md =====\n# Use Case: Dar de alta un taller\n\n## Overview\n\n**Use Case ID:** UC-001  \n**Use Case Name:** Dar de alta un taller  \n**Primary Actor:** Bedel  \n**Goal:** Dar de alta un taller abierto para que pueda recibir inscripciones hasta su fecha límite de inscripción  \n**Trigger:** El bedel solicita registrar un nuevo taller de extensión  \n**Status:** Approved  \n\n**Requirements:** [FR-001, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\n\n## Preconditions\n\n_Ninguna — el bedel puede dar de alta un taller en cualquier momento._\n\n## Main Success Scenario\n\n1. El bedel solicita dar de alta un taller.\n2. El sistema muestra el formulario de alta con nombre, fecha de inicio, fecha límite de inscripción y cupo.\n3. El bedel ingresa el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo del taller.\n4. El bedel confirma el alta.\n5. El sistema valida los datos ingresados.\n6. El sistema da de alta el taller en estado abierto, lo deja disponible para recibir inscripciones y muestra la confirmación.\n\n## Alternative Flows\n\n### A1: Datos faltantes o con formato inválido\n\n**Trigger:** Faltan datos o algún dato tiene formato inválido (step 5)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica qué dato falta o es inválido, sin perder los datos ingresados.\n2. Use case continues at step 3.\n\n### A2: Fecha límite de inscripción inválida\n\n**Trigger:** La fecha límite de inscripción no es posterior a la fecha actual o es posterior a la fecha de inicio del taller (step 5)  \n**Flow:**\n===== docs/use_cases/UC-002-inscribir-un-participante.md =====\n# Use Case: Inscribir un participante\n\n## Overview\n\n**Use Case ID:** UC-002  \n**Use Case Name:** Inscribir un participante  \n**Primary Actor:** Bedel  \n**Goal:** Inscribir a un participante en un taller para que quede como inscripto vigente  \n**Trigger:** Un participante pide inscribirse en un taller de extensión  \n**Status:** Approved  \n\n**Requirements:** [FR-002, NFR-001, NFR-002, C-001, C-002, C-003, C-004, C-005, C-006](../requirements.md)\n\n## Preconditions\n\n_Ninguna — el bedel puede solicitar una inscripción en cualquier momento._\n\n## Main Success Scenario\n\n1. El bedel solicita inscribir un participante.\n2. El sistema muestra los talleres con inscripción abierta.\n3. El bedel elige el taller e ingresa el nombre y el documento del participante.\n4. El bedel confirma la inscripción.\n5. El sistema valida los datos ingresados y comprueba que la inscripción del taller siga abierta —no cerrada manualmente y con la fecha actual no posterior a la fecha límite de inscripción—, que el documento no tenga otra inscripción vigente en el taller y que quede lugar en el cupo.\n6. El sistema registra o actualiza al participante identificado por su documento, deja la inscripción asociada en estado vigente y muestra la confirmación.\n\n## Alternative Flows\n\n### A1: Datos faltantes o inválidos\n\n**Trigger:** Faltan datos o algún dato es inválido (step 5)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica qué dato falta o es inválido, sin perder los datos ingresados.\n2. Use case continues at step 3.\n\n### A2: No hay talleres con inscripción abierta\n\n**Trigger:** Ningún taller tiene la inscripción abierta (step 2)  \n**Flow:**\n===== docs/use_cases/UC-003-cancelar-una-inscripcion.md =====\n# Use Case: Cancelar una inscripción\n\n## Overview\n\n**Use Case ID:** UC-003  \n**Use Case Name:** Cancelar una inscripción  \n**Primary Actor:** Bedel  \n**Goal:** Cancelar una inscripción vigente para que el lugar vuelva al cupo  \n**Trigger:** Un participante pide que se cancele su inscripción  \n**Status:** Approved  \n\n**Requirements:** [FR-003, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\n\n## Preconditions\n\n- Existe al menos una inscripción vigente dada de alta por UC-002.\n\n## Main Success Scenario\n\n1. El bedel solicita cancelar una inscripción.\n2. El sistema muestra las inscripciones vigentes con su taller, nombre y documento.\n3. El bedel elige la inscripción y confirma la cancelación.\n4. El sistema deja la inscripción en estado cancelada y muestra la confirmación.\n\n## Alternative Flows\n\n### A1: La inscripción ya no está vigente\n\n**Trigger:** La inscripción elegida ya no está vigente al confirmar (step 4)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que la inscripción ya no está vigente.\n2. Use case ends.\n\n### A2: El bedel abandona la cancelación\n\n**Trigger:** El bedel decide no cancelar ninguna inscripción (step 3)  \n**Flow:**\n\n1. El sistema descarta la cancelación.\n===== docs/use_cases/UC-004-consultar-inscriptos.md =====\n# Use Case: Consultar inscriptos\n\n## Overview\n\n**Use Case ID:** UC-004  \n**Use Case Name:** Consultar inscriptos  \n**Primary Actor:** Bedel  \n**Goal:** Conocer los inscriptos vigentes que cumplen los filtros de taller y de rango de fecha de inicio, para saber quién sigue inscripto  \n**Trigger:** El bedel solicita consultar los inscriptos  \n**Status:** Approved  \n\n**Requirements:** [FR-004, FR-007, FR-008, FR-009, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\n\n## Preconditions\n\n_Ninguna — el bedel puede consultar en cualquier momento; si no hay talleres o no hay coincidencias, la consulta devuelve un listado vacío._\n\n## Main Success Scenario\n\n1. El bedel solicita consultar los inscriptos.\n2. El sistema muestra el formulario de consulta con el taller, el desde y el hasta.\n3. El bedel elige un taller o deja la consulta sin taller para abarcar todos, e ingresa, si lo desea, el desde y el hasta de la fecha de inicio de los talleres.\n4. El bedel confirma la consulta.\n5. El sistema valida que las fechas tengan un formato válido y que el desde no sea posterior al hasta.\n6. El sistema muestra la primera página de los inscriptos vigentes que cumplen los filtros, con el taller, el nombre y el documento.\n7. El bedel recorre las páginas de resultados.\n8. El sistema muestra la página elegida conservando los filtros.\n9. El bedel conoce los inscriptos vigentes que cumplen los filtros aplicados.\n\n## Alternative Flows\n\n### A1: Rango de fechas inválido\n\n**Trigger:** Alguna fecha no es válida o el desde es posterior al hasta (step 5)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que el rango de fechas es inválido, sin perder los filtros ingresados.\n2. Use case continues at step 3.\n\n### A2: Sin inscriptos para los filtros\n===== docs/use_cases/UC-005-cerrar-las-inscripciones-de-un-taller.md =====\n# Use Case: Cerrar las inscripciones de un taller\n\n## Overview\n\n**Use Case ID:** UC-005  \n**Use Case Name:** Cerrar las inscripciones de un taller  \n**Primary Actor:** Bedel  \n**Goal:** Cerrar manualmente las inscripciones de un taller para que no se admitan nuevas inscripciones aunque siga vigente su fecha límite  \n**Trigger:** El bedel solicita cerrar las inscripciones de un taller de extensión  \n**Status:** Approved\n\n**Requirements:** [FR-005, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\n\n## Preconditions\n\n- Existe al menos un taller dado de alta por UC-001.\n\n## Main Success Scenario\n\n1. El bedel solicita cerrar las inscripciones de un taller.\n2. El sistema muestra los talleres cuyas inscripciones siguen abiertas y cuya fecha límite de inscripción es posterior a la fecha actual.\n3. El bedel elige el taller y confirma el cierre de inscripciones.\n4. El sistema comprueba que la inscripción del taller siga abierta y que la fecha actual sea estrictamente anterior a la fecha límite de inscripción.\n5. El sistema cierra las inscripciones del taller y muestra la confirmación.\n\n## Alternative Flows\n\n### A1: No hay talleres que puedan cerrarse\n\n**Trigger:** Ningún taller tiene la inscripción abierta y una fecha límite de inscripción posterior a la fecha actual (step 2)\n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que no hay talleres cuyas inscripciones puedan cerrarse manualmente.\n2. Use case ends.\n\n### A2: El taller ya no puede cerrarse manualmente\n\n**Trigger:** El taller ya fue cerrado o su fecha límite de inscripción dejó de ser posterior a la fecha actual entre la elección y la confirmación (step 4)\n**Flow:**\n\n===== docs/use_cases/UC-006-editar-un-taller.md =====\n# Use Case: Editar un taller\n\n## Overview\n\n**Use Case ID:** UC-006  \n**Use Case Name:** Editar un taller  \n**Primary Actor:** Bedel  \n**Goal:** Corregir el nombre, la fecha de inicio, la fecha límite de inscripción y el cupo de un taller existente sin cancelar ni modificar las inscripciones  \n**Trigger:** El bedel solicita corregir los datos de un taller existente  \n**Status:** Approved\n\n**Requirements:** [FR-006, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\n\n## Preconditions\n\n- Existe al menos un taller dado de alta por UC-001.\n\n## Main Success Scenario\n\n1. El bedel solicita editar un taller.\n2. El sistema muestra los talleres existentes con su nombre, fecha de inicio, fecha límite de inscripción, cupo y cantidad de inscriptos vigentes.\n3. El bedel elige el taller y modifica el nombre, la fecha de inicio, la fecha límite de inscripción o el cupo.\n4. El bedel confirma la edición.\n5. El sistema valida que los datos ingresados respeten las reglas del alta: datos obligatorios, formatos válidos, cupo entre uno y cien, fecha límite de inscripción posterior a la fecha actual y no posterior a la fecha de inicio. Además, comprueba que el nuevo cupo no sea inferior a la cantidad de inscripciones vigentes del taller.\n6. El sistema guarda los datos del taller y muestra la confirmación.\n\n## Alternative Flows\n\n### A1: Datos faltantes o inválidos\n\n**Trigger:** Faltan datos, algún dato tiene formato inválido o el cupo no es un entero entre uno y cien (step 5) \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica qué dato falta o es inválido, sin perder los datos ingresados.\n2. Use case continues at step 3.\n\n### A2: Fecha límite de inscripción inválida\n\n**Trigger:** La fecha límite de inscripción no es posterior a la fecha actual o es posterior a la fecha de inicio del taller (step 5)  \n**Flow:**\n===== docs/use_cases/UC-007-consultar-los-talleres-de-un-participante.md =====\n# Use Case: Consultar los talleres de un participante\n\n## Overview\n\n**Use Case ID:** UC-007  \n**Use Case Name:** Consultar los talleres de un participante  \n**Primary Actor:** Bedel  \n**Goal:** Conocer el nombre del participante y el listado de sus inscripciones con taller, fecha de inicio y estado  \n**Trigger:** El bedel solicita consultar los talleres de un participante  \n**Status:** Draft  \n\n**Requirements:** [FR-010, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)\n\n## Preconditions\n\n_Ninguna — el bedel puede consultar en cualquier momento._\n\n## Main Success Scenario\n\n1. El bedel solicita consultar los talleres de un participante.\n2. El sistema muestra el formulario de consulta con el documento.\n3. El bedel ingresa el documento del participante y confirma la consulta.\n4. El sistema valida que el documento esté presente y tenga un formato válido.\n5. El sistema identifica al participante por su documento y muestra su nombre y el listado de sus inscripciones, con el taller, la fecha de inicio del taller y el estado de la inscripción; si el participante no tiene inscripciones, muestra su nombre y un aviso de que no registra inscripciones.\n6. El bedel conoce los talleres en los que el participante está o estuvo inscripto y el estado de cada inscripción.\n\n## Alternative Flows\n\n### A1: Datos faltantes o inválidos\n\n**Trigger:** El documento no fue ingresado o no tiene un formato válido (step 4)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que el documento es obligatorio o inválido, sin perder el documento ingresado.\n2. Use case continues at step 3.\n\n### A2: Participante no registrado\n\n**Trigger:** No existe un participante registrado con el documento ingresado (step 5)  \n**Flow:**\n===== docs/use_cases/UC-008-importar-inscriptos-desde-csv.md =====\n# Use Case: Importar inscriptos desde CSV\n\n## Overview\n\n**Use Case ID:** UC-008  \n**Use Case Name:** Importar inscriptos desde CSV  \n**Primary Actor:** Bedel  \n**Goal:** Inscribir en lote a los participantes de un archivo CSV en un taller, aplicando a cada fila las mismas reglas que la inscripción individual, y conocer el detalle de las filas rechazadas  \n**Trigger:** El bedel solicita importar inscriptos desde un archivo CSV en un taller  \n**Status:** Draft\n\n**Requirements:** [FR-011, NFR-001, NFR-002, C-001, C-002, C-003, C-004, C-005, C-006](../requirements.md)\n\n## Preconditions\n\n- Existe al menos un taller dado de alta por UC-001.\n\n## Main Success Scenario\n\n1. El bedel solicita importar inscriptos desde un archivo CSV.\n2. El sistema muestra los talleres con inscripción abierta y el campo para seleccionar el archivo CSV.\n3. El bedel elige el taller y selecciona el archivo CSV con la lista de participantes.\n4. El bedel confirma la importación.\n5. El sistema comprueba que la inscripción del taller siga abierta.\n6. El sistema valida que el archivo tenga formato CSV válido y contenga las columnas requeridas de nombre y documento.\n7. El sistema procesa el archivo fila por fila en el orden en que aparecen y aplica a cada fila las reglas de la inscripción individual: datos obligatorios, cupo disponible, sin otra inscripción vigente del mismo documento en el taller y taller con inscripción abierta; reutiliza o crea el participante y deja la inscripción vigente.\n8. El sistema informa cuántas personas se inscribieron y el detalle de cada fila rechazada, indicando el número de fila y el motivo del rechazo.\n9. El bedel conoce el resultado de la importación: los participantes que quedaron inscriptos vigentes y las filas que no pudieron inscribirse con su motivo.\n\n## Alternative Flows\n\n### A1: No hay talleres con inscripción abierta\n\n**Trigger:** Ningún taller tiene la inscripción abierta (step 2)  \n**Flow:**\n\n1. El sistema muestra un mensaje en español que indica que no hay talleres con inscripción abierta para importar inscriptos.\n2. Use case ends.\n\n### A2: El bedel abandona la importación\n",
+              "exit": 0,
+              "truncated": false
+            },
+            "title": "for f in docs/use_cases/*.md; do echo \"===== $f =====\"; sed -n '1,40p' \"$f\"; done",
+            "time": {
+              "start": 1796878417855,
+              "end": 1796878418190
+            }
+          },
+          "id": "prt_25e4cbe72001PHlyNSGvP1uJ53",
+          "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio",
+          "messageID": "msg_25e4cb0c8001iRPVK837TcJ4q2"
+        },
+        {
+          "reason": "tool-calls",
+          "snapshot": "afb72df9fda578657e13485f2e3585c1387b9cd5",
+          "type": "step-finish",
+          "tokens": {
+            "total": 15484,
+            "input": 1092,
+            "output": 72,
+            "reasoning": 240,
+            "cache": {
+              "write": 0,
+              "read": 14080
+            }
+          },
+          "cost": 0,
+          "id": "prt_25e4cc1d1001YJIHTAQoZU3njb",
+          "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio",
+          "messageID": "msg_25e4cb0c8001iRPVK837TcJ4q2"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_25e4c7c92001FiciIeVFwdF0dj",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "C:\\Users\\matia\\OneDrive\\Documentos\\GitHub\\integrador-talleres",
+          "root": "C:\\Users\\matia\\OneDrive\\Documentos\\GitHub\\integrador-talleres"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 20126,
+          "input": 4213,
+          "output": 362,
+          "reasoning": 447,
+          "cache": {
+            "write": 0,
+            "read": 15104
+          }
+        },
+        "modelID": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "time": {
+          "created": 1796878418582,
+          "completed": 1796878427518
+        },
+        "finish": "tool-calls",
+        "id": "msg_25e4cc296001jr3BjMnEW3Ro6i",
+        "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio"
+      },
+      "parts": [
+        {
+          "snapshot": "afb72df9fda578657e13485f2e3585c1387b9cd5",
+          "type": "step-start",
+          "id": "prt_25e4cca28001beKu7x1YlT1awc",
+          "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio",
+          "messageID": "msg_25e4cc296001jr3BjMnEW3Ro6i"
+        },
+        {
+          "type": "reasoning",
+          "text": "The diagram currently has only 4 use cases. I need to update to cover all 8 use cases and FR-001 through FR-011.\n\nMapping:\n- UC-001 Dar de alta un taller → FR-001\n- UC-002 Inscribir un participante → FR-002\n- UC-003 Cancelar una inscripción → FR-003\n- UC-004 Consultar inscriptos → FR-004, FR-007, FR-008, FR-009 (folded: filter, CSV download, pagination are steps of consulting)\n- UC-005 Cerrar las inscripciones de un taller → FR-005\n- UC-006 Editar un taller → FR-006\n- UC-007 Consultar los talleres de un participante → FR-010\n- UC-008 Importar inscriptos desde CSV → FR-011\n\nIs FR-008 (Descargar CSV) folded into UC-004? Yes, UC-004 requirements list FR-008. So it's part of Consultar inscriptos. Good — no separate use case. And FR-009 pagination folded too.\n\nNow check goal level for FR-008: \"Descargar el listado en CSV\" — Could be its own user goal? But spec folds it into UC-004. The skill says follow goal level and tell user which merged/split. Since it's already folded in UC-004, keep. But is downloading a CSV a separate user goal? Arguably the bedel would recognize \"export the list\" as valuable. But the spec treats it as a step of consulting. Since docs are source of truth and UC-004 covers it, keep folded. I should mention.\n\nFR-007 filtering also folded — filter is a step, fine.\n\nNow panel: Also there's a secondary actor? No external systems. Single actor Bedel. No includes.\n\nLet me check if there's a UC that could be an include. No shared subfunction. Importar and Inscribir share rules but not a use case.\n\nNow update the diagram to include UC-005 through UC-008. Keep order by ID.\n\nLet me write.",
+          "time": {
+            "start": 1796878420524,
+            "end": 1796878424644
+          },
+          "id": "prt_25e4cca2c001jy8Cf1oKj9FF8t",
+          "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio",
+          "messageID": "msg_25e4cc296001jr3BjMnEW3Ro6i"
+        },
+        {
+          "type": "text",
+          "text": "The diagram is out of date: it covers only UC-001 through UC-004, while `docs/use_cases/` already defines eight approved/draft use cases. I'll update it to match.",
+          "time": {
+            "start": 1796878424648,
+            "end": 1796878426899
+          },
+          "id": "prt_25e4cda48001kN9FerYZnaROZo",
+          "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio",
+          "messageID": "msg_25e4cc296001jr3BjMnEW3Ro6i"
+        },
+        {
+          "type": "tool",
+          "tool": "write",
+          "callID": "call_09b962e58e954a06a32b63c2",
+          "state": {
+            "status": "completed",
+            "input": {
+              "filePath": "C:\\Users\\matia\\OneDrive\\Documentos\\GitHub\\integrador-talleres\\docs\\use_cases.puml",
+              "content": "@startuml Use Cases Overview\nleft to right direction\n\nactor \"Bedel\" as bedel\n\nrectangle \"Talleres\" {\n    usecase \"UC-001\\nDar de alta un taller\" as UC001\n    usecase \"UC-002\\nInscribir un participante\" as UC002\n    usecase \"UC-003\\nCancelar una inscripción\" as UC003\n    usecase \"UC-004\\nConsultar inscriptos\" as UC004\n    usecase \"UC-005\\nCerrar las inscripciones de un taller\" as UC005\n    usecase \"UC-006\\nEditar un taller\" as UC006\n    usecase \"UC-007\\nConsultar los talleres de un participante\" as UC007\n    usecase \"UC-008\\nImportar inscriptos desde CSV\" as UC008\n}\n\nbedel --> UC001\nbedel --> UC002\nbedel --> UC003\nbedel --> UC004\nbedel --> UC005\nbedel --> UC006\nbedel --> UC007\nbedel --> UC008\n\n@enduml\n"
+            },
+            "output": "Wrote file successfully.",
+            "metadata": {
+              "diagnostics": {},
+              "filepath": "C:\\Users\\matia\\OneDrive\\Documentos\\GitHub\\integrador-talleres\\docs\\use_cases.puml",
+              "exists": true,
+              "truncated": false
+            },
+            "title": "docs\\use_cases.puml",
+            "time": {
+              "start": 1796878426866,
+              "end": 1796878426896
+            }
+          },
+          "id": "prt_25e4cdbf6001lEPyO7tje2zl6n",
+          "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio",
+          "messageID": "msg_25e4cc296001jr3BjMnEW3Ro6i"
+        },
+        {
+          "reason": "tool-calls",
+          "snapshot": "5835129e57eb2b6b853f920ceb48ef6d75831660",
+          "type": "step-finish",
+          "tokens": {
+            "total": 20126,
+            "input": 4213,
+            "output": 362,
+            "reasoning": 447,
+            "cache": {
+              "write": 0,
+              "read": 15104
+            }
+          },
+          "cost": 0,
+          "id": "prt_25e4ce4940013oZqXhun6EQ1UF",
+          "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio",
+          "messageID": "msg_25e4cc296001jr3BjMnEW3Ro6i"
+        },
+        {
+          "type": "patch",
+          "hash": "afb72df9fda578657e13485f2e3585c1387b9cd5",
+          "files": [
+            "C:/Users/matia/OneDrive/Documentos/GitHub/integrador-talleres/docs/use_cases.puml"
+          ],
+          "id": "prt_25e4ce57c001lxvQFXks1nE1hG",
+          "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio",
+          "messageID": "msg_25e4cc296001jr3BjMnEW3Ro6i"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_25e4c7c92001FiciIeVFwdF0dj",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "C:\\Users\\matia\\OneDrive\\Documentos\\GitHub\\integrador-talleres",
+          "root": "C:\\Users\\matia\\OneDrive\\Documentos\\GitHub\\integrador-talleres"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 20236,
+          "input": 941,
+          "output": 61,
+          "reasoning": 34,
+          "cache": {
+            "write": 0,
+            "read": 19200
+          }
+        },
+        "modelID": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "time": {
+          "created": 1796878427523,
+          "completed": 1796878430394
+        },
+        "finish": "tool-calls",
+        "id": "msg_25e4ce583001wv1g0YcNkMlkyp",
+        "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio"
+      },
+      "parts": [
+        {
+          "snapshot": "5835129e57eb2b6b853f920ceb48ef6d75831660",
+          "type": "step-start",
+          "id": "prt_25e4cec47001yZ6juVoCQhY5Mv",
+          "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio",
+          "messageID": "msg_25e4ce583001wv1g0YcNkMlkyp"
+        },
+        {
+          "type": "reasoning",
+          "text": "Now validate PlantUML syntax? We could try to render if plantuml exists, but probably not. Check for plantuml jar? Let's check quickly.",
+          "time": {
+            "start": 1796878429261,
+            "end": 1796878429679
+          },
+          "id": "prt_25e4cec4d001cZQf5pPNuCj76X",
+          "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio",
+          "messageID": "msg_25e4ce583001wv1g0YcNkMlkyp"
+        },
+        {
+          "type": "tool",
+          "tool": "bash",
+          "callID": "call_01df8b1cedbb47edb527f605",
+          "state": {
+            "status": "completed",
+            "input": {
+              "command": "command -v plantuml || ls .opencode/skills/use-case-diagram 2>/dev/null"
+            },
+            "output": "SKILL.md\n",
+            "metadata": {
+              "output": "SKILL.md\n",
+              "exit": 0,
+              "truncated": false
+            },
+            "title": "command -v plantuml || ls .opencode/skills/use-case-diagram 2>/dev/null",
+            "time": {
+              "start": 1796878429941,
+              "end": 1796878430040
+            }
+          },
+          "id": "prt_25e4cee0a0015Hpe9pB06LRYmg",
+          "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio",
+          "messageID": "msg_25e4ce583001wv1g0YcNkMlkyp"
+        },
+        {
+          "reason": "tool-calls",
+          "snapshot": "5835129e57eb2b6b853f920ceb48ef6d75831660",
+          "type": "step-finish",
+          "tokens": {
+            "total": 20236,
+            "input": 941,
+            "output": 61,
+            "reasoning": 34,
+            "cache": {
+              "write": 0,
+              "read": 19200
+            }
+          },
+          "cost": 0,
+          "id": "prt_25e4cf006001IF8nxEXJ2clm9M",
+          "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio",
+          "messageID": "msg_25e4ce583001wv1g0YcNkMlkyp"
+        }
+      ]
+    },
+    {
+      "info": {
+        "parentID": "msg_25e4c7c92001FiciIeVFwdF0dj",
+        "role": "assistant",
+        "mode": "build",
+        "agent": "build",
+        "path": {
+          "cwd": "C:\\Users\\matia\\OneDrive\\Documentos\\GitHub\\integrador-talleres",
+          "root": "C:\\Users\\matia\\OneDrive\\Documentos\\GitHub\\integrador-talleres"
+        },
+        "cost": 0,
+        "tokens": {
+          "total": 20635,
+          "input": 155,
+          "output": 170,
+          "reasoning": 214,
+          "cache": {
+            "write": 0,
+            "read": 20096
+          }
+        },
+        "modelID": "deepseek-v4.1-flash-free",
+        "providerID": "opencode",
+        "time": {
+          "created": 1796878430398,
+          "completed": 1796878435452
+        },
+        "finish": "stop",
+        "id": "msg_25e4cf0bd001vG8ovVqV6IOlK0",
+        "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio"
+      },
+      "parts": [
+        {
+          "snapshot": "5835129e57eb2b6b853f920ceb48ef6d75831660",
+          "type": "step-start",
+          "id": "prt_25e4cf65c001TR7EVZ3zMeIYsj",
+          "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio",
+          "messageID": "msg_25e4cf0bd001vG8ovVqV6IOlK0"
+        },
+        {
+          "type": "reasoning",
+          "text": "No PlantUML available. The syntax is standard, matches template. Fine.\n\nNow report what merged/folded and why, concisely.\n\nTrace:\n- UC-001 → FR-001\n- UC-002 → FR-002\n- UC-003 → FR-003\n- UC-004 → FR-004, FR-007, FR-008, FR-009\n- UC-005 → FR-005\n- UC-006 → FR-006\n- UC-007 → FR-010\n- UC-008 → FR-011\n\nAll FRs covered: 001-011. Yes.\n\nGoal-level decisions to communicate: FR-007 (filter), FR-008 (CSV download), FR-009 (pagination) are steps of UC-004, not standalone use cases.\n\nKeep response < 4 lines? The skill says tell the user which use cases merged or split and why. I'll give a short explanation. Slightly over 4 lines maybe but acceptable since detail requested by skill workflow. Keep concise.",
+          "time": {
+            "start": 1796878431841,
+            "end": 1796878433705
+          },
+          "id": "prt_25e4cf661001tUopRWLdsd3atB",
+          "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio",
+          "messageID": "msg_25e4cf0bd001vG8ovVqV6IOlK0"
+        },
+        {
+          "type": "text",
+          "text": "Updated `docs/use_cases.puml` to cover all eight use cases in `docs/use_cases/`.\n\nMapped: UC-001→FR-001, UC-002→FR-002, UC-003→FR-003, UC-004→FR-004/007/008/009, UC-005→FR-005, UC-006→FR-006, UC-007→FR-010, UC-008→FR-011.\n\nFolded into UC-004 (already consolidated in its spec) rather than separate use cases: FR-007 (filtrar por fechas), FR-008 (descargar CSV) and FR-009 (paginar) are steps of consulting enrollments, not standalone user goals. Single actor `Bedel`, no includes needed.",
+          "time": {
+            "start": 1796878433708,
+            "end": 1796878435077
+          },
+          "id": "prt_25e4cfdac001hT9ApoaEMmjV1B",
+          "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio",
+          "messageID": "msg_25e4cf0bd001vG8ovVqV6IOlK0"
+        },
+        {
+          "reason": "stop",
+          "snapshot": "5835129e57eb2b6b853f920ceb48ef6d75831660",
+          "type": "step-finish",
+          "tokens": {
+            "total": 20635,
+            "input": 155,
+            "output": 170,
+            "reasoning": 214,
+            "cache": {
+              "write": 0,
+              "read": 20096
+            }
+          },
+          "cost": 0,
+          "id": "prt_25e4d03c8001RcRfD8CSSPl0OZ",
+          "sessionID": "ses_da1b38677ffeU89gBXRVMU1bio",
+          "messageID": "msg_25e4cf0bd001vG8ovVqV6IOlK0"
+        }
+      ]
+    }
+  ]
+}
