@@ -36,6 +36,11 @@
         @else
         <a class="btn btn-outline-primary mb-2" href="/inscripciones/nueva">Inscribir un participante</a>
         @endif
+        @if(activo.equals("importar"))
+        <a class="btn btn-primary mb-2" href="/inscripciones/importar">Importar inscriptos desde CSV</a>
+        @else
+        <a class="btn btn-outline-primary mb-2" href="/inscripciones/importar">Importar inscriptos desde CSV</a>
+        @endif
         @if(activo.equals("cancelar"))
         <a class="btn btn-primary mb-2" href="/inscripciones/cancelar">Cancelar una inscripción</a>
         @else
