@@ -15,3 +15,4 @@
 | Cierre de inscripciones | Acción del bedel que impide nuevas inscripciones en un taller antes de su fecha límite, sin cancelar ni modificar las inscripciones existentes. | Clausura |
 | Cupo | Cantidad máxima de inscripciones vigentes que admite un taller. Entero mayor que cero y menor o igual que cien. | Capacidad, Vacante |
 | Documento | Dato que identifica a un participante y distingue si la misma persona ya está vigente en el taller. | DNI, Cédula |
+| Importación de inscriptos | Acción del bedel que inscribe en lote a los participantes de un archivo CSV en un taller, aplicando a cada fila las mismas reglas que la inscripción individual. | Carga masiva |
