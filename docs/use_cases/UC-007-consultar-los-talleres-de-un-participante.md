@@ -7,7 +7,7 @@
 **Primary Actor:** Bedel  
 **Goal:** Conocer el nombre del participante y el listado de sus inscripciones con taller, fecha de inicio y estado  
 **Trigger:** El bedel solicita consultar los talleres de un participante  
-**Status:** Draft  
+**Status:** Approved  
 
 **Requirements:** [FR-010, NFR-001, NFR-002, C-001, C-002, C-003, C-004](../requirements.md)
 
