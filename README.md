@@ -107,4 +107,12 @@ Las decisiones arquitectónicas se encuentran documentadas en detalle en `docs/a
 │   └── test/                  # Tests de arquitectura, dominio, concurrencia, MockMvc y Playwright
 └── pom.xml                    # Configuración de Maven, dependencias y plugins (JaCoCo, Failsafe, JTE)
 ```
-````[cite: 1]
+
+---
+
+## Integrantes del Grupo
+- Da Rosa Jesica Micaela
+- De los Santos Fabrizzio Rafael
+- Gomez Pineda Gonzalo Ariel
+- Grabovieski Matías Alejandro
+- Rodriguez Jonathan Sebastian
